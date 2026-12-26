@@ -54,9 +54,14 @@ mypy:
 format:
 	uv run ruff check .
 
-# Regenerate the Pydantic datamodel from the SIEVE profile (with the Py3.10 date fix)
-gen-pydantic:
-  uv run python -m sieve.datamodel.codegen schema/sieve.yaml src/sieve/datamodel/sieve_models.py
+# Compose schema/sieve.yaml from the SEPIO core and schema/sieve_profile.yaml
+gen-schema:
+  uv run python -m sieve.schema_build
+
+# Regenerate the Pydantic datamodel from the SIEVE schema (with the Py3.10 date fix).
+# Run as a file: `-m` would import the generated models it is about to replace.
+gen-pydantic: gen-schema
+  uv run python src/sieve/datamodel/codegen.py schema/sieve.yaml src/sieve/datamodel/sieve_models.py
 
 # Re-extract the requirements TSV from the Mondo requirements workbook
 extract-requirements workbook="../../notes/evidence/background/mondo-requirements/Mondo_Requirements_Collection_Forms.xlsx":

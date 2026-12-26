@@ -52,7 +52,7 @@ def test_registry_validates(validator):
 
 def test_examples_cover_four_claim_types():
     types = {_load(p)["statement"]["type"] for p in VALID}
-    assert {"NegativeSubclassStatement", "SynonymStatement", "DiseaseAttributeStatement", "MappingStatement"} <= types
+    assert {"NegativeSubclassStatement", "SynonymStatement", "GeneticBasisStatement", "MappingStatement"} <= types
 
 
 @pytest.fixture
@@ -79,7 +79,7 @@ def test_line_score_outside_shared_scale_rejected(validator, c005):
 
 def test_inclusion_score_bounded(validator, c005):
     """PROV.ASSERTION.CONFIDENCE_SCORE: S is in [-1, 1]."""
-    c005["statement"]["score"] = -1.2
+    c005["statement"]["inclusion_score"] = -1.2
     assert any("-1.2" in e for e in _statement_errors(validator, c005))
 
 
@@ -96,8 +96,8 @@ def test_unknown_claim_type_rejected(validator, c005):
 
 def test_line_requires_interpretation_act(validator, c005):
     """EINT.REQUIRED / PROV.INTERP.AGENT: every line records who interpreted it."""
-    del c005["statement"]["has_evidence_lines"][0]["contributions"]
-    assert any("contributions" in e for e in _errors(validator, c005))
+    del c005["statement"]["has_evidence_lines"][0]["interpretation_activities"]
+    assert any("interpretation_activities" in e for e in _errors(validator, c005))
 
 
 def test_line_confidence_needs_basis(validator, c005):
@@ -107,8 +107,8 @@ def test_line_confidence_needs_basis(validator, c005):
 
 
 def test_step_confidence_needs_basis(validator, c005):
-    claim = find_item(c005, "sieve:ca/doid-14250-isa-630")
-    del claim["resolution_chains"][0]["steps"][0]["confidence_basis"]
+    claim = find_item(c005, "sieve:ca/doid-14250-isa-630#resolution")
+    del claim["component_result"][0]["confidence_basis"]
     assert _errors(validator, c005)
     # Nested items are polymorphic; validate against the concrete type for the reason.
     assert any("confidence_basis" in e for e in _errors(validator, claim, claim["type"]))
@@ -148,12 +148,12 @@ def test_text_passage_requires_creation_provenance(validator):
     assert any("contributions" in e for e in _errors(validator, passage, "TextPassage"))
 
 
-def test_external_record_requires_retrieval_metadata(validator, c005):
+def test_record_requires_record_metadata(validator, c005):
     """PROV.EI.RETRIEVAL_SOURCE / D-055: when and from which release a record was read."""
     record = find_item(c005, "DOID:14250")
     del record["record_metadata"]
     assert _errors(validator, c005)
-    assert any("record_metadata" in e for e in _errors(validator, record, "ExternalRecord"))
+    assert any("record_metadata" in e for e in _errors(validator, record, "DataRecord"))
 
 
 def test_text_passage_derives_from_its_document_by_id(validator):
@@ -166,6 +166,59 @@ def test_text_passage_derives_from_its_document_by_id(validator):
 def test_evidence_items_are_not_ids(validator, c005):
     """Evidence is nested: an id in place of an item is rejected."""
     c005["statement"]["has_evidence_lines"][0]["has_evidence_items"] = ["sieve:ca/doid-14250-isa-630"]
+    assert _errors(validator, c005)
+
+
+@pytest.mark.parametrize("document", [{"id": "PMID:1", "type": "Document"}, {"id": "infores:omim", "type": "InformationResource", "default_role": "primary source"}])
+def test_sources_are_not_evidence_items(validator, c005, document):
+    """A document or resource is cited in evidence_item_sources, never nested as an item."""
+    c005["statement"]["has_evidence_lines"][0]["has_evidence_items"].append(document)
+    assert _errors(validator, c005)
+
+
+PREDICATES = {
+    "TermExistenceStatement": "IAO:0100001",
+    "DefinitionStatement": "IAO:0000115",
+    "SynonymStatement": "oboInOwl:hasExactSynonym",
+    "SubclassStatement": "rdfs:subClassOf",
+    "MappingStatement": "skos:exactMatch",
+    "GeneticBasisStatement": "RO:0004003",
+    "DiseaseCharacteristicStatement": "RO:0000053",
+    "DiseaseFeatureStatement": "RO:0004029",
+    "DiseaseLocationStatement": "RO:0004026",
+    "InfectiousAgentStatement": "RO:0014001",
+    "DiseaseTaxonStatement": "RO:0002162",
+    "PredispositionStatement": "mondoRel:predisposes_towards",
+    "SubsetMembershipStatement": "oboInOwl:inSubset",
+    "ValueSetMembershipStatement": "sieve:memberOfRecordScope",
+}
+
+
+@pytest.mark.parametrize("claim_type", PREDICATES)
+def test_schema_binds_predicate_and_object(validator, claim_type):
+    """RCS.STRUCTURED_STATEMENT: the schema alone rejects a wrong predicate, a bare CURIE and a misplaced literal."""
+    literal = claim_type in ("DefinitionStatement", "SynonymStatement")
+    good, bad = ("text", {"code": "X:1"}) if literal else ({"code": "X:1"}, "X:1")
+    claim = {"id": "sieve:st/x", "type": claim_type, "subject": {"code": "MONDO:1"},
+             "predicate": {"code": PREDICATES[claim_type]}, "object": good}
+    assert _errors(validator, claim, claim_type) == []
+    assert _errors(validator, {**claim, "predicate": {"code": "owl:equivalentClass"}}, claim_type)
+    assert _errors(validator, {**claim, "subject": "MONDO:1"}, claim_type)
+    if claim_type != "TermExistenceStatement":  # literal or Coding, by predicate (profile check)
+        assert _errors(validator, {**claim, "object": bad}, claim_type)
+
+
+def test_metaclass_object_is_a_disease_kind(validator):
+    claim = {"id": "sieve:st/x", "type": "MetaclassStatement", "subject": {"code": "MONDO:1"},
+             "predicate": {"code": "sieve:isKindOfClass"}, "object": {"code": "sieve:grouping"}}
+    assert _errors(validator, claim, "MetaclassStatement") == []
+    assert _errors(validator, {**claim, "object": {"code": "sieve:other"}}, "MetaclassStatement")
+
+
+def test_one_agent_performs_an_act(validator, c005):
+    """D-046: a panel is one agent with participants, not several performers."""
+    act = c005["statement"]["has_evidence_lines"][0]["interpretation_activities"][0]
+    act["performed_by"] = act["performed_by"] * 2
     assert _errors(validator, c005)
 
 

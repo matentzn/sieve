@@ -142,7 +142,7 @@ sepio_monarch:
   statement:
     id: sieve:stmt_18a47f16593f
     type: SynonymStatement
-    subject: MONDO:0010425
+    subject: {code: MONDO:0010425}
     predicate: {code: oboInOwl:hasExactSynonym, label: exact synonym}
     object: LECD
     statement_text: "Lisch epithelial corneal dystrophy has exact synonym 'LECD'"
@@ -150,143 +150,143 @@ sepio_monarch:
     proposing_channel: SOURCE_INGEST
     has_evidence_lines:
       - id: el_omim_0564
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: ev_omim_0564
             type: SynonymStatement
-            subject: OMIM:620763
+            subject: {code: OMIM:620763}
             predicate: {code: oboInOwl:hasExactSynonym}
             object: LECD
             reported_in:
               - id: OMIM:620763
-                type: ExternalRecord
+                type: DataRecord
                 label: corneal dystrophy, lisch epithelial
-                resource: infores:omim
                 generation_context:
                   - {code: "sieve:basis_unknown"}
+                maintained_in: infores:omim
                 record_metadata:
-                  retrieved_from: infores:omim
-                  retrieval_date: "2026-03-18"  # packet creation date; mondo-ai records no release
-            resource: infores:omim
-            resolution_chains:
-              - id: sieve:chain/omim-620763
-                type: ResolutionChain
-                entity_slot: subject
-                date: "2026-03-18"
-                specified_by: [sieve:method/mondo-ai-concordance]
-                steps:
-                  - id: sieve:step/omim-620763-1
-                    type: AlignmentStep
-                    category: NORMALIZATION
-                    method: STRUCTURED_FIELD
-                    input_value: OMIM:620763
-                    output_value: MONDO:0010425
-                    predicate: skos:exactMatch
-                    mapping_set: https://w3id.org/sieve/mapping-set/mondo.sssom.tsv
-        direction_of_evidence_provided: supports
-        strength_of_evidence_provided: strong      # as emitted by mondo-ai; no rule band behind it (see gaps)
-        date_attached: "2026-03-18"
-        contributions:
-          - id: sieve:act/el_omim_0564
-            type: InterpretationActivity
-            contributor: sieve:agent/mondo-ai-owl-extractor
-            role: INTERPRETER
-            date: "2026-03-18"
-            method_type: COMPUTED_CONCORDANCE
+                  record_retrieval_sources:
+                    - id: OMIM:620763@infores:omim
+                      source_resource: infores:omim
+                      retrieval_date: "2026-03-18"  # packet creation date; mondo-ai records no release
+          - id: ev_omim_0564#resolution
+            type: ClaimResolutionResult
+            focus: ev_omim_0564
             specified_by: [sieve:method/mondo-ai-concordance]
-            read_coverage: STRUCTURED_RECORD
+            date_authored: "2026-03-18"
+            component_result:
+              - id: sieve:chain/omim-620763
+                type: ConceptResolutionResult
+                claim_element: subject
+                source_value: OMIM:620763
+                resolved_value: MONDO:0010425
+                resolution_type: NORMALIZATION
+                resolution_method: STRUCTURED_FIELD
+                mapping_predicate: skos:exactMatch
+                source_data_set: [https://w3id.org/sieve/mapping-set/mondo.sssom.tsv@unknown]
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: strong  # as emitted by mondo-ai; no rule band behind it (see gaps)
+        date_attached: "2026-03-18"
         _note: >-
           mondo-ai labels this normalization EXACT_MATCH_LOW_CONFIDENCE (subject_normalization).
           The profile has no AlignmentQuality value for it, and no number was emitted, so the
           chain step carries no confidence. See gaps.normalization_quality_label_has_no_value.
+        interpretation_activities:
+          - id: sieve:act/el_omim_0564
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/mondo-ai-owl-extractor]
+            date: "2026-03-18"
+            method_type: COMPUTED_CONCORDANCE
+            specified_by: [sieve:method/mondo-ai-concordance]
+            read_coverage: STRUCTURED_RECORD
       - id: el_ordo_29022
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: ev_ordo_29022
             type: SynonymStatement
-            subject: Orphanet:98955
+            subject: {code: Orphanet:98955}
             predicate: {code: oboInOwl:hasExactSynonym}
             object: LECD
             reported_in:
               - id: Orphanet:98955
-                type: ExternalRecord
+                type: DataRecord
                 label: Lisch epithelial corneal dystrophy
-                resource: infores:orphanet
                 generation_context:
                   - {code: "sieve:basis_unknown"}
+                maintained_in: infores:orphanet
                 record_metadata:
-                  retrieved_from: infores:orphanet
-                  retrieval_date: "2026-03-18"
-            resource: infores:orphanet
-            resolution_chains:
+                  record_retrieval_sources:
+                    - id: Orphanet:98955@infores:orphanet
+                      source_resource: infores:orphanet
+                      retrieval_date: "2026-03-18"
+          - id: ev_ordo_29022#resolution
+            type: ClaimResolutionResult
+            focus: ev_ordo_29022
+            specified_by: [sieve:method/mondo-ai-concordance]
+            date_authored: "2026-03-18"
+            component_result:
               - id: sieve:chain/orphanet-98955
-                type: ResolutionChain
-                entity_slot: subject
-                date: "2026-03-18"
-                specified_by: [sieve:method/mondo-ai-concordance]
-                steps:
-                  - id: sieve:step/orphanet-98955-1
-                    type: AlignmentStep
-                    category: NORMALIZATION
-                    method: STRUCTURED_FIELD
-                    input_value: Orphanet:98955
-                    output_value: MONDO:0010425
-                    predicate: skos:exactMatch
-                    mapping_set: https://w3id.org/sieve/mapping-set/mondo.sssom.tsv
+                type: ConceptResolutionResult
+                claim_element: subject
+                source_value: Orphanet:98955
+                resolved_value: MONDO:0010425
+                resolution_type: NORMALIZATION
+                resolution_method: STRUCTURED_FIELD
+                mapping_predicate: skos:exactMatch
+                source_data_set: [https://w3id.org/sieve/mapping-set/mondo.sssom.tsv@unknown]
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: strong
         date_attached: "2026-03-18"
-        contributions:
+        interpretation_activities:
           - id: sieve:act/el_ordo_29022
-            type: InterpretationActivity
-            contributor: sieve:agent/mondo-ai-owl-extractor
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/mondo-ai-owl-extractor]
             date: "2026-03-18"
             method_type: COMPUTED_CONCORDANCE
             specified_by: [sieve:method/mondo-ai-concordance]
             read_coverage: STRUCTURED_RECORD
       - id: el_doid_59964
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: ev_doid_59964
             type: SynonymStatement
-            subject: DOID:0060450
+            subject: {code: DOID:0060450}
             predicate: {code: oboInOwl:hasExactSynonym}
             object: LECD
             reported_in:
               - id: DOID:0060450
-                type: ExternalRecord
+                type: DataRecord
                 label: Lisch epithelial corneal dystrophy
-                resource: infores:disease-ontology
                 generation_context:
                   - {code: "sieve:basis_unknown"}
+                maintained_in: infores:disease-ontology
                 record_metadata:
-                  retrieved_from: infores:disease-ontology
-                  retrieval_date: "2026-03-18"
-            resource: infores:disease-ontology
-            resolution_chains:
+                  record_retrieval_sources:
+                    - id: DOID:0060450@infores:disease-ontology
+                      source_resource: infores:disease-ontology
+                      retrieval_date: "2026-03-18"
+          - id: ev_doid_59964#resolution
+            type: ClaimResolutionResult
+            focus: ev_doid_59964
+            specified_by: [sieve:method/mondo-ai-concordance]
+            date_authored: "2026-03-18"
+            component_result:
               - id: sieve:chain/doid-0060450
-                type: ResolutionChain
-                entity_slot: subject
-                date: "2026-03-18"
-                specified_by: [sieve:method/mondo-ai-concordance]
-                steps:
-                  - id: sieve:step/doid-0060450-1
-                    type: AlignmentStep
-                    category: NORMALIZATION
-                    method: STRUCTURED_FIELD
-                    input_value: DOID:0060450
-                    output_value: MONDO:0010425
-                    predicate: skos:exactMatch # stored by mondo-ai under the misnamed key mapping_justification
-                    mapping_set: https://w3id.org/sieve/mapping-set/mondo.sssom.tsv
+                type: ConceptResolutionResult
+                claim_element: subject
+                source_value: DOID:0060450
+                resolved_value: MONDO:0010425
+                resolution_type: NORMALIZATION
+                resolution_method: STRUCTURED_FIELD
+                mapping_predicate: skos:exactMatch  # stored by mondo-ai under the misnamed key mapping_justification
+                source_data_set: [https://w3id.org/sieve/mapping-set/mondo.sssom.tsv@unknown]
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: strong
         date_attached: "2026-03-18"
-        contributions:
+        interpretation_activities:
           - id: sieve:act/el_doid_59964
-            type: InterpretationActivity
-            contributor: sieve:agent/mondo-ai-owl-extractor
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/mondo-ai-owl-extractor]
             date: "2026-03-18"
             method_type: COMPUTED_CONCORDANCE
             specified_by: [sieve:method/mondo-ai-concordance]
@@ -300,87 +300,93 @@ sepio_monarch:
     type: SieveRegistry
     version: '2026-03-18'
     resources:
-    - id: infores:disease-ontology
-      type: InformationResource
-      label: Disease Ontology
-      curie_prefixes:
-      - DOID
-      default_role: PRIMARY
-      derives_content_from:
-      - infores:omim
-      quality_ratings:
-      - level: 0.8
-        category: high
-        valid_from: '2026-01-01'
-    - id: infores:omim
-      type: InformationResource
-      label: OMIM
-      curie_prefixes:
-      - OMIM
-      default_role: PRIMARY
-      quality_ratings:
-      - level: 0.9
-        category: high
-        valid_from: '2026-01-01'
-    - id: infores:orphanet
-      type: InformationResource
-      label: Orphanet
-      curie_prefixes:
-      - Orphanet
-      default_role: PRIMARY
+      - id: infores:disease-ontology
+        type: InformationResource
+        resource_id: infores:disease-ontology
+        label: Disease Ontology
+        curie_prefixes: [DOID]
+        default_role: primary source
+        upstream_resources: [infores:omim]
+        assessments:
+          - assessment_type: source_quality
+            assessment_outcome: high
+            assessment_score: 0.8
+            valid_from: '2026-01-01'
+      - id: infores:omim
+        type: InformationResource
+        resource_id: infores:omim
+        label: OMIM
+        curie_prefixes: [OMIM]
+        default_role: primary source
+        assessments:
+          - assessment_type: source_quality
+            assessment_outcome: high
+            assessment_score: 0.9
+            valid_from: '2026-01-01'
+      - id: infores:orphanet
+        type: InformationResource
+        resource_id: infores:orphanet
+        label: Orphanet
+        curie_prefixes: [Orphanet]
+        default_role: primary source
+    datasets:
+      - id: https://w3id.org/sieve/mapping-set/mondo.sssom.tsv@unknown
+        type: DataSet
+        version: unknown
+        identifiers: [https://w3id.org/sieve/mapping-set/mondo.sssom.tsv]
     agents:
-    - id: sieve:agent/mondo-ai-owl-extractor
-      type: SieveAgent
-      subtype: software
-      name: mondo-ai OWLExtractor
+      - id: sieve:agent/mondo-ai-owl-extractor
+        type: Agent
+        subtype: software agent
+        name: mondo-ai OWLExtractor
     methods:
-    - id: sieve:method/mondo-ai-concordance
-      type: SieveMethod
-      label: mondo-ai concordance extraction
-      version: unknown
+      - id: sieve:method/mondo-ai-concordance
+        type: Method
+        label: mondo-ai concordance extraction
+        version: unknown
+
 # ---------------------------------------------------------------------------
 gaps:
   score_is_source_reliability_not_evidence_strength: >-
-    ADDRESSED: the per-source constant moves to InformationResource.quality_ratings (registry,
+    ADDRESSED: the per-source constant moves to InformationResource.assessments (registry,
     dated via valid_from, scoped to SynonymStatement), and the inclusion score S applies it as
     the source prior q_i (D-060, D-063). The line keeps only direction and strength, so 0.95 can
     no longer be read as "this synonym is 95% right". Remaining: mondo-ai still writes the
     constant into scoreOfEvidenceProvided; migration must move it, not copy it.
   NER_is_degenerate: >-
     ADDRESSED in the profile: NER is replaced by the inclusion score S = tanh(L/2) on
-    SieveStatement.score (+ strength band, direction), computed by a versioned AggregationRule
+    Statement.score (+ strength band, direction), computed by a versioned AggregationRuleMethod
     with a claim prior L0 per claim type x proposing_channel and one line per independence
-    cluster (SieveEvidenceLine.independence_cluster; DOID derives_content_from OMIM). S grows with
+    cluster (EvidenceLine.independence_cluster; DOID upstream_resources OMIM). S grows with
     the amount of evidence and can go negative, so it varies even without disputing lines.
     Still OPEN in the data: mondo-ai has no rule emitting S, so statement.score is empty here,
     and nothing yet emits `disputes` lines.
   absence_is_silent_R20: >-
     OPEN. The profile has no denominator either: no way to say "Orphanet record X exists, is
     mapped to this term, and does not list the synonym". last_confirmed / last_confirmed_against
-    catch a source that DROPS a synonym it once carried (D-031), and ExternalRecord can be cited
+    catch a source that DROPS a synonym it once carried (D-031), and DataRecord can be cited
     with direction disputes, but "never carried it" stays silent.
   concordance_is_not_a_text_span: >-
-    ADDRESSED: a prior claim typed by what it claims, here a SynonymStatement (the source's own SPO, reported_in the ExternalRecord, with
-    resource) + ExternalRecord (label as read, resource, record_metadata) + one ResolutionChain
-    per resolved slot (SieveStatement.resolution_chains, AlignmentStep with predicate and
-    mapping_set). The SynonymStatement matrix permits structured prior claims; no quote is invented.
+    ADDRESSED: a prior claim typed by what it claims, here a SynonymStatement (the source's own SPO, reported_in the DataRecord)
+    + DataRecord (label as read, maintained_in, record_metadata) + a ClaimResolutionResult next to it, with
+    one ConceptResolutionResult per resolved element (mapping_predicate, source_data_set). The SynonymStatement matrix permits structured prior claims; no quote is invented.
   no_curation_state_used: >-
-    OPEN (data, not model). All packets are NOT_VERIFIED with no AssertionDecision. The profile
+    OPEN (data, not model). All packets are NOT_VERIFIED with no AssertionDecisionActivity. The profile
     now offers the routes that would clear 160k synonyms without 160k sign-offs
-    (DELEGATED_POLICY under a DecisionPolicy, BATCH_SIGN_OFF with a BatchSignOff), but none has
+    (DELEGATED_POLICY under a DecisionPolicyMethod, BATCH_SIGN_OFF with a BatchSignOff), but none has
     been exercised.
   normalization_quality_label_has_no_value: >-
     NEW. mondo-ai's subject_normalization EXACT_MATCH_LOW_CONFIDENCE (on the OMIM line only) has
-    no AlignmentQuality value and no confidence number, so the chain step carries neither
-    quality_category nor confidence. Either AlignmentQuality needs a "low-confidence exact" value
+    no ResolutionQualityEnum value and no confidence number, so the chain step carries neither
+    quality_category nor confidence. Either ResolutionQualityEnum needs a "low-confidence exact" value
     or mondo-ai must emit a numeric confidence with a basis.
   concordance_strength_has_no_rule: >-
-    NEW. strengthOfEvidenceProvided is meant to be a band from the line's AggregationRule, but a
+    NEW. strengthOfEvidenceProvided is meant to be a band from the line's AggregationRuleMethod, but a
     COMPUTED_CONCORDANCE line needs no computed_by_rule (the profile check only demands it for
     RULE_BASED_STRENGTH). mondo-ai's "strong" therefore passes validation with nothing behind it.
   retrieval_release_unknown: >-
-    NEW. ExternalRecord.record_metadata needs a retrieval_date; mondo-ai records neither the date
+    NEW. DataRecord.record_metadata needs a retrieval_date; mondo-ai records neither the date
     the source was read nor the release (D-055, D-058). The packet creation date stands in, and
     source_release / last_confirmed_against stay empty, so lapsed support cannot be detected. The
-    mapping-set version used by the chains (AlignmentStep.mapping_set_version, D-061) is likewise
+    mapping-set version used by the chains (ResolutionStepResult.mapping_set_version, D-061) is likewise
     not recorded.

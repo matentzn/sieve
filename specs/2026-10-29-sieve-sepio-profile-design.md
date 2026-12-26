@@ -2,6 +2,10 @@
 
 *Date: 2026-10-29*
 
+*Superseded in part by `2026-12-26-sieve-sepio-covering-model-design.md`: class names,
+architecture, resolution, documents, activities and assessments. The decisions on claims,
+scoring and workflow still hold.*
+
 ## Problem
 
 The Mondo requirements were collected systematically in the SEPIO requirements

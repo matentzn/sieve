@@ -9,56 +9,57 @@ previous_version: "2022-05-03"
 statement:
   id: sieve:st/MONDO_0008608-excl-MONDO_0003847
   type: NegativeSubclassStatement
-  subject: MONDO:0008608
+  subject: {code: MONDO:0008608}
   predicate: {code: rdfs:subClassOf, label: subClassOf}
-  object: MONDO:0003847
+  object: {code: MONDO:0003847}
   negated: true
   statement_text: Down syndrome is not a subclass of hereditary disease.
   review_state: VERIFIED
   proposing_channel: CURATOR
-  score: 0.46
+  inclusion_score: 0.46
   strength: moderate
   direction: supports
   has_evidence_lines:
     - id: sieve:el/ds-doid-dispute
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/doid-14250-isa-630
           type: SubclassStatement
-          subject: DOID:14250
+          subject: {code: DOID:14250}
           predicate: {code: rdfs:subClassOf}
-          object: DOID:630
+          object: {code: DOID:630}
           reported_in:
             - id: DOID:14250
-              type: ExternalRecord
+              type: DataRecord
               label: Down syndrome
-              resource: infores:disease-ontology
+              maintained_in: infores:disease-ontology
               record_metadata:
-                retrieved_from: infores:disease-ontology
-                source_release: sieve:release/doid-2026-09-01
-                retrieval_date: "2026-09-15"
-                source_label: Down syndrome
-          resource: infores:disease-ontology
-          resolution_chains:
+                record_retrieval_sources:
+                  - id: DOID:14250@infores:disease-ontology
+                    source_resource: infores:disease-ontology
+                    source_dataset: sieve:release/doid-2026-09-01
+                    source_records:
+                      - {record_name: Down syndrome}
+                    retrieval_date: "2026-09-15"
+        - id: sieve:ca/doid-14250-isa-630#resolution
+          type: ClaimResolutionResult
+          focus: sieve:ca/doid-14250-isa-630
+          date_authored: "2026-10-20"
+          component_result:
             - id: sieve:chain/doid-14250
-              type: ResolutionChain
-              entity_slot: subject
-              date: "2026-10-20"
-              chain_confidence: 1.0
-              steps:
-                - id: sieve:step/doid-14250-1
-                  type: AlignmentStep
-                  category: NORMALIZATION
-                  method: STRUCTURED_FIELD
-                  input_value: DOID:14250
-                  output_value: MONDO:0008608
-                  predicate: skos:exactMatch
-                  mapping_set: http://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv
-                  mapping_set_version: "2026-10-01"
-                  quality_category: normalization_curated
-                  confidence: 1.0
-                  confidence_basis: DETERMINISTIC
-                  review_status: CONFIRMED
+              type: ConceptResolutionResult
+              claim_element: subject
+              source_value: DOID:14250
+              resolved_value: MONDO:0008608
+              resolution_type: NORMALIZATION
+              resolution_method: STRUCTURED_FIELD
+              mapping_predicate: skos:exactMatch
+              quality_category: normalization_curated
+              confidence: 1.0
+              confidence_basis: DETERMINISTIC
+              source_data_set: [http://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv@2026-10-01]
+              assessments:
+                - {assessment_type: resolution_review, assessment_outcome: CONFIRMED}
       direction_of_evidence_provided: disputes
       strength_of_evidence_provided: moderate
       score_of_evidence_provided: 0.5
@@ -69,37 +70,38 @@ statement:
       date_attached: "2022-05-03"
       last_confirmed: "2026-10-01"
       last_confirmed_against: sieve:release/doid-2026-09-01
-      contributions:
+      interpretation_activities:
         - id: sieve:act/ds-doid-concordance
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
           date: "2026-10-20"
           method_type: COMPUTED_CONCORDANCE
           specified_by: [sieve:method/concordance-workflow]
           read_coverage: STRUCTURED_RECORD
           run_id: concordance-2026-10-20-r1
     - id: sieve:el/ds-curator-judgement
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: DOID:14250
-          type: ExternalRecord
+          type: DataRecord
           label: Down syndrome
-          resource: infores:disease-ontology
+          maintained_in: infores:disease-ontology
           record_metadata:
-            retrieved_from: infores:disease-ontology
-            source_release: sieve:release/doid-2026-09-01
-            retrieval_date: "2026-09-15"
-            source_label: Down syndrome
+            record_retrieval_sources:
+              - id: DOID:14250@infores:disease-ontology
+                source_resource: infores:disease-ontology
+                source_dataset: sieve:release/doid-2026-09-01
+                source_records:
+                  - {record_name: Down syndrome}
+                retrieval_date: "2026-09-15"
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.8
       computed_by_rule: sieve:rule/negative-subclass-v1.0
-      contributions:
+      interpretation_activities:
         - id: sieve:act/ds-curator-judgement
-          type: InterpretationActivity
-          contributor: orcid:0000-0001-5208-3432
-          role: CURATOR
+          type: EvidenceInterpretationActivity
+          performed_by: [orcid:0000-0001-5208-3432]
           agent_role_at_time: core curator
           agent_trust_at_time: 0.8
           date: "2022-05-03"
@@ -108,8 +110,8 @@ statement:
           rationale: Trisomy 21 arises de novo in almost all cases; it is genetic but not hereditary.
   assertion_decisions:
     - id: sieve:dec/ds-excl-2022
-      type: AssertionDecision
-      contributor: orcid:0000-0001-5208-3432
+      type: AssertionDecisionActivity
+      performed_by: [orcid:0000-0001-5208-3432]
       agent_role_at_time: core curator
       agent_trust_at_time: 0.8
       date: "2022-05-03"
@@ -117,8 +119,8 @@ statement:
       route: INDIVIDUAL_SIGN_OFF
       signed_packet_version: "2022-05-03"
     - id: sieve:dec/ds-excl-2026
-      type: AssertionDecision
-      contributor: orcid:0000-0001-5208-3432
+      type: AssertionDecisionActivity
+      performed_by: [orcid:0000-0001-5208-3432]
       date: "2026-10-20"
       outcome: CONTROVERSIAL
       route: INDIVIDUAL_SIGN_OFF
@@ -134,66 +136,66 @@ reference_snapshot:
   type: SieveRegistry
   version: '2026-10-20'
   resources:
-  - id: infores:disease-ontology
-    type: InformationResource
-    label: Disease Ontology
-    curie_prefixes:
-    - DOID
-    default_role: PRIMARY
-    derives_content_from:
-    - infores:omim
-    quality_ratings:
-    - level: 0.8
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:omim
-    type: InformationResource
-    label: OMIM
-    curie_prefixes:
-    - OMIM
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.9
-      category: high
-      valid_from: '2026-01-01'
-  releases:
-  - id: sieve:release/doid-2026-09-01
-    type: SourceRelease
-    of_resource: infores:disease-ontology
-    version: '2026-09-01'
-    release_date: '2026-09-01'
+    - id: infores:disease-ontology
+      type: InformationResource
+      resource_id: infores:disease-ontology
+      label: Disease Ontology
+      curie_prefixes: [DOID]
+      default_role: primary source
+      upstream_resources: [infores:omim]
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.8
+          valid_from: '2026-01-01'
+    - id: infores:omim
+      type: InformationResource
+      resource_id: infores:omim
+      label: OMIM
+      curie_prefixes: [OMIM]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: '2026-01-01'
+  datasets:
+    - id: sieve:release/doid-2026-09-01
+      type: DataSet
+      of_resource: infores:disease-ontology
+      version: '2026-09-01'
+      release_date: '2026-09-01'
+    - id: http://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv@2026-10-01
+      type: DataSet
+      version: '2026-10-01'
+      identifiers: [http://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv]
   agents:
-  - id: orcid:0000-0001-5208-3432
-    type: SieveAgent
-    subtype: person
-    roles:
-    - value: core curator
-      valid_from: '2018-01-01'
-    trust_levels:
-    - value: curator
-      level: 0.8
-      valid_from: '2018-01-01'
-  - id: sieve:agent/concordance-pipeline
-    type: SieveAgent
-    subtype: software
-    name: SPO concordance pipeline
-    software_version: 1.4.0
+    - id: orcid:0000-0001-5208-3432
+      type: Agent
+      subtype: person
+      assessments:
+        - {assessment_type: agent_role, assessment_outcome: core curator, valid_from: '2018-01-01'}
+        - assessment_type: agent_trust
+          assessment_outcome: curator
+          assessment_score: 0.8
+          valid_from: '2018-01-01'
+    - id: sieve:agent/concordance-pipeline
+      type: Agent
+      subtype: software agent
+      name: SPO concordance pipeline
+      software_version: 1.4.0
   methods:
-  - id: sieve:method/concordance-workflow
-    type: SieveMethod
-    version: '1.4'
+    - id: sieve:method/concordance-workflow
+      type: Method
+      version: '1.4'
   aggregation_rules:
-  - id: sieve:rule/negative-subclass-v1.0
-    type: AggregationRule
-    version: '1.0'
-    claim_type: NegativeSubclassStatement
-    strength_bands:
-    - strong >= 0.8
-    - moderate >= 0.4
-    - weak < 0.4
-    scaling_factor: 2.0
-    default_quality: 0.5
-    stacked_lines: CAP_AND_ADD
-    claim_priors:
-    - channel: CURATOR
-      log_odds: 0.5
+    - id: sieve:rule/negative-subclass-v1.0
+      type: AggregationRuleMethod
+      version: '1.0'
+      claim_type: NegativeSubclassStatement
+      strength_bands: [strong >= 0.8, moderate >= 0.4, weak < 0.4]
+      scaling_factor: 2.0
+      default_quality: 0.5
+      stacked_lines: CAP_AND_ADD
+      claim_priors:
+        - {channel: CURATOR, log_odds: 0.5}

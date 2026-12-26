@@ -12,74 +12,76 @@ previous_version: "2019-03-22"
 statement:
   id: sieve:st/MONDO_0005015-isa-MONDO_0005151
   type: SubclassStatement
-  subject: MONDO:0005015
+  subject: {code: MONDO:0005015}
   predicate: {code: rdfs:subClassOf, label: subClassOf}
-  object: MONDO:0005151
+  object: {code: MONDO:0005151}
   statement_text: diabetes mellitus subClassOf endocrine system disorder
   review_state: VERIFIED
   proposing_channel: CURATOR
   has_evidence_lines:
     - id: sieve:el/dm-icd10cm
-      type: SieveEvidenceLine
-      description: Cross-ontology concordance with ICD-10 - diabetes classified under endocrine diseases
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/icd10cm-E11-isa-E00-E89
           type: SubclassStatement
-          subject: ICD10CM:E11
+          subject: {code: ICD10CM:E11}
           predicate: {code: rdfs:subClassOf, label: subClassOf}
-          object: ICD10CM:E00-E89
+          object: {code: ICD10CM:E00-E89}
           reported_in:
             - id: ICD10CM:E11
-              type: ExternalRecord
+              type: DataRecord
               label: Type 2 diabetes mellitus
-              resource: infores:icd10cm
+              maintained_in: infores:icd10cm
               record_metadata:
-                retrieved_from: infores:icd10cm
-                retrieval_date: "2024-03-15"
-          resource: infores:icd10cm
+                record_retrieval_sources:
+                  - id: ICD10CM:E11@infores:icd10cm
+                    source_resource: infores:icd10cm
+                    retrieval_date: "2024-03-15"
+      description: Cross-ontology concordance with ICD-10 - diabetes classified under endocrine diseases
       direction_of_evidence_provided: supports
       score_of_evidence_provided: 0.95
-      contributions:
+      interpretation_activities:
         - id: sieve:act/dm-icd10cm
-          type: InterpretationActivity
-          contributor: sieve:agent/legacy-concordance-import
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/legacy-concordance-import]
           date: "2024-03-15"
           method_type: COMPUTED_CONCORDANCE
           read_coverage: STRUCTURED_RECORD
     - id: sieve:el/dm-literature-1
-      type: SieveEvidenceLine
-      description: Published literature evidence supporting endocrine classification
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:tp/pmid-12345678-1
           type: TextPassage
-          statement_text: >-
+          text: >-
             Diabetes mellitus represents a heterogeneous group of metabolic
             disorders fundamentally rooted in endocrine dysfunction, specifically
             involving the pancreatic islet cells and their insulin-producing capacity.
           reported_in:
             - id: PMID:12345678
-              type: Publication
+              type: Document
+              subtype: {code: sieve:publication}
               title: Classification of Diabetes as an Endocrine Disorder
               pmid: "12345678"
-              resource: infores:pubmed
               generation_context:
                 - {code: sieve:basis_unknown}
+              record_metadata: {record_resource: infores:pubmed}
           text_location: {section: "Results, Section 3.2, paragraph 1"}
-          quote_verification: NOT_CHECKED
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
           contributions:
             - id: sieve:act/tp-pmid-12345678-1
-              type: SieveContribution
+              type: Contribution
               contributor: sieve:agent/unrecorded-legacy-interpreter
-              role: EXTRACTOR
               date: "2024-03-15"
+              activity_type:
+                - {code: sieve:extractor}
+      description: Published literature evidence supporting endocrine classification
       direction_of_evidence_provided: supports
       score_of_evidence_provided: 0.9
-      contributions:
+      interpretation_activities:
         - id: sieve:act/dm-literature-1
-          type: InterpretationActivity
-          contributor: sieve:agent/unrecorded-legacy-interpreter
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/unrecorded-legacy-interpreter]
           date: "2024-03-15"
           method_type: EXPERT_JUDGEMENT
           read_coverage: SECTIONS
@@ -89,38 +91,40 @@ statement:
             involving pancreatic islet cells, directly supporting its classification
             as an endocrine system disorder.
     - id: sieve:el/dm-literature-2
-      type: SieveEvidenceLine
-      description: Some argue diabetes is primarily a metabolic disorder
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:tp/pmid-29876543-1
           type: TextPassage
-          statement_text: >-
+          text: >-
             While traditionally classified under endocrine disorders, diabetes mellitus
             is fundamentally a disorder of glucose metabolism. The focus on insulin
             secretion overlooks the broader metabolic dysregulation that defines the disease.
           reported_in:
             - id: PMID:29876543
-              type: Publication
+              type: Document
+              subtype: {code: sieve:publication}
               title: Rethinking Diabetes Classification - A Metabolic Perspective
               pmid: "29876543"
-              resource: infores:pubmed
               generation_context:
                 - {code: sieve:basis_unknown}
+              record_metadata: {record_resource: infores:pubmed}
           text_location: {section: "Discussion, page 412"}
-          quote_verification: NOT_CHECKED
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
           contributions:
             - id: sieve:act/tp-pmid-29876543-1
-              type: SieveContribution
+              type: Contribution
               contributor: sieve:agent/unrecorded-legacy-interpreter
-              role: EXTRACTOR
               date: "2024-03-15"
+              activity_type:
+                - {code: sieve:extractor}
+      description: Some argue diabetes is primarily a metabolic disorder
       direction_of_evidence_provided: disputes
       score_of_evidence_provided: 0.6
-      contributions:
+      interpretation_activities:
         - id: sieve:act/dm-literature-2
-          type: InterpretationActivity
-          contributor: sieve:agent/unrecorded-legacy-interpreter
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/unrecorded-legacy-interpreter]
           date: "2024-03-15"
           method_type: EXPERT_JUDGEMENT
           read_coverage: SECTIONS
@@ -129,62 +133,61 @@ statement:
             This text argues that diabetes should be classified as a metabolic disorder
             rather than an endocrine disorder, challenging the traditional classification.
     - id: sieve:el/dm-expert-review
-      type: SieveEvidenceLine
+      type: EvidenceLine
       description: Clinical endocrinologist review supporting classification
       direction_of_evidence_provided: supports
       score_of_evidence_provided: 0.85
-      contributions:
+      interpretation_activities:
         - id: sieve:act/dm-expert-review
-          type: InterpretationActivity
-          contributor: orcid:0000-0002-1234-5678
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [orcid:0000-0002-1234-5678]
           date: "2024-03-15"
           method_type: EXPERT_JUDGEMENT
           context: ["https://github.com/monarch-initiative/mondo/issues/5432"]
   assertion_decisions:
     - id: sieve:dec/dm-2019-03-22
-      type: AssertionDecision
-      contributor: orcid:0000-0002-9553-7227
-      role: CURATOR
+      type: AssertionDecisionActivity
+      performed_by: [orcid:0000-0002-9553-7227]
       date: "2019-03-22"
       outcome: ACCEPTED
       route: INDIVIDUAL_SIGN_OFF
       signed_packet_version: "2019-03-22"
+      agent_role_at_time: CURATOR
 # Frozen copy of every registry entry this packet references (self-contained packet, D-051).
 reference_snapshot:
   id: http://purl.org/np/RA1234567890#references
   type: SieveRegistry
   version: '2024-03-15'
   resources:
-  - id: infores:icd10cm
-    type: InformationResource
-    label: ICD-10-CM
-    curie_prefixes:
-    - ICD10CM
-    default_role: PRIMARY
-  - id: infores:pubmed
-    type: InformationResource
-    label: PubMed
-    curie_prefixes:
-    - PMID
-    default_role: PRIMARY
+    - id: infores:icd10cm
+      type: InformationResource
+      resource_id: infores:icd10cm
+      label: ICD-10-CM
+      curie_prefixes: [ICD10CM]
+      default_role: primary source
+    - id: infores:pubmed
+      type: InformationResource
+      resource_id: infores:pubmed
+      label: PubMed
+      curie_prefixes: [PMID]
+      default_role: primary source
   agents:
-  - id: orcid:0000-0002-1234-5678
-    type: SieveAgent
-    subtype: person
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: orcid:0000-0002-9553-7227
-    type: SieveAgent
-    subtype: person
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: sieve:agent/legacy-concordance-import
-    type: SieveAgent
-    subtype: software
-    name: Legacy concordance import
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: sieve:agent/unrecorded-legacy-interpreter
-    type: SieveAgent
-    subtype: person
-    identity_known: false
-    name: Unrecorded legacy interpreter
-    description: A human whose identity the legacy data does not record.
+    - id: orcid:0000-0002-1234-5678
+      type: Agent
+      subtype: person
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: orcid:0000-0002-9553-7227
+      type: Agent
+      subtype: person
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:agent/legacy-concordance-import
+      type: Agent
+      subtype: software agent
+      name: Legacy concordance import
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:agent/unrecorded-legacy-interpreter
+      type: Agent
+      subtype: person
+      identity_known: false
+      name: Unrecorded legacy interpreter
+      description: A human whose identity the legacy data does not record.

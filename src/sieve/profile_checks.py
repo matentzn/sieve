@@ -1,16 +1,18 @@
 """Profile constraints that LinkML validation cannot express.
 
-linkml-validate (JSON Schema) covers ranges, enums, cardinality and the class rules
-in ``schema/sieve.yaml``. This module adds the checks that need to look inside a
-Coding, follow references between packet objects, or depend on the claim type:
+linkml-validate (JSON Schema) covers ranges, enums, predicate value sets, cardinality
+and the class rules in ``schema/sieve.yaml``. This module adds the checks that follow
+references between packet objects or depend on the claim type:
 
-- predicate value sets, declared as ``bindings`` on each claim type's ``predicate``;
-- the claim-evidence matrix, declared as the ``permitted_evidence`` annotation;
+- the claim-evidence matrix, declared as the ``permitted_evidence`` and
+  ``permitted_sources`` annotations;
 - nested evidence: copies of an item share its id and must be identical, and the
   links that stay ids (supersedes, derived_from, ...) resolve inside the packet;
 - read coverage on document-based lines, methods on AI and rule-based lines;
-- resolution-chain contiguity, grounding steps that read an id, supersession,
-  blind approvals;
+- resolution results: next to the claim or passage they resolve, contiguous steps,
+  grounding that reads a string; supersession; blind approvals;
+- assessments: dated ratings, known outcomes, a quote check on every passage;
+- the literal and namespace of a claim's object, and the sign of its score;
 - competing claims (D-069): one disputing line per claim, only for exclusive claim
   types, and never an automated acceptance while it is live;
 - self-containment (D-051) and unknown human agents;
@@ -27,15 +29,17 @@ from typing import Any, Iterator, Literal
 
 from linkml_runtime.utils.schemaview import SchemaView
 
-from sieve.packet_items import item_copies, items_by_id, iter_items
+from sieve.packet_items import item_copies, items_by_id
 from sieve.traceability import SCHEMA
 
 Severity = Literal["ERROR", "WARNING"]
 
-DOCUMENT_CLASSES = {"Publication", "WebPage", "GuidelineDocument", "TextPassage"}
 AUTOMATED_METHODS = {"LLM_JUDGEMENT", "RULE_BASED_STRENGTH"}
 # Slots that only the packet's own claim may carry, never a prior claim.
-CURATION_SLOTS = ("review_state", "assertion_decisions", "origin", "proposing_channel", "has_evidence_lines", "score")
+CURATION_SLOTS = ("review_state", "assertion_decisions", "origin", "proposing_channel", "has_evidence_lines", "inclusion_score")
+# Assessments that hold from a date on; the one valid at the time of an act applies.
+DATED_ASSESSMENTS = {"source_quality", "agent_role", "agent_trust"}
+OUTCOME_ENUMS = {"quote_verification": "VerificationOutcomeEnum", "resolution_review": "ResolutionReviewStatusEnum"}
 
 
 @dataclass(frozen=True)
@@ -53,42 +57,44 @@ def _schema_view() -> SchemaView:
     return SchemaView(str(SCHEMA))
 
 
-def predicate_value_set(sv: SchemaView, claim_type: str) -> set[str]:
-    """Return the predicate CURIEs bound to a claim type's ``predicate`` slot.
-
-    >>> sorted(predicate_value_set(_schema_view(), "SynonymStatement"))[:2]
-    ['oboInOwl:hasBroadSynonym', 'oboInOwl:hasExactSynonym']
-    """
-    slot = sv.induced_slot("predicate", claim_type)
-    values: set[str] = set()
-    for binding in slot.bindings or []:
-        enum = sv.get_enum(binding.range)
-        values |= {pv.meaning for pv in enum.permissible_values.values() if pv.meaning}
-    return values
+def _annotated_values(sv: SchemaView, claim_type: str, key: str) -> set[str]:
+    """The space-separated values of annotation ``key`` on a claim type or its nearest ancestor."""
+    for name in sv.class_ancestors(claim_type):
+        annotations = sv.get_class(name).annotations or {}
+        if key in annotations:
+            return set(str(annotations[key].value).split())
+    return set()
 
 
 def permitted_evidence(sv: SchemaView, claim_type: str) -> set[str]:
     """Return the evidence-item classes permitted for a claim type (claim-evidence matrix).
 
-    ``SieveStatement`` stands for any structured prior claim (any claim type).
+    ``Statement`` stands for any structured prior claim (any claim type).
 
     >>> sorted(permitted_evidence(_schema_view(), "MappingStatement"))
-    ['ComputationalScore', 'ExternalRecord', 'SieveStatement']
+    ['ComputationalScoreDataItem', 'DataRecord', 'Statement']
     """
-    annotations = sv.get_class(claim_type).annotations or {}
-    value = annotations["permitted_evidence"].value if "permitted_evidence" in annotations else ""
-    return set(str(value).split())
+    return _annotated_values(sv, claim_type, "permitted_evidence")
+
+
+def permitted_sources(sv: SchemaView, claim_type: str) -> set[str]:
+    """Return the document subtypes a line may cite as its source for a claim type.
+
+    >>> sorted(permitted_sources(_schema_view(), "DefinitionStatement"))
+    ['sieve:publication', 'sieve:web_page']
+    """
+    return _annotated_values(sv, claim_type, "permitted_sources")
 
 
 @lru_cache(maxsize=1)
 def _claim_types() -> frozenset[str]:
     """Every claim-type Statement class (the classes a prior claim can have)."""
-    return frozenset(_schema_view().class_descendants("SieveStatement"))
+    return frozenset(_schema_view().class_descendants("Statement"))
 
 
 def _evidence_form(item_type: str) -> str:
-    """The class a permitted_evidence entry names: claim types collapse to SieveStatement."""
-    return "SieveStatement" if item_type in _claim_types() else item_type
+    """The class a permitted_evidence entry names: claim types collapse to Statement."""
+    return "Statement" if item_type in _claim_types() else item_type
 
 
 def _claim_requirement(sv: SchemaView, claim_type: str) -> str:
@@ -102,9 +108,16 @@ def _check_statement(sv: SchemaView, statement: dict, obsolete_terms: set[str]) 
     claim_type = statement["type"]
     req = _claim_requirement(sv, claim_type)
     code = (statement.get("predicate") or {}).get("code")
-    allowed = predicate_value_set(sv, claim_type)
-    if allowed and code not in allowed:
-        yield Issue("ERROR", "PREDICATE_BINDING", f"{code} is not a {claim_type} predicate ({sorted(allowed)})", req)
+    literal = isinstance(statement.get("object"), str)
+    if claim_type == "TermExistenceStatement" and (literal != (code == "owl:deprecated") or (literal and statement["object"] != "true")):
+        yield Issue("ERROR", "OBJECT_KIND", 'only owl:deprecated takes a literal, and it is "true"', req)
+    namespaces = _annotated_values(sv, claim_type, "object_prefixes")
+    if namespaces and statement["object"]["code"].split(":")[0] not in namespaces:
+        yield Issue("WARNING", "OBJECT_NAMESPACE", f"{statement['object']['code']}: Mondo uses {sorted(namespaces)} here", req)
+
+    score, direction = statement.get("inclusion_score"), statement.get("direction")
+    if score is not None and direction and direction != ("supports" if score > 0 else "disputes" if score < 0 else "neutral"):
+        yield Issue("ERROR", "DIRECTION_SIGN", f"direction {direction} does not match inclusion_score {score}", "PROV.ASSERTION.CONFIDENCE_SCORE")
 
     negated = bool(statement.get("negated"))
     if claim_type == "NegativeSubclassStatement" and not negated:
@@ -115,11 +128,11 @@ def _check_statement(sv: SchemaView, statement: dict, obsolete_terms: set[str]) 
     if claim_type == "MappingStatement":
         if statement.get("preferred") and code != "skos:exactMatch":
             yield Issue("ERROR", "PREFERRED_NOT_EXACT", "preferred is only valid on skos:exactMatch", "C006")
-        if statement.get("object_obsolete_in_source_version") and statement["subject"] in obsolete_terms:
+        if statement.get("object_obsolete_in_source_version") and statement["subject"]["code"] in obsolete_terms:
             yield Issue("WARNING", "OBSOLETE_TO_OBSOLETE", "both sides obsolete: flag for review and deletion", "C006")
 
     if claim_type == "DefinitionStatement":
-        has_source = statement.get("has_evidence_lines") or statement.get("has_evidence") or statement.get("origin")
+        has_source = any(statement.get(s) for s in ("has_evidence_lines", "has_evidence", "evidence_sources", "origin"))
         if not has_source:
             yield Issue("WARNING", "DEFINITION_WITHOUT_SOURCE", "definition has no evidence and no origin (backlog)", "C002")
 
@@ -130,30 +143,43 @@ def _check_statement(sv: SchemaView, statement: dict, obsolete_terms: set[str]) 
 
 def _lines(items: dict[str, dict]) -> dict[str, dict]:
     """Every evidence line in the packet: the statement's lines and those nested in higher-order lines."""
-    return {i: item for i, item in items.items() if item["type"] == "SieveEvidenceLine"}
+    return {i: item for i, item in items.items() if item["type"] == "EvidenceLine"}
 
 
-def _check_lines(sv: SchemaView, statement: dict, items: dict[str, dict]) -> Iterator[Issue]:
+def _documents(packet: dict, items: dict[str, dict]) -> dict[str, dict]:
+    """Every Document in the packet by id, nested or only cited."""
+    cited = (packet.get("reference_snapshot") or {}).get("documents") or []
+    return {d["id"]: d for d in [*cited, *items.values()] if d["type"] == "Document"}
+
+
+def _check_lines(sv: SchemaView, statement: dict, items: dict[str, dict], documents: dict[str, dict]) -> Iterator[Issue]:
     claim_type = statement["type"]
     lines = _lines(items)
-    permitted = permitted_evidence(sv, claim_type)
+    permitted, sources = permitted_evidence(sv, claim_type), permitted_sources(sv, claim_type)
     matrix_req = "MATRIX." + _claim_requirement(sv, claim_type)
     for line in lines.values():
         referenced = []
         for item in line.get("has_evidence_items") or []:
             item_type = item["type"]
-            if item_type == "SieveEvidenceLine":
+            if item_type == "EvidenceLine":
                 continue  # higher-order line (EINT.STACKING)
+            if item_type == "ClaimResolutionResult":
+                continue  # belongs to its focus, not evidence of its own
             referenced.append(_evidence_form(item_type))
             if _evidence_form(item_type) not in permitted:
                 yield Issue("ERROR", "EVIDENCE_NOT_PERMITTED", f"{item_type} is not evidence for {claim_type}", matrix_req)
+        cited = [documents[s] for s in line.get("evidence_item_sources") or [] if s in documents]
+        for document in cited:
+            subtype = (document.get("subtype") or {}).get("code")
+            if subtype not in sources:
+                yield Issue("ERROR", "EVIDENCE_NOT_PERMITTED", f"{document['id']}: a {subtype} is not a source for {claim_type}", matrix_req)
 
         if claim_type == "NegativeSubclassStatement" and line["direction_of_evidence_provided"] == "supports":
-            if "SieveStatement" in referenced:
+            if "Statement" in referenced:
                 yield Issue("WARNING", "CONCORDANCE_DIRECTION", f"{line['id']}: a source asserting the positive subclass disputes", "MATRIX.C005")
 
-        acts = line.get("contributions") or []
-        if DOCUMENT_CLASSES & set(referenced):
+        acts = line.get("interpretation_activities") or []
+        if cited or "TextPassage" in referenced:
             for act in acts:
                 if not (act.get("read_coverage") and act.get("access_status")):
                     yield Issue("ERROR", "READ_COVERAGE", f"{act['id']}: document-based line without read coverage / access status", "PROV.SA.EXECUTION")
@@ -168,19 +194,6 @@ def _check_lines(sv: SchemaView, statement: dict, items: dict[str, dict]) -> Ite
         for old in line.get("supersedes") or []:
             if old in lines and lines[old].get("validity", "VALID") != "INVALIDATED":
                 yield Issue("ERROR", "SUPERSEDED_NOT_INVALIDATED", f"{old} is superseded by {line['id']} but still VALID", "EINT.FLAT_COLLAPSE")
-
-
-@lru_cache(maxsize=1)
-def _evidence_item_classes() -> frozenset[str]:
-    """Classes that use the EvidenceItem mixin (and their descendants)."""
-    return frozenset(_schema_view().class_descendants("EvidenceItem"))
-
-
-def _check_item_types(packet: dict) -> Iterator[Issue]:
-    """Nested evidence slots keep the core range InformationEntity; only evidence items may nest there."""
-    for item in iter_items(packet):
-        if item["type"] not in _evidence_item_classes():
-            yield Issue("ERROR", "NOT_AN_EVIDENCE_ITEM", f"{item['id']}: a {item['type']} is not an evidence item", "EINT.REQUIRED")
 
 
 def _check_copies(packet: dict) -> Iterator[Issue]:
@@ -224,36 +237,84 @@ def is_curie(value: str) -> bool:
     return bool(CURIE.match(value))
 
 
-def _chains(items: dict[str, dict]) -> Iterator[dict]:
-    """Passage chains (``groundings``) and prior-claim chains (``resolution_chains``)."""
+def _siblings(packet: dict, items: dict[str, dict]) -> Iterator[list[dict]]:
+    """The groups of items that sit side by side: per line, and the direct evidence."""
+    for line in _lines(items).values():
+        yield line.get("has_evidence_items") or []
+    yield packet["statement"].get("has_evidence") or []
+
+
+def _concepts(items: dict[str, dict]) -> Iterator[dict]:
+    """The ConceptResolutionResults of every ClaimResolutionResult."""
     for item in items.values():
-        yield from item.get("groundings") or []
-        yield from item.get("resolution_chains") or []
+        if item["type"] == "ClaimResolutionResult":
+            yield from item["component_result"]
 
 
-def _check_chains(items: dict[str, dict]) -> Iterator[Issue]:
-    for chain in _chains(items):
-        steps = chain.get("steps") or []
+def _grounding_issue(where: str, resolution_type: str | None, value: Any) -> Iterator[Issue]:
+    if resolution_type == "GROUNDING" and is_curie(str(value)):
+        message = f"{where}: grounding reads a string, but {value!r} is an id (use NORMALIZATION)"
+        yield Issue("ERROR", "GROUNDING_INPUT_IS_ID", message, "PROV.SA.METHOD_TYPES")
+
+
+def _check_resolutions(packet: dict, items: dict[str, dict]) -> Iterator[Issue]:
+    """A resolution sits next to what it resolves, and its steps connect source to target."""
+    for group in _siblings(packet, items):
+        resolvable = {i["id"] for i in group if i["type"] in _claim_types() or i["type"] == "TextPassage"}
+        for item in group:
+            if item["type"] == "ClaimResolutionResult" and item["focus"] not in resolvable:
+                message = f"{item['id']}: its focus {item['focus']} is not a claim or passage next to it"
+                yield Issue("ERROR", "RESOLUTION_FOCUS", message, "PROV.SA.EXECUTION")
+
+    for concept in _concepts(items):
+        yield from _grounding_issue(concept["id"], concept.get("resolution_type"), concept["source_value"])
+        steps = concept.get("component_result") or []
+        if [s["step_number"] for s in steps] != list(range(1, len(steps) + 1)):
+            yield Issue("ERROR", "STEP_ORDER", f"{concept['id']}: steps are listed in order, numbered from 1", "PROV.SA.EXECUTION")
+        value, before = concept["source_value"], "the source"
         for step in steps:
-            if step["category"] == "GROUNDING" and is_curie(str(step["input_value"])):
-                yield Issue(
-                    "ERROR",
-                    "GROUNDING_INPUT_IS_ID",
-                    f"{step['id']}: grounding reads a string, but {step['input_value']!r} is an id (use NORMALIZATION)",
-                    "PROV.SA.METHOD_TYPES",
-                )
-        for before, after in zip(steps, steps[1:]):
-            if before["output_value"] != after["input_value"]:
-                yield Issue(
-                    "ERROR",
-                    "CHAIN_CONTIGUITY",
-                    f"{chain['id']}: {before['id']} outputs {before['output_value']!r} but {after['id']} reads {after['input_value']!r}",
-                    "PROV.SA.EXECUTION",
-                )
+            yield from _grounding_issue(step["id"], step["resolution_type"], step["input_value"])
+            if step["input_value"] != value:
+                message = f"{concept['id']}: {before} gives {value!r} but {step['id']} reads {step['input_value']!r}"
+                yield Issue("ERROR", "CHAIN_CONTIGUITY", message, "PROV.SA.EXECUTION")
+            value, before = step["output_value"], step["id"]
+        if steps and value != concept["resolved_value"]:
+            message = f"{concept['id']}: resolved_value is {concept['resolved_value']!r} but {before} gives {value!r}"
+            yield Issue("ERROR", "CHAIN_CONTIGUITY", message, "PROV.SA.EXECUTION")
 
 
-REGISTRY_ROOTS = ("InformationResource", "SourceRelease", "SieveAgent", "SieveMethod", "BatchSignOff")
-SNAPSHOT_LISTS = ("resources", "releases", "agents", "methods", "aggregation_rules", "policies", "batches")
+def _check_assessments(sv: SchemaView, packet: dict, items: dict[str, dict]) -> Iterator[Issue]:
+    snapshot = packet.get("reference_snapshot") or {}
+    steps = [s for c in _concepts(items) for s in c.get("component_result") or []]
+    registered = [e for key in SNAPSHOT_LISTS for e in snapshot.get(key) or []]
+    for entry in [*items.values(), *_concepts(items), *steps, *registered]:
+        assessments = entry.get("assessments") or []
+        kinds = {a.get("assessment_type") for a in assessments}
+        if entry["type"] == "TextPassage" and "quote_verification" not in kinds:
+            yield Issue("ERROR", "QUOTE_NOT_CHECKED", f"{entry['id']}: a passage needs a quote_verification assessment", "PROV.EI.EXECUTION")
+        for assessment in assessments:
+            kind = str(assessment.get("assessment_type"))
+            if kind in DATED_ASSESSMENTS and not assessment.get("valid_from"):
+                yield Issue("ERROR", "ASSESSMENT_UNDATED", f"{entry['id']}: a {kind} assessment needs valid_from", "PROV.EI.QUALITY")
+            if kind in OUTCOME_ENUMS:
+                allowed = sv.get_enum(OUTCOME_ENUMS[kind]).permissible_values
+                if assessment.get("assessment_outcome") not in allowed:
+                    message = f"{entry['id']}: {assessment.get('assessment_outcome')} is not a {kind} outcome ({sorted(allowed)})"
+                    yield Issue("ERROR", "ASSESSMENT_OUTCOME", message, "PROV.EI.EXECUTION")
+
+
+def _check_sources(items: dict[str, dict], documents: dict[str, dict]) -> Iterator[Issue]:
+    """Records say when and from where they were read; web pages have a URL."""
+    for item in items.values():
+        if item["type"] == "DataRecord" and not (item.get("record_metadata") or {}).get("record_retrieval_sources"):
+            yield Issue("ERROR", "RETRIEVAL_SOURCE", f"{item['id']}: a record needs a retrieval source", "PROV.EI.RETRIEVAL_SOURCE")
+    for document in documents.values():
+        if (document.get("subtype") or {}).get("code") == "sieve:web_page" and not document.get("urls"):
+            yield Issue("ERROR", "WEB_PAGE_URL", f"{document['id']}: a web page needs its url", "EI.CUSTOM.001")
+
+
+REGISTRY_ROOTS = ("DataSource", "Agent", "Method", "BatchSignOffActivity")
+SNAPSHOT_LISTS = ("resources", "datasets", "documents", "agents", "methods", "aggregation_rules", "policies", "batches")
 
 
 @lru_cache(maxsize=1)
@@ -278,8 +339,8 @@ def registry_references(value: Any, cls: str, path: str = "") -> Iterator[tuple[
     if not isinstance(value, dict):
         return
     cls = value.get("type", cls)
-    if cls not in sv.all_classes():
-        return
+    if cls not in sv.all_classes() or cls == "Any":
+        return  # an untyped union (a claim's object) holds a Coding or a literal, no references
     for key, child in value.items():
         if key in ("id", "type") or str(key).startswith("_"):
             continue
@@ -296,9 +357,10 @@ def registry_references(value: Any, cls: str, path: str = "") -> Iterator[tuple[
 
 
 def _check_self_contained(sv: SchemaView, packet: dict) -> Iterator[Issue]:
-    """Every registry reference in the packet resolves to its own reference snapshot."""
+    """Every registry reference resolves to the packet's snapshot, or, for a source, to a nested item."""
     snapshot = packet.get("reference_snapshot") or {}
-    index = {entry["id"]: entry.get("type") for key in SNAPSHOT_LISTS for entry in snapshot.get(key) or []}
+    index = {item_id: item["type"] for item_id, item in items_by_id(packet).items()}
+    index |= {entry["id"]: entry.get("type") for key in SNAPSHOT_LISTS for entry in snapshot.get(key) or []}
     for where, ref, expected in registry_references(packet, "EvidencePacket"):
         found = index.get(ref)
         if found is None:
@@ -316,7 +378,7 @@ def _check_competing_claims(packet: dict) -> Iterator[Issue]:
     lines = statement.get("has_evidence_lines") or []
     competing = [
         line for line in lines
-        if any(a.get("method_type") == "COMPETING_CLAIM" for a in line.get("contributions") or [])
+        if any(a.get("method_type") == "COMPETING_CLAIM" for a in line.get("interpretation_activities") or [])
     ]
     live = [line for line in competing if line.get("validity", "VALID") != "INVALIDATED"]
     if len(live) > 1:
@@ -348,12 +410,12 @@ def _check_agents(packet: dict) -> Iterator[Issue]:
         if agents[agent_id].get("subtype") != "person":
             yield Issue("ERROR", "UNKNOWN_AGENT", f"{agent_id}: an agent of unknown identity must be a person", "PROV.INTERP.AGENT")
     for decision in packet["statement"].get("assertion_decisions") or []:
-        signers = {decision.get("contributor"), *(decision.get("participants") or [])}
+        signers = {*decision["performed_by"], *(decision.get("participants") or [])}
         if signers & unknown:
             yield Issue("WARNING", "UNKNOWN_HUMAN_DECISION", f"{decision['id']}: signed off by a person of unknown identity", "PROV.ASSERTION.AGENT")
 
 
-def _check_prior_claims(sv: SchemaView, packet: dict, items: dict[str, dict]) -> Iterator[Issue]:
+def _check_prior_claims(packet: dict, items: dict[str, dict]) -> Iterator[Issue]:
     """Prior claims are claims, not curation records; the packet's own claim is curated."""
     if not packet["statement"].get("review_state"):
         yield Issue("ERROR", "REVIEW_STATE", "the packet's own claim needs a review_state", "C006")
@@ -363,10 +425,6 @@ def _check_prior_claims(sv: SchemaView, packet: dict, items: dict[str, dict]) ->
             yield Issue("ERROR", "PRIOR_CLAIM_CURATION", f"{claim['id']}: curation slots {carried} belong to the packet's own claim", "EI.PRIOR_CLAIM.DIRECT_STRUCTURED")
         if (claim.get("own_log_odds") is None) != (not claim.get("log_odds_basis")):
             yield Issue("ERROR", "COMPETING_CLAIM_LINE", f"{claim['id']}: own_log_odds and log_odds_basis go together", "EINT.CONTRADICTION")
-        code = (claim.get("predicate") or {}).get("code")
-        allowed = predicate_value_set(sv, claim["type"])
-        if allowed and code not in allowed:
-            yield Issue("ERROR", "PREDICATE_BINDING", f"{claim['id']}: {code} is not a {claim['type']} predicate", _claim_requirement(sv, claim["type"]))
 
 
 def check_packet(packet: dict[str, Any], obsolete_terms: set[str] | frozenset[str] = frozenset()) -> list[Issue]:
@@ -378,14 +436,16 @@ def check_packet(packet: dict[str, Any], obsolete_terms: set[str] | frozenset[st
     sv = _schema_view()
     statement = packet["statement"]
     items = items_by_id(packet)
+    documents = _documents(packet, items)
     issues = list(_check_statement(sv, statement, set(obsolete_terms)))
-    issues += _check_item_types(packet)
     issues += _check_copies(packet)
     issues += _check_id_links(packet, items)
-    issues += _check_lines(sv, statement, items)
-    issues += _check_chains(items)
+    issues += _check_lines(sv, statement, items, documents)
+    issues += _check_resolutions(packet, items)
+    issues += _check_assessments(sv, packet, items)
+    issues += _check_sources(items, documents)
     issues += _check_self_contained(sv, packet)
     issues += _check_competing_claims(packet)
     issues += _check_agents(packet)
-    issues += _check_prior_claims(sv, packet, items)
+    issues += _check_prior_claims(packet, items)
     return issues

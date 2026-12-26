@@ -1,9 +1,9 @@
 """Generate the Pydantic datamodel from the SIEVE profile.
 
-The SEPIO core is imported unchanged, and its ``Activity.date`` slot has range
-``date``. In the generated code a field named ``date`` shadows the ``datetime.date``
+The SEPIO core names a slot of ``Activity`` and ``Contribution`` ``date``, with range
+``date`` in the profile. In the generated code a field named ``date`` shadows the ``datetime.date``
 type inside the class body, so ``Optional[date]`` cannot be evaluated on Python 3.10.
-Rather than patching the vendored core, the generated code refers to the type
+The generated code refers to the type
 through an alias.
 
 The core's ``type`` slot is a type designator, so every slot whose range is a core
@@ -17,7 +17,7 @@ name is kept, so the checked-in module is the same in every checkout.
 
 Usage::
 
-    uv run python -m sieve.datamodel.codegen schema/sieve.yaml src/sieve/datamodel/sieve_models.py
+    uv run python src/sieve/datamodel/codegen.py schema/sieve.yaml src/sieve/datamodel/sieve_models.py
 """
 
 import re

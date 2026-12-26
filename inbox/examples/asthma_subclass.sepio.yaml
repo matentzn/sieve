@@ -9,192 +9,195 @@ version: "2024-01-20"
 statement:
   id: sieve:st/MONDO_0004979-isa-MONDO_0005275
   type: SubclassStatement
-  subject: MONDO:0004979
+  subject: {code: MONDO:0004979}
   predicate: {code: rdfs:subClassOf, label: subClassOf}
-  object: MONDO:0005275
+  object: {code: MONDO:0005275}
   statement_text: asthma subClassOf respiratory system disorder
   review_state: VERIFIED
   proposing_channel: CURATOR
   has_evidence_lines:
     - id: sieve:el/asthma-icd10cm
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/icd10cm-J45-isa-J00-J99
           type: SubclassStatement
-          subject: ICD10CM:J45
+          subject: {code: ICD10CM:J45}
           predicate: {code: rdfs:subClassOf, label: subClassOf}
-          object: ICD10CM:J00-J99
+          object: {code: ICD10CM:J00-J99}
           reported_in:
             - id: ICD10CM:J45
-              type: ExternalRecord
+              type: DataRecord
               label: Asthma
-              resource: infores:icd10cm
+              maintained_in: infores:icd10cm
               record_metadata:
-                retrieved_from: infores:icd10cm
-                retrieval_date: "2024-01-20"
-          resource: infores:icd10cm
-          resolution_chains:
+                record_retrieval_sources:
+                  - id: ICD10CM:J45@infores:icd10cm
+                    source_resource: infores:icd10cm
+                    retrieval_date: "2024-01-20"
+        - id: sieve:ca/icd10cm-J45-isa-J00-J99#resolution
+          type: ClaimResolutionResult
+          focus: sieve:ca/icd10cm-J45-isa-J00-J99
+          component_result:
             - id: sieve:chain/icd10cm-J45
-              type: ResolutionChain
-              entity_slot: subject
-              steps:
-                - id: sieve:step/icd10cm-J45-1
-                  type: AlignmentStep
-                  category: NORMALIZATION
-                  method: STRUCTURED_FIELD
-                  input_value: ICD10CM:J45
-                  output_value: MONDO:0004979
+              type: ConceptResolutionResult
+              claim_element: subject
+              source_value: ICD10CM:J45
+              resolved_value: MONDO:0004979
+              resolution_type: NORMALIZATION
+              resolution_method: STRUCTURED_FIELD
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.9
-      contributions:
+      interpretation_activities:
         - id: sieve:act/asthma-icd10cm
-          type: InterpretationActivity
-          contributor: sieve:agent/legacy-concordance-import
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/legacy-concordance-import]
           date: "2024-01-20"
           method_type: COMPUTED_CONCORDANCE
           read_coverage: STRUCTURED_RECORD
       status_changes:
         - id: sieve:lsc/asthma-icd10cm-accept
-          type: LineStatusChange
-          contributor: orcid:0000-0002-6601-2165
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0002-6601-2165]
           date: "2024-01-20"
           action: ACCEPTED_UNCHANGED
     - id: sieve:el/asthma-doid
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/doid-2841-isa-0050155
           type: SubclassStatement
-          subject: DOID:2841
+          subject: {code: DOID:2841}
           predicate: {code: rdfs:subClassOf, label: subClassOf}
-          object: DOID:0050155
+          object: {code: DOID:0050155}
           reported_in:
             - id: DOID:2841
-              type: ExternalRecord
+              type: DataRecord
               label: asthma
-              resource: infores:disease-ontology
+              maintained_in: infores:disease-ontology
               record_metadata:
-                retrieved_from: infores:disease-ontology
-                retrieval_date: "2024-01-20"
-          resource: infores:disease-ontology
-          resolution_chains:
+                record_retrieval_sources:
+                  - id: DOID:2841@infores:disease-ontology
+                    source_resource: infores:disease-ontology
+                    retrieval_date: "2024-01-20"
+        - id: sieve:ca/doid-2841-isa-0050155#resolution
+          type: ClaimResolutionResult
+          focus: sieve:ca/doid-2841-isa-0050155
+          component_result:
             - id: sieve:chain/doid-2841
-              type: ResolutionChain
-              entity_slot: subject
-              steps:
-                - id: sieve:step/doid-2841-1
-                  type: AlignmentStep
-                  category: NORMALIZATION
-                  method: STRUCTURED_FIELD
-                  input_value: DOID:2841
-                  output_value: MONDO:0004979
-                  mapping_set: https://w3id.org/sssom/mappings/mondo-doid.sssom.tsv
+              type: ConceptResolutionResult
+              claim_element: subject
+              source_value: DOID:2841
+              resolved_value: MONDO:0004979
+              resolution_type: NORMALIZATION
+              resolution_method: STRUCTURED_FIELD
+              source_data_set: [https://w3id.org/sssom/mappings/mondo-doid.sssom.tsv@unknown]
       direction_of_evidence_provided: disputes
       strength_of_evidence_provided: moderate
       score_of_evidence_provided: 0.7
-      contributions:
+      interpretation_activities:
         - id: sieve:act/asthma-doid
-          type: InterpretationActivity
-          contributor: sieve:agent/legacy-concordance-import
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/legacy-concordance-import]
           date: "2024-01-20"
           method_type: COMPUTED_CONCORDANCE
           read_coverage: STRUCTURED_RECORD
     - id: sieve:el/asthma-gina
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:tp/pmid-28884740-1
           type: TextPassage
-          statement_text: >-
+          text: >-
             Asthma is a heterogeneous disease, usually characterized by chronic airway
             inflammation. It is defined by the history of respiratory symptoms such as
             wheeze, shortness of breath, chest tightness and cough.
           reported_in:
             - id: PMID:28884740
-              type: GuidelineDocument
+              type: Document
+              subtype: {code: sieve:guideline}
               title: Global Strategy for Asthma Management and Prevention (GINA 2017)
               pmid: "28884740"
-              resource: infores:pubmed
+              record_metadata: {record_resource: infores:pubmed}
           text_location: {section: "Chapter 1, Definition, page 14"}
-          quote_verification: NOT_CHECKED
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
           contributions:
             - id: sieve:act/tp-pmid-28884740-1
-              type: SieveContribution
+              type: Contribution
               contributor: sieve:agent/unrecorded-legacy-interpreter
-              role: EXTRACTOR
               date: "2024-01-20"
+              activity_type:
+                - {code: sieve:extractor}
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.95
-      contributions:
+      interpretation_activities:
         - id: sieve:act/asthma-gina
-          type: InterpretationActivity
-          contributor: sieve:agent/unrecorded-legacy-interpreter
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/unrecorded-legacy-interpreter]
           date: "2024-01-20"
           method_type: EXPERT_JUDGEMENT
           read_coverage: SECTIONS
           access_status: NOT_RECORDED  # not recorded in the legacy data
       status_changes:
         - id: sieve:lsc/asthma-gina-accept
-          type: LineStatusChange
-          contributor: orcid:0000-0002-6601-2165
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0002-6601-2165]
           date: "2024-01-20"
           action: ACCEPTED_UNCHANGED
     - id: sieve:el/asthma-patho
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:tp/pmid-31542051-1
           type: TextPassage
-          statement_text: >-
+          text: >-
             Asthma is a chronic inflammatory disorder of the airways involving multiple
             cell types, associated with airway hyperresponsiveness leading to recurrent
             episodes of wheezing, breathlessness, chest tightness, and coughing.
           reported_in:
             - id: PMID:31542051
-              type: Publication
+              type: Document
+              subtype: {code: sieve:publication}
               title: Pathophysiology of Asthma
               pmid: "31542051"
-              resource: infores:pubmed
               generation_context:
                 - {code: sieve:basis_unknown}
+              record_metadata: {record_resource: infores:pubmed}
           text_location: {section: Abstract}
-          quote_verification: NOT_CHECKED
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
           contributions:
             - id: sieve:act/tp-pmid-31542051-1
-              type: SieveContribution
+              type: Contribution
               contributor: sieve:agent/unrecorded-legacy-interpreter
-              role: EXTRACTOR
               date: "2024-01-20"
+              activity_type:
+                - {code: sieve:extractor}
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: moderate
       score_of_evidence_provided: 0.85
-      contributions:
+      interpretation_activities:
         - id: sieve:act/asthma-patho
-          type: InterpretationActivity
-          contributor: sieve:agent/unrecorded-legacy-interpreter
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/unrecorded-legacy-interpreter]
           date: "2024-01-20"
           method_type: EXPERT_JUDGEMENT
           read_coverage: ABSTRACT_ONLY
           access_status: NOT_RECORDED  # not recorded in the legacy data
       status_changes:
         - id: sieve:lsc/asthma-patho-accept
-          type: LineStatusChange
-          contributor: orcid:0000-0002-6601-2165
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0002-6601-2165]
           date: "2024-01-20"
           action: ACCEPTED_UNCHANGED
     - id: sieve:el/asthma-expert-review
-      type: SieveEvidenceLine
+      type: EvidenceLine
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.8
-      contributions:
+      interpretation_activities:
         - id: sieve:act/asthma-expert-review
-          type: InterpretationActivity
-          contributor: orcid:0000-0003-4567-8901
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [orcid:0000-0003-4567-8901]
           agent_role_at_time: domain_expert
           date: "2024-01-20"
           method_type: EXPERT_JUDGEMENT
@@ -204,12 +207,12 @@ statement:
             respiratory system disorder.
       status_changes:
         - id: sieve:lsc/asthma-expert-review-accept
-          type: LineStatusChange
-          contributor: orcid:0000-0002-6601-2165
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0002-6601-2165]
           date: "2024-01-20"
           action: ACCEPTED_UNCHANGED
     - id: sieve:el/asthma-ai-research
-      type: SieveEvidenceLine
+      type: EvidenceLine
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: moderate
       score_of_evidence_provided: 0.75
@@ -218,25 +221,23 @@ statement:
         clinical guidelines). Unanimous consensus that asthma is a respiratory
         condition; all major systems (ICD-10, SNOMED CT, MeSH) classify it under
         respiratory disorders. Legacy computational result value: 0.92.
-      contributions:
+      interpretation_activities:
         - id: sieve:act/asthma-ai-research
-          type: InterpretationActivity
-          contributor: sieve:agent/chatgpt-deep-research
-          role: INTERPRETER
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/chatgpt-deep-research]
           date: "2024-01-20"
           method_type: LLM_JUDGEMENT
           specified_by: [sieve:method/legacy-deep-research]
       status_changes:
         - id: sieve:lsc/asthma-ai-research-accept
-          type: LineStatusChange
-          contributor: orcid:0000-0002-6601-2165
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0002-6601-2165]
           date: "2024-01-20"
           action: ACCEPTED_UNCHANGED
   assertion_decisions:
     - id: sieve:dec/asthma-2024-01-20
-      type: AssertionDecision
-      contributor: orcid:0000-0002-6601-2165
-      role: CURATOR
+      type: AssertionDecisionActivity
+      performed_by: [orcid:0000-0002-6601-2165]
       date: "2024-01-20"
       outcome: ACCEPTED
       route: INDIVIDUAL_SIGN_OFF
@@ -246,73 +247,80 @@ statement:
         Cross-ontology concordance (ICD-10), published literature, expert clinical
         review, and AI-assisted research strongly support classifying asthma as a
         respiratory system disorder. Only Disease Ontology dissents.
+      agent_role_at_time: CURATOR
 # Frozen copy of every registry entry this packet references (self-contained packet, D-051).
 reference_snapshot:
   id: http://purl.org/np/RA9876543210#references
   type: SieveRegistry
   version: '2024-01-20'
   resources:
-  - id: infores:disease-ontology
-    type: InformationResource
-    label: Disease Ontology
-    curie_prefixes:
-    - DOID
-    default_role: PRIMARY
-    derives_content_from:
-    - infores:omim
-    quality_ratings:
-    - level: 0.8
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:icd10cm
-    type: InformationResource
-    label: ICD-10-CM
-    curie_prefixes:
-    - ICD10CM
-    default_role: PRIMARY
-  - id: infores:omim
-    type: InformationResource
-    label: OMIM
-    curie_prefixes:
-    - OMIM
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.9
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:pubmed
-    type: InformationResource
-    label: PubMed
-    curie_prefixes:
-    - PMID
-    default_role: PRIMARY
+    - id: infores:disease-ontology
+      type: InformationResource
+      resource_id: infores:disease-ontology
+      label: Disease Ontology
+      curie_prefixes: [DOID]
+      default_role: primary source
+      upstream_resources: [infores:omim]
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.8
+          valid_from: '2026-01-01'
+    - id: infores:icd10cm
+      type: InformationResource
+      resource_id: infores:icd10cm
+      label: ICD-10-CM
+      curie_prefixes: [ICD10CM]
+      default_role: primary source
+    - id: infores:omim
+      type: InformationResource
+      resource_id: infores:omim
+      label: OMIM
+      curie_prefixes: [OMIM]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: '2026-01-01'
+    - id: infores:pubmed
+      type: InformationResource
+      resource_id: infores:pubmed
+      label: PubMed
+      curie_prefixes: [PMID]
+      default_role: primary source
+  datasets:
+    - id: https://w3id.org/sssom/mappings/mondo-doid.sssom.tsv@unknown
+      type: DataSet
+      version: unknown
+      identifiers: [https://w3id.org/sssom/mappings/mondo-doid.sssom.tsv]
   agents:
-  - id: orcid:0000-0002-6601-2165
-    type: SieveAgent
-    subtype: person
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: orcid:0000-0003-4567-8901
-    type: SieveAgent
-    subtype: person
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: sieve:agent/chatgpt-deep-research
-    type: SieveAgent
-    subtype: software
-    name: ChatGPT deep research (legacy run)
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: sieve:agent/legacy-concordance-import
-    type: SieveAgent
-    subtype: software
-    name: Legacy concordance import
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: sieve:agent/unrecorded-legacy-interpreter
-    type: SieveAgent
-    subtype: person
-    identity_known: false
-    name: Unrecorded legacy interpreter
-    description: A human whose identity the legacy data does not record.
+    - id: orcid:0000-0002-6601-2165
+      type: Agent
+      subtype: person
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: orcid:0000-0003-4567-8901
+      type: Agent
+      subtype: person
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:agent/chatgpt-deep-research
+      type: Agent
+      subtype: software agent
+      name: ChatGPT deep research (legacy run)
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:agent/legacy-concordance-import
+      type: Agent
+      subtype: software agent
+      name: Legacy concordance import
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:agent/unrecorded-legacy-interpreter
+      type: Agent
+      subtype: person
+      identity_known: false
+      name: Unrecorded legacy interpreter
+      description: A human whose identity the legacy data does not record.
   methods:
-  - id: sieve:method/legacy-deep-research
-    type: SieveMethod
-    version: not recorded
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:method/legacy-deep-research
+      type: Method
+      version: not recorded
+      description: Reconstructed for the packet snapshot; not in a maintained registry.

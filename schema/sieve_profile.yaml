@@ -1,0 +1,2537 @@
+# The SIEVE profile of the SEPIO core: what SIEVE omits, refines and adds.
+# schema/sieve.yaml is composed from this file and sepio_core.yaml (just gen-schema).
+#
+# omit      optional core slots SIEVE leaves out, with the reason
+# refine    core classes SIEVE narrows or extends under their own name
+# classes   SIEVE's own classes, each specialising a core class
+# enums     SIEVE's own value sets
+#
+# In `refine`, `note` adds a comment to the core description and `deviation` marks a slot
+# that does not conform to the core. `annotations.tier` splits the model for review:
+# `foundation` (claims, evidence, provenance, resolution) or `peripheral` (scoring rules,
+# policies, sign-off, packaging).
+
+core:
+  sepio_core_source: https://github.com/sepio-framework/sepio-linkml/blob/main/src/sepio_linkml/schema/sepio_classes.yaml
+  sepio_core_commit: "320696468"
+
+schema:
+  id: https://w3id.org/sieve
+  name: sieve
+  title: SIEVE - a SEPIO profile for evidence-based curation of Mondo claims
+  description: |-
+    SIEVE is a profile of the SEPIO core information model. It refines core classes under
+    their own names and adds the classes Mondo curation needs. The schema is
+    self-contained: the core classes it uses are included, with their core definitions.
+
+    The profile is driven by the Mondo requirements collection
+    (requirements/mondo_requirements.tsv). Each element that realises a requirement
+    carries it in `annotations.requirements` (space-separated requirement IDs) and, where
+    a modelling decision lies behind it, in `annotations.decisions` (Mondo decision-log
+    IDs). requirements/traceability.yaml assigns every requirement to a SEPIO design
+    module and a disposition.
+
+    Shape of the data: one EvidencePacket per claim. It holds one claim-type Statement
+    (view B of D-041: identified, reified statement objects), a version, and a frozen
+    reference_snapshot. Evidence is nested: each line carries its items in full, each
+    claim or passage the record or document it is reported in. An item used in several
+    places is copied under the same id, and the copies must be identical (profile check).
+    Rules, policies, agents, resources, datasets and documents that are only cited are
+    reference data, held in the snapshot and referenced by id.
+
+    `annotations.sepio_derivation_type` says how each element relates to the core: reused,
+    refined, specialized, extension or deviation.
+  license: Apache Software License 2.0
+  see_also:
+    - https://github.com/matentzn/sieve
+    - https://github.com/sepio-framework/sepio-linkml
+  prefixes:
+    sieve: https://w3id.org/sieve/
+    rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+    rdfs: http://www.w3.org/2000/01/rdf-schema#
+    owl: http://www.w3.org/2002/07/owl#
+    skos: http://www.w3.org/2004/02/skos/core#
+    oboInOwl: http://www.geneontology.org/formats/oboInOwl#
+    mondoRel: http://purl.obolibrary.org/obo/mondo#
+    MONDO: http://purl.obolibrary.org/obo/MONDO_
+    IAO: http://purl.obolibrary.org/obo/IAO_
+    OMO: http://purl.obolibrary.org/obo/OMO_
+    RO: http://purl.obolibrary.org/obo/RO_
+    semapv: https://w3id.org/semapv/vocab/
+    infores: https://w3id.org/infores/
+    orcid: https://orcid.org/
+  default_prefix: sieve
+  default_range: string
+  imports:
+    - linkml:types
+
+# =============================================================================
+# Core slots SIEVE leaves out
+# =============================================================================
+
+omit:
+  Statement:
+    proposition: SPO sits on the Statement; Mondo wants no Proposition objects (RCS.STRUCTURED_PROPOSITION, D-042).
+    qualifier: Mondo's qualifiers are named slots on the claim types that need them.
+    score: Magnitude in the stated direction. S is signed and has its own slot, inclusion_score.
+    subject_classification: Not a Mondo requirement.
+    has_evidence_of_types: Not a Mondo requirement.
+  EvidenceLine:
+    target_proposition: The target is always the enclosing Statement (D-042).
+  StudyResult:
+    study_group: Generic study results are not Mondo evidence (EI.STUDY rows, N).
+
+# =============================================================================
+# Core classes SIEVE refines
+# =============================================================================
+
+refine:
+
+  InformationEntity:
+    annotations: {tier: foundation}
+    slots:
+      contributions:
+        inlined_as_list: true
+      reported_in:
+        inlined_as_list: true
+        note: The record or document is nested in full.
+      derived_from:
+        note: Ids only. The source is an item nested in the packet.
+        annotations:
+          requirements: EINT.GROUPING
+          decisions: D-046 D-057
+
+  # --------------------------------------------------------------- statement
+
+  Statement:
+    abstract: true
+    note: >-
+      Typed by what it claims, one subclass per claim type. The same classes serve the
+      packet's own Mondo claim and the prior claims other sources make, nested as items of
+      the lines that cite them: a DOID subclass assertion is a SubclassStatement, an OMIM
+      synonym a SynonymStatement. The type never encodes the role a claim plays as
+      evidence; the line that cites it does. Curation slots (review_state,
+      assertion_decisions, origin, proposing_channel, has_evidence_lines, inclusion_score)
+      belong to the packet's own claim only. A prior claim keeps the source's own
+      identifiers; how they map to the packet's claim is a ClaimResolutionResult next to it.
+    annotations:
+      tier: foundation
+      requirements: CS.REIFIED_OBJECT RCS.STRUCTURED_STATEMENT RCS.STRUCTURED_PROPOSITION EINT.REQUIRED EI.PRIOR_CLAIM.DIRECT_STRUCTURED
+      decisions: D-041 D-042 D-045 D-061
+    slots:
+      id:
+        note: Stable statement identifier, so evidence can attach to entailed axioms too (D-018).
+        annotations:
+          requirements: CS.REIFIED_OBJECT
+          decisions: D-018
+      subject:
+        range: Coding
+        inlined: true
+        required: true
+        note: The term the claim is about. A Mondo term on the packet's own claim.
+        annotations:
+          requirements: RCS.STRUCTURED_STATEMENT
+      predicate:
+        required: true
+        note: Each claim type restricts the code to its own value set.
+        annotations:
+          requirements: RCS.STRUCTURED_STATEMENT
+          decisions: D-006 D-042
+      object:
+        range: Any
+        any_of:
+          - range: Coding
+          - range: string
+        required: true
+        deviation: >-
+          The core allows only an Entity or a Coding. Definitions and synonyms claim a
+          text, and owl:deprecated claims "true". OWL stores all three as literals.
+        note: A Coding on every claim type except definitions, synonyms and term existence.
+        annotations:
+          requirements: RCS.STRUCTURED_STATEMENT
+      statement_text:
+        note: Optional rendering of the claim, e.g. generated for review.
+        annotations:
+          requirements: RCS.FREE_TEXT
+      negated:
+        ifabsent: "false"
+        note: The claim is that subject-predicate-object does NOT hold.
+        annotations:
+          requirements: RCS.QUALIFIERS C005
+          decisions: D-032
+      direction:
+        note: The sign of inclusion_score. Supports above 0, disputes below 0, neutral at 0 (profile check).
+        annotations:
+          requirements: PROV.ASSERTION.CONFIDENCE_SCORE
+          decisions: D-063
+      strength:
+        range: string
+        note: >-
+          The band of S (e.g. strong / moderate / weak), as declared by the rule that
+          computed S. Derived, versioned with the rule, never asserted freehand.
+        annotations:
+          requirements: PROV.ASSERTION.CONFIDENCE_CATEGORY EINT.CATEGORICAL_STRENGTH
+          decisions: D-062 D-063
+      inclusion_score:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        description: >-
+          The current inclusion score S in [-1, 1], computed by the claim type's
+          AggregationRuleMethod (S = tanh(L/2)). Signed, unlike the core score, which is a
+          magnitude in the stated direction. Not a signer-asserted confidence.
+        annotations:
+          requirements: PROV.ASSERTION.CONFIDENCE_SCORE EINT.NUMERICAL_STRENGTH
+          decisions: D-047 D-048 D-063
+      has_evidence_lines:
+        inlined_as_list: true
+        annotations:
+          requirements: EINT.REQUIRED
+          decisions: D-045
+      has_evidence:
+        inlined_as_list: true
+        note: Direct claim-to-item links with no interpretation. Items are nested in full, as in a line.
+        annotations:
+          requirements: EINT.DIRECT_EVIDENCE
+          decisions: D-037 D-041
+      evidence_sources:
+        note: Ids of snapshot entries (a resource such as infores:omim, a dataset, a document) or of nested items.
+        annotations:
+          requirements: EINT.SOURCE_ONLY
+          decisions: D-025
+      reported_in:
+        inlined_as_list: true
+        note: For a prior claim, the record or document that makes it, nested in full.
+        annotations:
+          requirements: EI.PRIOR_CLAIM.DIRECT_STRUCTURED
+          decisions: D-004 D-061 D-069
+      contributions:
+        inlined_as_list: true
+        note: >-
+          Roles agents play on the claim without deciding on it: provider, stakeholder,
+          endorser. Who asserted it is recorded in assertion_decisions.
+        annotations:
+          requirements: PROV.ASSERTION.AGENT C003 C008
+          decisions: D-002 D-004 D-034
+      generation_context: &generation_context
+        range: Coding
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          What kind of study, observation or curation basis produced the information
+          (PubMed publication type, Orphanet validation status, OMIM mapping key). If the
+          source does not expose its basis, record the code sieve:basis_unknown. Never
+          assume a strong basis.
+        annotations:
+          requirements: PROV.EI.GENERATION_CONTEXT
+          decisions: D-056 D-058
+      review_state:
+        range: ReviewStateEnum
+        description: >-
+          Where the claim is in the curation workflow (distinct from the decision
+          outcome). Required on the packet's own claim (profile check), absent on prior
+          claims.
+        annotations:
+          requirements: C006
+          decisions: D-011 D-017 D-024 D-053
+      assertion_decisions:
+        range: AssertionDecisionActivity
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          The decision history: every sign-off, policy-based acceptance, batch approval or
+          rejection, oldest first. Claims are re-evaluated when rules, policies or evidence
+          change, so this is a list, not a single value.
+        annotations:
+          requirements: EINT.REQUIRED PROV.ASSERTION.DATE EINT.CONTRADICTION
+          decisions: D-045 D-053 D-064
+      origin:
+        range: OriginActivity
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          Where the claim (or term) was copied, cloned or adapted from, and when. Kept
+          apart from evidence, which is corroboration.
+        annotations:
+          requirements: C001 C002 PROV.RETRIEVAL.AGENT PROV.RETRIEVAL.SOURCE_SYSTEM PROV.RETRIEVAL.DATE
+          decisions: D-030 D-031
+      proposing_channel:
+        range: ProposingChannelEnum
+        description: >-
+          The channel that proposed the claim. Together with the claim type it selects the
+          claim prior L0 of the inclusion score.
+        annotations:
+          requirements: PROV.RETRIEVAL.AGENT
+          decisions: D-063
+      own_log_odds:
+        range: float
+        description: >-
+          The claim's log-odds L from its own evidence only, frozen at this packet version.
+          Set on a prior claim that a competing-claim line cites (D-069); never its
+          contested score.
+        annotations:
+          requirements: EINT.CONTRADICTION
+          decisions: D-069
+      log_odds_basis:
+        range: LogOddsBasisEnum
+        description: Where own_log_odds comes from. Required with it (profile check).
+        annotations:
+          decisions: D-069
+      log_odds_source_packet:
+        range: string
+        description: >-
+          "packet-id@version" own_log_odds was taken from. Provenance text only, not a
+          reference; the packet stays self-contained.
+        annotations:
+          decisions: D-069 D-051
+
+  # ----------------------------------------------------------- evidence items
+
+  TextPassage:
+    note: >-
+      Created in the Mondo ecosystem (by an AI agent or a curator), so it carries full
+      creation provenance: who, when, from which document and version, where, by which
+      method, and whether the quote was verified to occur in the source.
+    annotations:
+      tier: foundation
+      requirements: EI.PRIOR_CLAIM.DIRECT_TEXT PROV.EI.EXECUTION
+      decisions: D-050 D-057
+    slots:
+      text:
+        annotations:
+          requirements: EI.PRIOR_CLAIM.DIRECT_TEXT
+          decisions: D-050
+      text_location:
+        annotations:
+          requirements: PROV.EI.EXECUTION PROV.SA.EXECUTION
+          decisions: D-050 D-057
+      source_version:
+        annotations:
+          requirements: PROV.EI.EXECUTION
+      reported_in:
+        required: true
+        inlined_as_list: true
+        note: The document the passage comes from, nested in full.
+        annotations:
+          requirements: PROV.EI.EXECUTION
+      contributions:
+        required: true
+        inlined_as_list: true
+        note: The extraction act(s), with agent, date and method (specified_by).
+        annotations:
+          requirements: PROV.EI.EXECUTION PROV.EI.DATE
+          decisions: D-057
+      assessments:
+        required: true
+        note: >-
+          Holds a quote_verification assessment (profile check): whether the quote was
+          found verbatim in the source.
+        annotations:
+          requirements: PROV.EI.EXECUTION
+          decisions: D-050
+
+  DataRecord:
+    note: >-
+      A record in an external database or terminology (DOID:0110413, OMIM:219700,
+      ICD10CM:Q90), as read from a given release. Whether it is evidence (corroboration) or
+      origin depends on where it is referenced: from an evidence line, or from
+      Statement.origin.
+    annotations:
+      tier: foundation
+      requirements: EI.COMPOSITE.EXTERNAL_RECORD
+      decisions: D-004 D-010 D-030 D-055
+    slots:
+      id:
+        note: The record's CURIE.
+      label:
+        note: The record's label as read, so label drift can trigger re-review.
+        annotations:
+          requirements: PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+          decisions: D-010 D-067
+      maintained_in:
+        required: true
+        note: Explicit, not inferred from the CURIE prefix. Resource level only, no upstream curators.
+        annotations:
+          requirements: PROV.EI.AGENT
+          decisions: D-055
+      date_authored:
+        note: When upstream created or last revised the record.
+        annotations:
+          requirements: PROV.EI.DATE
+      record_metadata:
+        required: true
+        note: Has at least one record_retrieval_sources entry (profile check).
+        annotations:
+          requirements: PROV.EI.RETRIEVAL_SOURCE
+      information_quality:
+        note: Item-level quality where it deviates from the resource rating.
+        annotations:
+          requirements: PROV.EI.QUALITY
+      generation_context: *generation_context
+      obsolete_in_source:
+        range: boolean
+        description: The record is obsolete in the release it was read from.
+        annotations:
+          requirements: EI.COMPOSITE.EXTERNAL_RECORD
+          decisions: D-010
+
+  # ----------------------------------------------------------------- sources
+
+  Document:
+    note: >-
+      A source, never an evidence item. A line cites it in evidence_item_sources; what it
+      says is a TextPassage or a prior claim. When a definition cites a document, the
+      document is the definition's origin (INSPIRED_BY). GitHub issue and PR URLs are
+      decision context, not documents.
+    annotations:
+      tier: foundation
+      requirements: EI.DOCUMENT.SCIENTIFIC_PUBLICATION EI.DOCUMENT.GUIDELINE EI.CUSTOM.001
+      decisions: D-031 D-036 D-037
+    slots:
+      id:
+        note: PMID or DOI CURIE, or the URL of a web page. An ISBN goes in identifiers.
+      subtype:
+        range: DocumentTypeCoding
+        inlined: true
+        note: Publication, web page or guideline. The claim-evidence matrix is stated on it.
+        annotations:
+          requirements: EI.DOCUMENT.SCIENTIFIC_PUBLICATION EI.DOCUMENT.GUIDELINE EI.CUSTOM.001
+      urls:
+        note: Required for web pages (profile check).
+        annotations:
+          requirements: EI.CUSTOM.001
+      date_authored:
+        note: Publication date.
+        annotations:
+          requirements: PROV.EI.DATE
+          decisions: D-056
+      information_quality:
+        note: Item-level quality, e.g. sieve:retracted.
+        annotations:
+          requirements: PROV.EI.QUALITY
+          decisions: D-060
+      record_metadata:
+        note: >-
+          record_resource names the resource that holds the document (infores:pubmed). For a
+          web page, record_retrieval_sources gives the date accessed.
+        annotations:
+          requirements: PROV.EI.RETRIEVAL_SOURCE PROV.EI.AGENT
+      generation_context: *generation_context
+      reports_study:
+        range: string
+        description: >-
+          Key of the underlying study, family or cohort. Publications that share a key
+          report the same scenario and are not independent.
+        annotations:
+          requirements: EINT.GROUPING
+          decisions: D-046
+
+  InformationResource:
+    note: >-
+      A registry entry for a source as a whole (OMIM, Orphanet, Disease Ontology,
+      Wikipedia, GARD), with dated quality ratings, its usual role and the resources it
+      takes content from.
+    annotations:
+      tier: foundation
+      requirements: PROV.EI.AGENT PROV.EI.QUALITY PROV.RETRIEVAL.SOURCE_ROLE EINT.SOURCE_ONLY EINT.GROUPING
+      decisions: D-025 D-046 D-055 D-060 D-067
+    slots:
+      maintained_by:
+        annotations:
+          requirements: PROV.EI.AGENT
+      upstream_resources:
+        note: >-
+          Resources this one takes content from (DOID from OMIM; EFO from Orphanet; EFO also
+          imports Mondo, which makes its agreement partly circular).
+        annotations:
+          requirements: EINT.GROUPING
+          decisions: D-046
+      assessments:
+        note: >-
+          Dated source_quality assessments, maintained once per resource. The one valid at
+          interpretation time applies, so re-rating never rewrites past scores.
+          assessment_scope lists the claim types it applies to; none means all.
+        annotations:
+          requirements: PROV.EI.QUALITY
+          decisions: D-060
+      curie_prefixes:
+        range: string
+        multivalued: true
+        description: CURIE prefixes whose records belong to this resource.
+      default_role:
+        range: ResourceRoleEnum
+        required: true
+        description: >-
+          The resource's usual role. The role it played for one record is
+          RetrievalSource.resource_roles. Echoes from aggregators of the same primary source
+          fall into one independence cluster.
+        annotations:
+          requirements: PROV.RETRIEVAL.SOURCE_ROLE
+          decisions: D-063 D-067
+
+  DataSet:
+    note: >-
+      A release of a source, as ingested through a preprocessed, versioned snapshot, or a
+      version of a mapping set. All upstream metadata Mondo relies on (obsolescence, current
+      synonyms, dates) must be in that snapshot (D-058).
+    annotations:
+      tier: foundation
+      requirements: PROV.RETRIEVAL.SOURCE_SYSTEM PROV.EI.RETRIEVAL_SOURCE
+      decisions: D-058 D-067
+    slots:
+      version:
+        required: true
+      release_date:
+        range: date
+      of_resource:
+        range: InformationResource
+        description: The information resource the dataset is a release of.
+        annotations:
+          requirements: PROV.RETRIEVAL.SOURCE_SYSTEM
+
+  # ----------------------------------------------------------- evidence line
+
+  EvidenceLine:
+    mixins:
+      - EvidenceItem
+    deviation: >-
+      A line is also an evidence item, so that a higher-order line can rest on other lines
+      (EINT.STACKING, D-046).
+    note: >-
+      One evidentiary judgement: these items bear on the enclosing claim in this direction
+      with this strength. Lines are immutable. A misreading is corrected by a new line that
+      supersedes the old one, and the old line is invalidated (kept, excluded from the
+      score), never edited or deleted.
+    annotations:
+      tier: foundation
+      requirements: EINT.REQUIRED EINT.FLAT_COLLAPSE EINT.STACKING
+      decisions: D-044 D-045 D-046 D-052
+    slots:
+      has_evidence_items:
+        inlined_as_list: true
+        note: >-
+          Nested in full: prior claims, records, passages, computed scores, other lines, and
+          the ClaimResolutionResult of a claim or passage in the same line. An item that
+          several lines use is copied into each under the same id. No maximum: granularity
+          is parked (D-046).
+        annotations:
+          requirements: EINT.GRANULARITY EINT.STACKING EINT.GROUPING
+          decisions: D-046
+      evidence_item_sources:
+        note: >-
+          Ids of snapshot entries (a cited document, a resource, a dataset) or of nested
+          items. A line may rest on sources alone.
+        annotations:
+          requirements: EINT.SOURCE_ONLY
+      direction_of_evidence_provided:
+        range: EvidenceLineDirectionEnum
+        required: true
+        annotations:
+          requirements: EINT.DIRECTION
+          decisions: D-033 D-051
+      strength_of_evidence_provided:
+        range: string
+        note: Categorical band, from the strength_bands of the line's rule.
+        annotations:
+          requirements: EINT.CATEGORICAL_STRENGTH
+          decisions: D-047 D-054
+      score_of_evidence_provided:
+        minimum_value: 0
+        maximum_value: 1
+        note: Strength s_i on the shared normalised 0-1 scale. Direction is not in the sign.
+        annotations:
+          requirements: EINT.NUMERICAL_STRENGTH
+          decisions: D-047 D-054
+      interpretation_activities:
+        range: EvidenceInterpretationActivity
+        multivalued: true
+        required: true
+        inlined_as_list: true
+        description: >-
+          The interpretation act. Normally one; a collective act is ONE activity with
+          participants, not several.
+        annotations:
+          requirements: PROV.INTERP.AGENT EINT.REQUIRED
+          decisions: D-044 D-046
+      computed_by_rule:
+        range: AggregationRuleMethod
+        description: >-
+          The per-claim-type rule (and version) that assigned the strength. Required for
+          rule-based lines (profile check).
+        annotations:
+          requirements: PROV.INTERP.METHODS EINT.DISTINCT_MODELS
+          decisions: D-048 D-054
+      validity:
+        range: LineValidityEnum
+        ifabsent: string(VALID)
+        description: >-
+          Absent means VALID. INVALIDATED lines stay on record and are excluded from the
+          score.
+        annotations:
+          requirements: EINT.FLAT_COLLAPSE
+          decisions: D-052
+      status_changes:
+        range: LineStatusChangeActivity
+        multivalued: true
+        inlined_as_list: true
+        description: Invalidations and supersessions, with who, when and why.
+        annotations:
+          requirements: EINT.FLAT_COLLAPSE
+          decisions: D-050 D-052
+      supersedes:
+        range: EvidenceLine
+        multivalued: true
+        inlined: false
+        description: Ids of the lines this one corrects (they must be invalidated).
+        annotations:
+          decisions: D-052
+      confidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: >-
+          Data quality: the probability that the evidence was read and linked correctly,
+          e.g. resolution confidence or an AI's calibrated self-confidence. It gates (below
+          the floor) or discounts the line and never rewrites its strength.
+        annotations:
+          requirements: PROV.SA.CONFIDENCE_SCORE
+          decisions: D-050 D-062 D-063
+      confidence_basis:
+        range: ConfidenceBasisEnum
+        description: Required whenever confidence is given.
+        annotations:
+          requirements: PROV.SA.CONFIDENCE_SCORE
+          decisions: D-062
+      data_quality_flags:
+        range: DataQualityFlagEnum
+        multivalued: true
+        description: Failure flags that gate the line (e.g. unverifiable quote).
+        annotations:
+          decisions: D-050 D-062 D-063
+      independence_cluster:
+        range: string
+        description: >-
+          The independence cluster the aggregation rule assigned the line to. Only the
+          strongest line per cluster counts.
+        annotations:
+          requirements: EINT.GROUPING
+          decisions: D-046 D-063
+      date_attached:
+        range: date
+        description: When the evidence was first attached to the claim.
+        annotations:
+          requirements: PROV.RETRIEVAL.DATE
+          decisions: D-030 D-067
+      last_confirmed:
+        range: date
+        description: When the evidence was last confirmed against a source release.
+        annotations:
+          requirements: PROV.RETRIEVAL.DATE
+          decisions: D-031 D-067
+      last_confirmed_against:
+        range: DataSet
+        description: The release the evidence was last confirmed against.
+        annotations:
+          requirements: PROV.RETRIEVAL.DATE PROV.RETRIEVAL.SOURCE_SYSTEM
+          decisions: D-031
+    rules: &confidence_needs_basis
+      - description: A confidence value must state its basis (D-062).
+        preconditions:
+          slot_conditions:
+            confidence:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            confidence_basis:
+              required: true
+
+  # -------------------------------------------------------------- provenance
+
+  Activity:
+    annotations: {tier: foundation}
+    slots:
+      date:
+        range: date
+
+  Contribution:
+    mixins:
+      - CurationContext
+    note: >-
+      One agent's role in creating or endorsing one claim or item. Decisions,
+      interpretations and status changes are Activity subclasses, because they have
+      outcomes of their own.
+    annotations:
+      tier: foundation
+      requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+      decisions: D-002 D-034 D-046 D-049 D-051
+    slots:
+      contributor:
+        required: true
+      activity_type:
+        range: ContributionTypeCoding
+        inlined_as_list: true
+        note: The role played (curator, provider, stakeholder, endorser, extractor, ...).
+        annotations:
+          decisions: D-002 D-004 D-034
+      specified_by:
+        note: Guideline, SOP, workflow or prompt version followed.
+        annotations:
+          requirements: PROV.INTERP.METHODS PROV.ASSERTION.METHODS
+          decisions: D-050 D-051
+
+  Agent:
+    note: >-
+      A person (ORCID), organisation or group (e.g. a ClinGen expert panel), or software
+      agent (pipeline, LLM agent). Activities snapshot its role and trust as of the act.
+    annotations:
+      tier: foundation
+      requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT PROV.SA.AGENT PROV.RETRIEVAL.AGENT
+      decisions: D-004 D-026 D-049 D-050 D-052
+    slots:
+      id:
+        note: ORCID for persons (handles are not accepted, D-026), infores or URL otherwise.
+      subtype:
+        required: true
+      assessments:
+        note: >-
+          Dated agent_role and agent_trust assessments (humans by role and expertise, AI
+          agents by track record of accepted vs invalidated lines). assessment_scope names
+          the domain, if limited to one.
+        annotations:
+          decisions: D-049 D-052
+      software_version:
+        range: string
+        description: Exact tool or pipeline version (software agents).
+        annotations:
+          requirements: PROV.SA.AGENT
+          decisions: D-050
+      model_name:
+        range: string
+        description: LLM model identifier (AI agents).
+        annotations:
+          requirements: PROV.INTERP.AGENT
+          decisions: D-050
+      members:
+        range: Agent
+        multivalued: true
+        description: Members of a group agent (expert panel).
+        annotations:
+          decisions: D-046
+      identity_known:
+        range: boolean
+        ifabsent: "true"
+        description: >-
+          False for an unknown human interpreter: a person whose identity was not recorded
+          (typical of legacy data). Must be subtype person. Lines by an unknown human get
+          the rule's default prior; a sign-off by one is flagged.
+        annotations:
+          requirements: PROV.INTERP.AGENT
+          decisions: D-049 D-051
+
+  Method:
+    note: >-
+      Versioned and identifiable: a guideline or SOP, an extraction or resolution workflow,
+      a prompt version, an export rule set.
+    annotations:
+      tier: foundation
+      requirements: PROV.INTERP.METHODS PROV.SA.METHODS PROV.ENCODING.METHODS
+      decisions: D-050 D-051 D-065
+    slots:
+      version:
+        range: string
+        required: true
+        description: The version of the method.
+
+  # --------------------------------------------------------- record metadata
+
+  RecordMetadata:
+    annotations:
+      tier: foundation
+      requirements: PROV.EI.RETRIEVAL_SOURCE PROV.RETRIEVAL.SOURCE_SYSTEM
+      decisions: D-055 D-058
+    slots:
+      record_contributions:
+        inlined_as_list: true
+      record_retrieval_sources:
+        inlined_as_list: true
+        annotations:
+          requirements: PROV.EI.RETRIEVAL_SOURCE
+
+  RetrievalSource:
+    note: Where and when one record was read. Its id is "<record id>@<resource id>" by convention.
+    annotations:
+      tier: foundation
+      requirements: PROV.EI.RETRIEVAL_SOURCE PROV.RETRIEVAL.SOURCE_SYSTEM PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+      decisions: D-055 D-058
+    slots:
+      source_dataset:
+        note: The release that was read.
+        annotations:
+          requirements: PROV.EI.RETRIEVAL_SOURCE PROV.RETRIEVAL.SOURCE_SYSTEM
+      source_records:
+        note: The source's own identifier (record_identifier) and label (record_name) at that time.
+        annotations:
+          requirements: PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+      resource_roles:
+        note: The role the resource played for this record, where it differs from default_role.
+        annotations:
+          requirements: PROV.RETRIEVAL.SOURCE_ROLE
+          decisions: D-067
+      retrieval_date:
+        range: date
+        required: true
+        note: Date read (date accessed, for web pages).
+        annotations:
+          requirements: PROV.EI.RETRIEVAL_SOURCE
+          decisions: D-055
+
+  # ----------------------------------------------------------------- utility
+
+  Coding:
+    annotations: {tier: foundation}
+    slots:
+      code:
+        required: true
+        note: A CURIE.
+
+  TextLocation:
+    annotations:
+      tier: foundation
+      requirements: PROV.EI.EXECUTION PROV.SA.EXECUTION
+
+  Assessment:
+    note: >-
+      Told apart by assessment_type. source_quality, agent_role and agent_trust need
+      valid_from (profile check).
+    annotations:
+      tier: foundation
+      requirements: PROV.EI.QUALITY PROV.SA.REVIEW
+      decisions: D-049 D-052 D-060 D-063
+    slots:
+      assessment_type:
+        range: AssessmentTypeEnum
+      assessment_outcome:
+        range: string
+        note: >-
+          The category reached. For quote_verification a VerificationOutcomeEnum value, for
+          resolution_review a ResolutionReviewStatusEnum value (profile check).
+      assessment_score:
+        minimum_value: 0
+        maximum_value: 1
+      date_assessed:
+        range: date
+      valid_from:
+        range: date
+      valid_to:
+        range: date
+
+# =============================================================================
+# SIEVE classes
+# =============================================================================
+
+classes:
+
+  # --------------------------------------------------------------- containers
+
+  EvidencePacket:
+    is_a: DataSet
+    tree_root: true
+    description: >-
+      One claim, the evidence it rests on, and a version. A packet is the unit a human
+      signs off: every AssertionDecisionActivity names the packet version it was given on.
+      Packets are never deleted. A rejected claim stays on record with its evidence and
+      decisions.
+    annotations:
+      tier: foundation
+      requirements: CS.REIFIED_OBJECT EINT.CONTRADICTION PROV.ENCODING.VERSION
+      decisions: D-041 D-051 D-053
+    slot_usage:
+      version:
+        required: true
+        description: >-
+          Version of this packet snapshot. A change to its lines, items or score creates a
+          new version, so a sign-off on an older version can be told apart.
+        annotations:
+          requirements: PROV.ENCODING.VERSION
+          decisions: D-051
+    attributes:
+      statement:
+        range: Statement
+        inlined: true
+        required: true
+        description: The claim this packet is about.
+      previous_version:
+        range: string
+        description: The packet version this snapshot supersedes.
+        annotations:
+          decisions: D-051
+      reference_snapshot:
+        range: SieveRegistry
+        inlined: true
+        required: true
+        description: >-
+          A frozen copy, as of this packet version, of every registry entry the packet
+          references: agents, methods, rules, policies, batches, resources, datasets and
+          cited documents. A packet MUST be self-contained. Every reference resolves inside
+          the packet (checked by sieve.profile_checks, UNRESOLVED_REFERENCE), so re-rating a
+          resource, re-levelling an agent or revising a policy in the registry never changes
+          how an existing packet version reads. The SieveRegistry stays where reference data
+          is maintained.
+        annotations:
+          requirements: PROV.ASSERTION.METHODS PROV.INTERP.AGENT PROV.EI.QUALITY
+          decisions: D-049 D-051 D-060
+
+  EvidencePacketCollection:
+    is_a: DataSet
+    description: >-
+      A released artefact holding many packets, e.g. a statement-view dump. Encoding
+      provenance is recorded here at artefact level and never per claim (D-065).
+    annotations:
+      tier: peripheral
+      requirements: PROV.ENCODING.AGENT PROV.ENCODING.METHOD_TYPES PROV.ENCODING.METHODS PROV.ENCODING.DATE PROV.ENCODING.SYSTEM PROV.ENCODING.VERSION
+      decisions: D-065
+    slot_usage:
+      record_metadata:
+        description: >-
+          Artefact-level encoding provenance: record_identifier = where the artefact lives;
+          record_serialized_by = the pipeline that serialised it.
+        annotations:
+          requirements: PROV.ENCODING.AGENT PROV.ENCODING.SYSTEM
+      supporting_method_types:
+        description: Kinds of encoding used (LinkML-Map, SSSOM export, OWL serialisation).
+        annotations:
+          requirements: PROV.ENCODING.METHOD_TYPES
+      release_date:
+        annotations:
+          requirements: PROV.ENCODING.DATE
+      version:
+        required: true
+        annotations:
+          requirements: PROV.ENCODING.VERSION
+    attributes:
+      packets:
+        range: EvidencePacket
+        multivalued: true
+        inlined_as_list: true
+      encoding_specifications:
+        range: Method
+        multivalued: true
+        required: true
+        description: >-
+          The meaning-changing transforms this artefact was produced with (SKOS/SSSOM export
+          rules, the LinkML-Map statement view), each a versioned Method. "Why is this an
+          exactMatch?" resolves to "claim X, translated by rule set R vN".
+        annotations:
+          requirements: PROV.ENCODING.METHODS
+          decisions: D-065 D-012 D-013 D-042
+
+  SieveRegistry:
+    is_a: DataSet
+    description: >-
+      Shared reference data, maintained once and referenced by id from packets: information
+      resources (with quality and role), datasets, cited documents, agents (with role and
+      trust), methods, rules, policies and batch sign-offs.
+    annotations:
+      tier: foundation
+      decisions: D-049 D-054 D-055 D-060 D-064 D-066
+    attributes:
+      resources:
+        range: InformationResource
+        multivalued: true
+        inlined_as_list: true
+      datasets:
+        range: DataSet
+        multivalued: true
+        inlined_as_list: true
+        description: Source releases and mapping-set versions.
+      documents:
+        range: Document
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          Documents that are only cited (evidence_item_sources, evidence_sources). A
+          document a passage is taken from is nested under the passage instead.
+      agents:
+        range: Agent
+        multivalued: true
+        inlined_as_list: true
+      methods:
+        range: Method
+        multivalued: true
+        inlined_as_list: true
+        description: Guidelines, workflows, export rule sets.
+      aggregation_rules:
+        range: AggregationRuleMethod
+        multivalued: true
+        inlined_as_list: true
+      policies:
+        range: DecisionPolicyMethod
+        multivalued: true
+        inlined_as_list: true
+      batches:
+        range: BatchSignOffActivity
+        multivalued: true
+        inlined_as_list: true
+
+  # -------------------------------------------------------------- claim types
+  # permitted_evidence / permitted_sources: the claim-evidence matrix, as evidence-item
+  # classes and document subtypes. `Statement` stands for any prior claim.
+
+  TermExistenceStatement:
+    is_a: Statement
+    description: >-
+      C001: the term exists as a Mondo disease concept, is obsolete, is replaced by, or
+      should be considered instead of another term. The most critical claim type for Mondo:
+      its origin ("cloned from X") must be distinguishable from any exact-match evidence.
+    annotations:
+      tier: foundation
+      requirements: C001 MATRIX.C001
+      decisions: D-030 D-039
+      permitted_evidence: DataRecord Statement
+      permitted_sources: sieve:publication sieve:guideline
+    slot_usage:
+      predicate:
+        range: TermExistencePredicateCoding
+        annotations:
+          requirements: C001
+      object:
+        description: >-
+          rdf:type: the Coding MONDO:0000001. owl:deprecated: the literal "true".
+          Replaced by / consider: the Coding of the replacement term (profile check).
+    attributes:
+      obsolescence_reason:
+        range: uriorcurie
+        description: Reason for obsoletion (OMO term, e.g. OMO:0001000 out of scope).
+        annotations:
+          requirements: C001 RCS.QUALIFIERS
+      scheduled_obsoletion_date:
+        range: date
+        description: Announced date of a scheduled obsoletion.
+        annotations:
+          requirements: C001 RCS.QUALIFIERS
+
+  DefinitionStatement:
+    is_a: Statement
+    description: >-
+      C002: the term has this textual definition. Definition dbxrefs are origin with
+      derivation type INSPIRED_BY, not evidence. A live term's definition with no evidence
+      and no origin is valid but a WARNING (curation backlog).
+    annotations:
+      tier: foundation
+      requirements: C002 MATRIX.C002
+      decisions: D-020 D-029 D-031
+      permitted_evidence: ""
+      permitted_sources: sieve:publication sieve:web_page
+    slot_usage:
+      predicate:
+        range: DefinitionPredicateCoding
+        annotations:
+          requirements: C002
+      object: &literal_object
+        any_of:
+          - range: string
+        description: The text, as a literal.
+
+  SynonymStatement:
+    is_a: Statement
+    description: >-
+      C003: the term has this synonym; scope (exact / related / narrow / broad) is the
+      predicate. Support is time-sensitive: a source that drops the name stops supporting
+      it, which is why lines carry last_confirmed. Synonym types (abbreviation, deprecated,
+      ...) are ordinary term metadata and not modelled.
+    annotations:
+      tier: foundation
+      requirements: C003 MATRIX.C003
+      decisions: D-031 D-034 D-035
+      permitted_evidence: DataRecord Statement TextPassage ComputationalScoreDataItem
+      permitted_sources: sieve:publication sieve:web_page
+    slot_usage:
+      predicate:
+        range: SynonymPredicateCoding
+        annotations:
+          requirements: C003
+      object: *literal_object
+
+  SubclassStatement:
+    is_a: Statement
+    description: >-
+      C004: subclass placement (is_a) of a term under a named class. Reasoning status
+      (redundant / entailed) is computed and deliberately not stored. Evidence attaches to
+      entailed axioms like any other. Logical definitions are not covered: one
+      owl:equivalentClass claim per intersection operand would state that the term is
+      equivalent to each operand.
+    annotations:
+      tier: foundation
+      requirements: C004 MATRIX.C004
+      decisions: D-004 D-018 D-025 D-037
+      permitted_evidence: DataRecord Statement TextPassage
+      permitted_sources: sieve:publication sieve:web_page sieve:guideline
+    slot_usage:
+      predicate:
+        range: SubclassPredicateCoding
+        annotations:
+          requirements: C004
+      object: &coded_object
+        any_of:
+          - range: Coding
+        inlined: true
+
+  NegativeSubclassStatement:
+    is_a: SubclassStatement
+    description: >-
+      C005 (excluded_subClassOf): a claim in its own right that the subject is NOT a
+      subclass of the object, with negated = true. External sources asserting the positive
+      subclass are evidence lines with direction = disputes.
+    annotations:
+      tier: foundation
+      requirements: C005 MATRIX.C005
+      decisions: D-032 D-033
+      permitted_evidence: DataRecord Statement
+      permitted_sources: sieve:publication
+    slot_usage:
+      negated:
+        required: true
+        description: Must be true (checked by sieve.profile_checks).
+        annotations:
+          requirements: C005
+          decisions: D-032
+
+  MappingStatement:
+    is_a: Statement
+    description: >-
+      C006: a cross-reference with a SKOS predicate taken from the curated precision code.
+      Subject obsolescence is not stored: it is read from the subject term's existence
+      claim. Uncoded mappings and obsolete-to-obsolete mappings are WARNING states that
+      need human review.
+    annotations:
+      tier: foundation
+      requirements: C006 MATRIX.C006
+      decisions: D-006 D-008 D-009 D-011 D-014 D-017
+      permitted_evidence: DataRecord Statement ComputationalScoreDataItem
+      permitted_sources: ""
+    slot_usage:
+      predicate:
+        range: MappingPredicateCoding
+        annotations:
+          requirements: C006
+          decisions: D-006 D-008 D-014
+      object: *coded_object
+    attributes:
+      object_obsolete_in_source_version:
+        range: string
+        description: >-
+          The source release in which the object term is obsolete. Kept for legacy-ID
+          resolution (formerly MONDO:equivalentObsolete).
+        annotations:
+          requirements: C006 RCS.QUALIFIERS
+          decisions: D-010
+      preferred:
+        range: boolean
+        description: >-
+          Preferred among this term's exact matches into the same source (formerly
+          MONDO:preferredExternal). Only valid on skos:exactMatch (profile check).
+        annotations:
+          requirements: C006 RCS.QUALIFIERS
+          decisions: D-012
+      valid_direction:
+        range: MappingDirectionEnum
+        ifabsent: string(BOTH)
+        description: >-
+          The direction(s) in which the mapping may be used for translation. A
+          non-preferred sibling is EXTERNAL_TO_MONDO only: every external duplicate resolves
+          to Mondo, but Mondo translates only to the preferred term.
+        annotations:
+          requirements: C006 RCS.QUALIFIERS
+          decisions: D-012
+
+  DiseaseAttributeStatement:
+    is_a: Statement
+    abstract: true
+    description: >-
+      C007: a definitional disease attribute, with one subclass per relation. An attribute
+      is in scope only if it is definitional AND mandated by the term's design pattern.
+      That test is computed against the pattern files, so it is not stored. Failing
+      attributes are DisMech candidates. object_prefixes lists the namespaces Mondo uses for
+      the object; another one on the packet's own claim is a WARNING.
+    annotations:
+      tier: foundation
+      requirements: C007 MATRIX.C007
+      decisions: D-039 D-020
+      permitted_evidence: DataRecord Statement TextPassage
+      permitted_sources: sieve:publication sieve:web_page sieve:guideline
+    slot_usage:
+      object: *coded_object
+
+  GeneticBasisStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the disease has material basis in a germline mutation in the gene."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: HGNC NCBIGene}
+    slot_usage:
+      predicate: {range: GeneticBasisPredicateCoding}
+
+  DiseaseCharacteristicStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the disease has the characteristic (e.g. an inheritance mode or an onset)."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: MONDO HP PATO SO NCIT}
+    slot_usage:
+      predicate: {range: DiseaseCharacteristicPredicateCoding}
+
+  DiseaseFeatureStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the disease has the phenotype or disease as a feature."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: HP MONDO NCIT}
+    slot_usage:
+      predicate: {range: DiseaseFeaturePredicateCoding}
+
+  DiseaseLocationStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the disease is located in the anatomical structure."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: UBERON CL GO}
+    slot_usage:
+      predicate: {range: DiseaseLocationPredicateCoding}
+
+  InfectiousAgentStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the disease has the organism as its infectious agent."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: NCBITaxon}
+    slot_usage:
+      predicate: {range: InfectiousAgentPredicateCoding}
+
+  DiseaseTaxonStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the disease occurs in the taxon."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: NCBITaxon}
+    slot_usage:
+      predicate: {range: DiseaseTaxonPredicateCoding}
+
+  PredispositionStatement:
+    is_a: DiseaseAttributeStatement
+    description: "C007: the susceptibility predisposes towards the disease or phenotype."
+    annotations: {tier: foundation, requirements: C007, object_prefixes: MONDO HP}
+    slot_usage:
+      predicate: {range: PredispositionPredicateCoding}
+
+  SubsetMembershipStatement:
+    is_a: Statement
+    description: >-
+      C008: the term is in a Mondo subset. Usually asserted by a provider (GARD, NORD,
+      Orphanet) or declared by a stakeholder (Open Targets, ClinGen); both are contribution
+      types. Status-flag subsets are term metadata and not modelled.
+    annotations:
+      tier: foundation
+      requirements: C008 MATRIX.C008
+      decisions: D-002 D-035
+      permitted_evidence: DataRecord Statement
+      permitted_sources: ""
+    slot_usage:
+      predicate:
+        range: SubsetPredicateCoding
+        annotations:
+          requirements: C008
+      object:
+        <<: *coded_object
+        description: The subset (e.g. MONDO:gard_rare).
+
+  MetaclassStatement:
+    is_a: Statement
+    status: candidate
+    description: >-
+      C009 (candidate): the kind of class this term is (grouping, disorder, subtype,
+      susceptibility), as a claim with its own evidence and asserter.
+    annotations:
+      tier: peripheral
+      requirements: C009 MATRIX.C009
+      decisions: D-040
+      permitted_evidence: DataRecord Statement
+      permitted_sources: ""
+    slot_usage:
+      predicate:
+        range: MetaclassPredicateCoding
+        annotations:
+          requirements: C009
+      object:
+        any_of:
+          - range: DiseaseKindCoding
+        inlined: true
+        annotations:
+          requirements: C009
+
+  ValueSetMembershipStatement:
+    is_a: Statement
+    status: candidate
+    description: >-
+      C010 (candidate): the term is a member of what an external record covers (e.g. an
+      OMIM included title). This is a membership relation, not a SKOS mapping. The interim
+      skos:relatedMatch rendering is an export rule, not this claim's predicate.
+    annotations:
+      tier: peripheral
+      requirements: C010 MATRIX.C010
+      decisions: D-013 D-040
+      permitted_evidence: DataRecord Statement
+      permitted_sources: ""
+    slot_usage:
+      predicate:
+        range: ValueSetPredicateCoding
+        annotations:
+          requirements: C010
+      object:
+        <<: *coded_object
+        description: The external record acting as a set (e.g. OMIM:174800).
+
+  # ----------------------------------------------------------- evidence items
+
+  ComputationalScoreDataItem:
+    is_a: DataItem
+    description: >-
+      A computed score used as machine evidence: lexical match, Boomer probability, AI
+      agent score. The value is the score. The method is specified_by. Hand-curated method
+      tags such as MONDO:exact-label-match are gone: this information comes from the
+      computational system itself (D-021).
+    annotations:
+      tier: foundation
+      requirements: EI.DATA.COMPUTATIONAL_PREDICTION
+      decisions: D-021 D-043
+    slot_usage:
+      value:
+        any_of:
+          - range: float
+        description: The score.
+      specified_by:
+        description: The method / tool that computed the score.
+    attributes:
+      software_version:
+        range: string
+      parameters:
+        range: string
+        description: Method parameters (key=value or JSON).
+
+  # ------------------------------------------------------- resolution results
+
+  ResolutionDetails:
+    mixin: true
+    description: >-
+      How one value was resolved to another: the kind of step, the method, the mapping used
+      and how sure the result is. On a ConceptResolutionResult without steps, or on each
+      ResolutionStepResult. Resolution confidence is data quality, never evidence strength.
+    annotations:
+      tier: foundation
+      requirements: PROV.SA.METHOD_TYPES PROV.SA.METHODS PROV.SA.EXECUTION PROV.SA.CONFIDENCE_CATEGORY PROV.SA.CONFIDENCE_SCORE
+      decisions: D-061 D-062
+    attributes:
+      resolution_type:
+        range: ResolutionTypeEnum
+        annotations:
+          requirements: PROV.SA.METHOD_TYPES
+      resolution_method:
+        range: ResolutionMethodEnum
+        annotations:
+          requirements: PROV.SA.METHOD_TYPES
+      mapping_predicate:
+        range: uriorcurie
+        description: >-
+          Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The
+          mapping set, with its version, is the result's source_data_set.
+      mapping_justification:
+        range: uriorcurie
+        description: SSSOM / semapv mapping justification.
+      applied_rules:
+        range: AppliedRule
+        multivalued: true
+        inlined_as_list: true
+        annotations:
+          requirements: PROV.SA.METHODS
+      text_location:
+        range: TextLocation
+        inlined: true
+        description: Span anchoring for text sources.
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      span_role:
+        range: string
+        description: Role of the span (MeDIC TextSpanRoleEnum, e.g. SECTION_TEXT).
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      trigger_cue:
+        range: string
+        description: The verbatim words that establish a relation (assertion layer).
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      quality_category:
+        range: ResolutionQualityEnum
+        annotations:
+          requirements: PROV.SA.CONFIDENCE_CATEGORY
+          decisions: D-062
+      confidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: >-
+          Of a concept result with steps, the product of the step confidences.
+        annotations:
+          requirements: PROV.SA.CONFIDENCE_SCORE
+          decisions: D-062
+      confidence_basis:
+        range: ConfidenceBasisEnum
+        annotations:
+          requirements: PROV.SA.CONFIDENCE_SCORE
+
+  ClaimResolutionResult:
+    is_a: StudyResult
+    description: >-
+      How the terms of a source's claim, or the mentions in a passage, were mapped to the
+      terms of the packet's claim. It sits next to its focus in the same evidence line: the
+      source claim says what the source asserts, this result links it to the target claim.
+      It is not independent evidence and never enters the score.
+    annotations:
+      tier: foundation
+      requirements: PROV.SA.EXECUTION PROV.SA.DATE PROV.SA.METHODS EI.PRIOR_CLAIM.DIRECT_STRUCTURED
+      decisions: D-061 D-062
+    slot_usage:
+      focus:
+        any_of:
+          - range: EvidenceItem
+        inlined: false
+        required: true
+        description: Id of the prior claim or passage this result resolves, an item of the same line.
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      component_result:
+        range: ConceptResolutionResult
+        required: true
+        inlined_as_list: true
+        description: One result per resolved element of the claim.
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      specified_by:
+        description: The resolution workflow (and version).
+        annotations:
+          requirements: PROV.SA.METHODS
+      date_authored:
+        description: Timestamp of the run that computed the result.
+        annotations:
+          requirements: PROV.SA.DATE
+
+  ConceptResolutionResult:
+    is_a: StudyResult
+    mixins:
+      - ResolutionDetails
+    description: >-
+      How one element of a claim was resolved, from the source's mention or id to the target
+      id. A one-step resolution states its details here. One with several steps (extraction,
+      then grounding) lists them as component results.
+    annotations:
+      tier: foundation
+      requirements: PROV.SA.EXECUTION PROV.SA.METHODS PROV.SA.DATE
+      decisions: D-061 D-062
+    slot_usage:
+      component_result:
+        range: ResolutionStepResult
+        inlined_as_list: true
+        description: Ordered steps; step n's output is step n+1's input (profile check).
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      contributions: &resolver_contribution
+        inlined_as_list: true
+        description: The agent (with version) that performed the resolution, and when.
+        annotations:
+          requirements: PROV.SA.AGENT PROV.SA.DATE
+      source_data_set: &mapping_set
+        description: >-
+          The mapping set used, as a versioned DataSet. A newer version triggers revision of
+          the line (invalidate + recompute).
+        annotations:
+          requirements: PROV.SA.EXECUTION PROV.SA.DATE
+          decisions: D-061
+      assessments: &resolution_review
+        description: >-
+          Reviews (resolution_review): did the machine read and link correctly? Separate
+          from reviewing the claim. None means not reviewed.
+        annotations:
+          requirements: PROV.SA.REVIEW
+    attributes:
+      claim_element:
+        range: ClaimElementEnum
+        required: true
+        description: Which element of the claim this result resolves.
+      source_value:
+        range: string
+        required: true
+        description: The mention or id in the source.
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      resolved_value:
+        range: string
+        required: true
+        description: The id (or literal) it was resolved to.
+        annotations:
+          requirements: PROV.SA.EXECUTION
+    rules: *confidence_needs_basis
+
+  ResolutionStepResult:
+    is_a: StudyResult
+    mixins:
+      - ResolutionDetails
+    description: >-
+      The output of one extraction, translation, grounding or normalisation step. Grounding
+      resolves a string to an id; normalisation maps an id to another id, for example a
+      source CURIE to a Mondo CURIE through a mapping set.
+    annotations:
+      tier: foundation
+      requirements: PROV.SA.AGENT PROV.SA.METHOD_TYPES PROV.SA.METHODS PROV.SA.EXECUTION PROV.SA.DATE PROV.SA.REVIEW
+      decisions: D-061 D-062
+    slot_usage:
+      contributions: *resolver_contribution
+      source_data_set: *mapping_set
+      assessments: *resolution_review
+      resolution_type:
+        required: true
+      resolution_method:
+        required: true
+      date_authored:
+        description: Per-step time, where steps ran at different times (e.g. a cached translation).
+        annotations:
+          requirements: PROV.SA.DATE
+    attributes:
+      step_number:
+        range: integer
+        minimum_value: 1
+        required: true
+      input_value:
+        range: string
+        required: true
+        annotations:
+          requirements: PROV.SA.EXECUTION
+      output_value:
+        range: string
+        required: true
+        annotations:
+          requirements: PROV.SA.EXECUTION
+    rules: *confidence_needs_basis
+
+  # -------------------------------------------------------------- activities
+
+  CurationContext:
+    mixin: true
+    description: >-
+      Who took part in an act, with their standing at the time, and where it happened. A
+      collective act (panel, curation call) is one act with several participants, not N
+      independent ones.
+    annotations:
+      tier: foundation
+      requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT PROV.INTERP.LOCATION PROV.ASSERTION.LOCATION
+      decisions: D-046 D-049 D-051
+    attributes:
+      participants:
+        range: Agent
+        multivalued: true
+        description: The people who took part when the acting agent is a group.
+        annotations:
+          requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+          decisions: D-046
+      agent_role_at_time:
+        range: string
+        description: The acting agent's role / expertise level as of the act.
+        annotations:
+          requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+          decisions: D-049 D-051
+      agent_trust_at_time:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: The acting agent's trust level as of the act. Later re-rating does not change it.
+        annotations:
+          requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+          decisions: D-049 D-052
+      context:
+        range: uriorcurie
+        multivalued: true
+        description: >-
+          Where the act happened: the GitHub issue / PR, the curation call or panel meeting.
+          Axiom-level GitHub sources migrate here.
+        annotations:
+          requirements: PROV.INTERP.LOCATION PROV.ASSERTION.LOCATION
+          decisions: D-036
+      run_id:
+        range: string
+        description: Identifier of the automated run that performed the act.
+        annotations:
+          requirements: PROV.ASSERTION.LOCATION PROV.EI.EXECUTION
+          decisions: D-050 D-064
+      perspective:
+        range: string
+        description: Perspective / use context of a human (clinical, research, a community).
+        annotations:
+          requirements: PROV.INTERP.LOCATION
+          decisions: D-051
+
+  EvidenceInterpretationActivity:
+    is_a: Activity
+    mixins:
+      - CurationContext
+    description: >-
+      The act of interpreting evidence as a line: who (human with perspective, or AI with
+      model and workflow version), when, how, and what was actually read. For AI acts it
+      also records the machine checks that guard against AI failure modes.
+    annotations:
+      tier: foundation
+      requirements: PROV.INTERP.AGENT PROV.INTERP.METHOD_TYPES PROV.INTERP.METHODS PROV.INTERP.DATE EINT.REQUIRED
+      decisions: D-044 D-050 D-051 D-059
+    slot_usage:
+      performed_by: &acting_agent
+        required: true
+        maximum_cardinality: 1
+        description: The one responsible agent. A panel acts as one agent; its members go in participants.
+        annotations:
+          requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+      date:
+        required: true
+        annotations:
+          requirements: PROV.INTERP.DATE
+          decisions: D-049 D-051 D-060
+      specified_by:
+        description: Guideline, workflow or prompt version followed.
+        annotations:
+          requirements: PROV.INTERP.METHODS
+          decisions: D-050 D-051
+    attributes:
+      method_type:
+        range: InterpretationMethodEnum
+        required: true
+        annotations:
+          requirements: PROV.INTERP.METHOD_TYPES
+      read_coverage:
+        range: ReadCoverageEnum
+        description: How much of the document was looked at. Mandatory for document-based lines (profile check).
+        annotations:
+          decisions: D-050 D-059
+      access_status:
+        range: AccessStatusEnum
+        description: Access status of the document. Mandatory for document-based lines (profile check).
+        annotations:
+          decisions: D-059
+      identifier_verified:
+        range: VerificationOutcomeEnum
+        description: The cited identifier resolves and is about the topic (AI acts).
+        annotations:
+          decisions: D-050
+      grounding_checked:
+        range: VerificationOutcomeEnum
+        description: The entities in the evidence map to the claim's actual terms (AI acts).
+        annotations:
+          decisions: D-050
+      sought_disputing_evidence:
+        range: boolean
+        description: Search scope included disputing evidence (experimental).
+        annotations:
+          decisions: D-050
+      reasoning_trace:
+        range: uriorcurie
+        description: Link to an external reasoning trace. The trace itself is not stored.
+        annotations:
+          decisions: D-050
+      rationale:
+        range: string
+        description: Optional free-text rationale (1-2 sentences).
+        annotations:
+          decisions: D-051
+
+  LineStatusChangeActivity:
+    is_a: Activity
+    mixins:
+      - CurationContext
+    description: >-
+      A line was invalidated, superseded, or accepted unchanged by a reviewer. This also
+      records what the human did with an AI's line.
+    annotations:
+      tier: peripheral
+      requirements: EINT.FLAT_COLLAPSE
+      decisions: D-050 D-052
+    slot_usage:
+      performed_by: *acting_agent
+      date:
+        required: true
+    attributes:
+      action:
+        range: LineActionEnum
+        required: true
+      reason:
+        range: string
+      replacement_line:
+        range: EvidenceLine
+        inlined: false
+        description: Id of the new line that corrects this one (action SUPERSEDED).
+
+  AssertionDecisionActivity:
+    is_a: Activity
+    mixins:
+      - CurationContext
+    description: >-
+      The overall decision that puts a claim into Mondo (or keeps it out). It is made over
+      all lines and recorded with the score, rule and packet version it was given on. Every
+      claim rests on a human decision: per claim (sign-off, consensus, batch) or per policy
+      (delegated, provider authority). Automated routes can only accept.
+    annotations:
+      tier: peripheral
+      requirements: EINT.REQUIRED EINT.CONTRADICTION PROV.ASSERTION.AGENT PROV.ASSERTION.METHOD_TYPES PROV.ASSERTION.METHODS PROV.ASSERTION.DATE
+      decisions: D-045 D-048 D-053 D-064 D-066
+    slot_usage:
+      performed_by:
+        <<: *acting_agent
+        description: >-
+          The one signer, or the automated system that acted under a policy. A panel signs as
+          one agent; its members go in participants.
+      date:
+        required: true
+        annotations:
+          requirements: PROV.ASSERTION.DATE
+    attributes:
+      outcome:
+        range: DecisionOutcomeEnum
+        required: true
+        annotations:
+          requirements: EINT.CONTRADICTION
+          decisions: D-053
+      route:
+        range: AssertionRouteEnum
+        required: true
+        annotations:
+          requirements: PROV.ASSERTION.METHOD_TYPES PROV.RETRIEVAL.TARGET_ROLE
+          decisions: D-046 D-048 D-064 D-066 D-067
+      inclusion_score:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        description: S at decision time.
+        annotations:
+          requirements: PROV.ASSERTION.CONFIDENCE_SCORE
+          decisions: D-063
+      score_band:
+        range: string
+        description: Band of S at decision time, from the rule's strength_bands.
+        annotations:
+          requirements: PROV.ASSERTION.CONFIDENCE_CATEGORY
+          decisions: D-063
+      aggregation_rule:
+        range: AggregationRuleMethod
+        description: The rule version that computed S.
+        annotations:
+          requirements: PROV.ASSERTION.METHODS
+          decisions: D-048 D-054
+      signed_packet_version:
+        range: string
+        description: The packet version the decision was given on. A later version re-queues the claim.
+        annotations:
+          requirements: PROV.ASSERTION.METHODS
+          decisions: D-051
+      policy:
+        range: DecisionPolicyMethod
+        description: The policy (and version) under which an automated decision was taken.
+        annotations:
+          requirements: PROV.ASSERTION.METHODS
+          decisions: D-064
+      threshold_passed:
+        range: float
+        description: The policy threshold S passed.
+        annotations:
+          requirements: PROV.ASSERTION.CONFIDENCE_SCORE
+          decisions: D-064
+      batch:
+        range: BatchSignOffActivity
+        annotations:
+          requirements: PROV.ASSERTION.METHODS
+          decisions: D-066
+      review_depth:
+        range: ReviewDepthEnum
+        description: How closely this claim was looked at. A no-look approval adds no evidence.
+        annotations:
+          decisions: D-066
+      evidence_line:
+        range: EvidenceLine
+        description: >-
+          The expert line this decision contributed, if any (provisional). The line is
+          scored on the packet as signed, excluding itself.
+        annotations:
+          decisions: D-049
+      rationale:
+        range: string
+        annotations:
+          decisions: D-051 D-053
+    rules:
+      - description: Policies never auto-reject (D-064).
+        preconditions:
+          slot_conditions:
+            route:
+              equals_string: DELEGATED_POLICY
+        postconditions:
+          slot_conditions:
+            outcome:
+              equals_string: ACCEPTED
+            policy:
+              required: true
+      - description: Provider authority is a policy; it can only accept (D-017, D-064).
+        preconditions:
+          slot_conditions:
+            route:
+              equals_string: PROVIDER_AUTHORITY
+        postconditions:
+          slot_conditions:
+            outcome:
+              equals_string: ACCEPTED
+            policy:
+              required: true
+      - description: A batch decision names its batch and review depth (D-066).
+        preconditions:
+          slot_conditions:
+            route:
+              equals_string: BATCH_SIGN_OFF
+        postconditions:
+          slot_conditions:
+            batch:
+              required: true
+            review_depth:
+              required: true
+
+  OriginActivity:
+    is_a: Activity
+    description: >-
+      The event by which a claim (or term) entered Mondo from an upstream item: which item,
+      which release, by which pipeline, when first attached, and the source's own label at
+      that time. "Copied from" and "cloned from" are origin; "inspired by" is the softer
+      derivation used for definitions.
+    annotations:
+      tier: foundation
+      requirements: PROV.RETRIEVAL.AGENT PROV.RETRIEVAL.SOURCE_SYSTEM PROV.RETRIEVAL.DATE PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+      decisions: D-030 D-031 D-067
+    slot_usage:
+      performed_by:
+        description: The pipeline (kBOOM merge, mondo-ingest slurp, provider sync, mondo-ai harvesting) or curator.
+        annotations:
+          requirements: PROV.RETRIEVAL.AGENT
+      specified_by:
+        description: Pipeline version.
+        annotations:
+          requirements: PROV.RETRIEVAL.AGENT
+      date:
+        description: First-attached date.
+        annotations:
+          requirements: PROV.RETRIEVAL.DATE
+    attributes:
+      derivation_type:
+        range: DerivationTypeEnum
+        required: true
+        annotations:
+          decisions: D-030 D-031
+      source_item:
+        range: DataSource
+        required: true
+        inlined: true
+        description: The DataRecord or Document the claim came from, nested in full.
+        annotations:
+          requirements: PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+      source_label:
+        range: string
+        description: The source's own label at attachment time.
+        annotations:
+          requirements: PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+      source_release:
+        range: DataSet
+        description: The release the claim was copied from.
+        annotations:
+          requirements: PROV.RETRIEVAL.SOURCE_SYSTEM
+          decisions: D-030
+
+  AggregationRuleMethod:
+    is_a: Method
+    description: >-
+      The versioned rule that turns a claim type's evidence lines into strengths and
+      the inclusion score S: per-line strengths, independence clustering, claim
+      prior, confidence floor. Its output is normalised so scores are comparable
+      across claim types. A version change triggers recomputation and re-queueing.
+    annotations:
+      tier: peripheral
+      requirements: EINT.DISTINCT_MODELS PROV.ASSERTION.METHODS PROV.INTERP.METHODS
+      decisions: D-048 D-054 D-063
+    attributes:
+      claim_type:
+        range: ClaimTypeEnum
+        required: true
+      strength_bands:
+        range: string
+        multivalued: true
+        description: Ordered categorical bands with their cut-offs, e.g. "strong >= 0.8".
+        annotations:
+          requirements: EINT.CATEGORICAL_STRENGTH PROV.ASSERTION.CONFIDENCE_CATEGORY
+          decisions: D-047 D-063
+      confidence_floor:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: Lines with confidence below the floor are excluded outright.
+        annotations:
+          decisions: D-063
+      claim_priors:
+        range: ClaimPrior
+        multivalued: true
+        inlined_as_list: true
+        description: L0 per proposing channel for this claim type (D-063 Q3). Unlisted channels get 0.
+        annotations:
+          requirements: EINT.DISTINCT_MODELS
+          decisions: D-063
+      scaling_factor:
+        range: float
+        description: k in L = L0 + k * sum(w). Absent means 1.
+        annotations:
+          requirements: EINT.NUMERICAL_STRENGTH
+          decisions: D-063
+      default_quality:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: >-
+          q for a line whose sources carry no quality rating, or whose interpreter has no
+          trust level (e.g. an unknown human). Absent means 0.5.
+        annotations:
+          decisions: D-060 D-049 D-063
+      stacked_lines:
+        range: StackingPolicyEnum
+        ifabsent: string(CAP_AND_ADD)
+        description: How a higher-order line and the lines it rests on count together.
+        annotations:
+          requirements: EINT.STACKING
+          decisions: D-046 D-063
+      exclusive:
+        range: boolean
+        ifabsent: "false"
+        description: >-
+          Whether claims of this type are mutually exclusive, so a competing-claim line
+          applies (D-069): exact synonyms and labels within a branch (abbreviations
+          exempt), exact mappings where 1:1 is expected. Never subclass or disease
+          features.
+        annotations:
+          requirements: EINT.CONTRADICTION
+          decisions: D-069
+      exclusivity_rule:
+        range: string
+        description: The exclusivity criterion in words, versioned with the rule (D-069).
+        annotations:
+          decisions: D-069
+
+  DecisionPolicyMethod:
+    is_a: Method
+    description: >-
+      A human-authored, human-approved decision procedure that an automated system
+      applies to accept claims: scope, thresholds, rule versions. It can only accept.
+      Everything else goes to the human queue. Provider authority (GARD, NORD, NANDO
+      xrefs) is one such policy.
+    annotations:
+      tier: peripheral
+      requirements: PROV.ASSERTION.METHODS PROV.ASSERTION.AGENT
+      decisions: D-017 D-064
+    attributes:
+      approved_by:
+        range: Agent
+        required: true
+        annotations:
+          requirements: PROV.ASSERTION.AGENT
+      approval_date:
+        range: date
+        required: true
+      scope_claim_types:
+        range: ClaimTypeEnum
+        multivalued: true
+        required: true
+      scope_channels:
+        range: ProposingChannelEnum
+        multivalued: true
+      acceptance_threshold:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        description: Minimum inclusion score S for automatic acceptance.
+      uses_rules:
+        range: AggregationRuleMethod
+        multivalued: true
+        description: The rule versions the policy pins.
+      revoked:
+        range: boolean
+        description: A revoked policy triggers re-evaluation of every claim it decided.
+
+  BatchSignOffActivity:
+    is_a: Activity
+    description: >-
+      A one-off curator approval of a filtered result set, with banded review depth.
+      Distinct from a standing policy. The filter is stored so it can be re-run, and
+      the result set is frozen with packet versions, so a batch can be queried and
+      revoked as a unit.
+    annotations:
+      tier: peripheral
+      requirements: PROV.ASSERTION.METHOD_TYPES PROV.ASSERTION.METHODS
+      decisions: D-066
+    slot_usage:
+      performed_by:
+        range: Agent
+        required: true
+      date:
+        required: true
+    attributes:
+      filter_query:
+        range: string
+        required: true
+        description: Machine-readable, re-runnable query over packet contents.
+      result_set:
+        range: string
+        multivalued: true
+        required: true
+        description: Frozen result set as "packet-id@version" entries.
+      review_bands:
+        range: string
+        multivalued: true
+        description: Score bands with their review depth, e.g. "0.90-0.95 EYEBALLED".
+      spot_check_errors:
+        range: integer
+        description: Errors found in the spot-check sample (feeds calibration of S).
+
+  AppliedRule:
+    is_a: Utility
+    description: A named preprocessing / alignment rule applied in a step, with its own certainty.
+    annotations:
+      tier: foundation
+      requirements: PROV.SA.METHODS
+    attributes:
+      name:
+        range: string
+        required: true
+      certainty:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+
+  ClaimPrior:
+    is_a: Utility
+    description: A claim prior L0 for one proposing channel (D-063 Q3).
+    annotations:
+      tier: peripheral
+      requirements: EINT.DISTINCT_MODELS
+      decisions: D-063
+    attributes:
+      channel:
+        range: ProposingChannelEnum
+        required: true
+      log_odds:
+        range: float
+        required: true
+
+  # ------------------------------------------------------------------ codings
+  # A Coding whose code comes from one value set, so the schema enforces it.
+
+  TermExistencePredicateCoding:
+    is_a: Coding
+    description: A predicate of the TermExistence claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: TermExistencePredicateEnum, required: true}
+
+  DefinitionPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Definition claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: DefinitionPredicateEnum, required: true}
+
+  SynonymPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Synonym claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: SynonymPredicateEnum, required: true}
+
+  SubclassPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Subclass claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: SubclassPredicateEnum, required: true}
+
+  MappingPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Mapping claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: MappingPredicateEnum, required: true}
+
+  GeneticBasisPredicateCoding:
+    is_a: Coding
+    description: A predicate of the GeneticBasis claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: GeneticBasisPredicateEnum, required: true}
+
+  DiseaseCharacteristicPredicateCoding:
+    is_a: Coding
+    description: A predicate of the DiseaseCharacteristic claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: DiseaseCharacteristicPredicateEnum, required: true}
+
+  DiseaseFeaturePredicateCoding:
+    is_a: Coding
+    description: A predicate of the DiseaseFeature claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: DiseaseFeaturePredicateEnum, required: true}
+
+  DiseaseLocationPredicateCoding:
+    is_a: Coding
+    description: A predicate of the DiseaseLocation claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: DiseaseLocationPredicateEnum, required: true}
+
+  InfectiousAgentPredicateCoding:
+    is_a: Coding
+    description: A predicate of the InfectiousAgent claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: InfectiousAgentPredicateEnum, required: true}
+
+  DiseaseTaxonPredicateCoding:
+    is_a: Coding
+    description: A predicate of the DiseaseTaxon claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: DiseaseTaxonPredicateEnum, required: true}
+
+  PredispositionPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Predisposition claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: PredispositionPredicateEnum, required: true}
+
+  SubsetPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Subset claim type.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: SubsetPredicateEnum, required: true}
+
+  MetaclassPredicateCoding:
+    is_a: Coding
+    description: A predicate of the Metaclass claim type.
+    annotations: {tier: peripheral}
+    slot_usage:
+      code: {range: MetaclassPredicateEnum, required: true}
+
+  ValueSetPredicateCoding:
+    is_a: Coding
+    description: A predicate of the ValueSet claim type.
+    annotations: {tier: peripheral}
+    slot_usage:
+      code: {range: ValueSetPredicateEnum, required: true}
+
+  DiseaseKindCoding:
+    is_a: Coding
+    description: A kind of disease class.
+    annotations: {tier: peripheral}
+    slot_usage:
+      code: {range: DiseaseKindEnum, required: true}
+
+  DocumentTypeCoding:
+    is_a: Coding
+    description: A kind of document.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: DocumentTypeEnum, required: true}
+
+  ContributionTypeCoding:
+    is_a: Coding
+    description: What an agent did, or the role it played, in a contribution.
+    annotations: {tier: foundation}
+    slot_usage:
+      code: {range: ContributionTypeEnum, required: true}
+
+# =============================================================================
+# Enums
+# =============================================================================
+
+enums:
+
+  ClaimTypeEnum:
+    description: The Mondo claim types, named by their profile class.
+    permissible_values:
+      TermExistenceStatement:
+        annotations: {requirements: C001}
+      DefinitionStatement:
+        annotations: {requirements: C002}
+      SynonymStatement:
+        annotations: {requirements: C003}
+      SubclassStatement:
+        annotations: {requirements: C004}
+      NegativeSubclassStatement:
+        annotations: {requirements: C005}
+      MappingStatement:
+        annotations: {requirements: C006}
+      GeneticBasisStatement:
+        annotations: {requirements: C007}
+      DiseaseCharacteristicStatement:
+        annotations: {requirements: C007}
+      DiseaseFeatureStatement:
+        annotations: {requirements: C007}
+      DiseaseLocationStatement:
+        annotations: {requirements: C007}
+      InfectiousAgentStatement:
+        annotations: {requirements: C007}
+      DiseaseTaxonStatement:
+        annotations: {requirements: C007}
+      PredispositionStatement:
+        annotations: {requirements: C007}
+      SubsetMembershipStatement:
+        annotations: {requirements: C008}
+      MetaclassStatement:
+        annotations: {requirements: C009}
+      ValueSetMembershipStatement:
+        annotations: {requirements: C010}
+
+  TermExistencePredicateEnum:
+    annotations: {requirements: C001}
+    permissible_values:
+      rdf:type: {meaning: rdf:type, title: isDiseaseConcept, description: "Object MONDO:0000001."}
+      owl:deprecated: {meaning: owl:deprecated, title: isObsolete, description: "Object is the literal true."}
+      IAO:0100001: {meaning: IAO:0100001, title: replacedBy}
+      oboInOwl:consider: {meaning: oboInOwl:consider, title: consider}
+
+  DefinitionPredicateEnum:
+    annotations: {requirements: C002}
+    permissible_values:
+      IAO:0000115: {meaning: IAO:0000115, title: definition}
+
+  SynonymPredicateEnum:
+    annotations: {requirements: C003}
+    permissible_values:
+      oboInOwl:hasExactSynonym: {meaning: oboInOwl:hasExactSynonym, title: hasExactSynonym}
+      oboInOwl:hasRelatedSynonym: {meaning: oboInOwl:hasRelatedSynonym, title: hasRelatedSynonym}
+      oboInOwl:hasNarrowSynonym: {meaning: oboInOwl:hasNarrowSynonym, title: hasNarrowSynonym}
+      oboInOwl:hasBroadSynonym: {meaning: oboInOwl:hasBroadSynonym, title: hasBroadSynonym}
+
+  SubclassPredicateEnum:
+    annotations: {requirements: C004 C005}
+    permissible_values:
+      rdfs:subClassOf: {meaning: rdfs:subClassOf, title: subClassOf}
+
+  MappingPredicateEnum:
+    annotations: {requirements: C006, decisions: D-006 D-007 D-008 D-009 D-010 D-014 D-015 D-017}
+    permissible_values:
+      skos:exactMatch: {meaning: skos:exactMatch, title: exactMatch}
+      skos:broadMatch: {meaning: skos:broadMatch, title: broadMatch, description: "Mondo is narrower than the source."}
+      skos:narrowMatch: {meaning: skos:narrowMatch, title: narrowMatch, description: "Mondo is broader than the source."}
+      skos:relatedMatch: {meaning: skos:relatedMatch, title: relatedMatch, description: "The target is a different kind of thing (otherHierarchy)."}
+
+  GeneticBasisPredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      RO:0004003: {meaning: RO:0004003, title: hasMaterialBasisInGermlineMutationIn}
+
+  DiseaseCharacteristicPredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      RO:0000053: {meaning: RO:0000053, title: hasCharacteristic}
+
+  DiseaseFeaturePredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      RO:0004029: {meaning: RO:0004029, title: diseaseHasFeature}
+
+  DiseaseLocationPredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      RO:0004026: {meaning: RO:0004026, title: diseaseHasLocation}
+
+  InfectiousAgentPredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      RO:0014001: {meaning: RO:0014001, title: diseaseHasInfectiousAgent}
+
+  DiseaseTaxonPredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      RO:0002162: {meaning: RO:0002162, title: inTaxon}
+
+  PredispositionPredicateEnum:
+    annotations: {requirements: C007}
+    permissible_values:
+      mondoRel:predisposes_towards: {meaning: mondoRel:predisposes_towards, title: predisposesTowards}
+
+  SubsetPredicateEnum:
+    annotations: {requirements: C008}
+    permissible_values:
+      oboInOwl:inSubset: {meaning: oboInOwl:inSubset, title: inSubset}
+
+  MetaclassPredicateEnum:
+    annotations: {requirements: C009}
+    permissible_values:
+      sieve:isKindOfClass: {meaning: sieve:isKindOfClass, title: isKindOfClass}
+
+  ValueSetPredicateEnum:
+    annotations: {requirements: C010, decisions: D-013}
+    permissible_values:
+      sieve:memberOfRecordScope: {meaning: sieve:memberOfRecordScope, title: memberOfRecordScope, description: "The subject is one of the concepts the object record covers (e.g. an OMIM included title)."}
+
+  DiseaseKindEnum:
+    annotations: {requirements: C009, decisions: D-040}
+    permissible_values:
+      sieve:grouping: {meaning: sieve:grouping}
+      sieve:disorder: {meaning: sieve:disorder}
+      sieve:subtype: {meaning: sieve:subtype}
+      sieve:susceptibility: {meaning: sieve:susceptibility}
+
+  DocumentTypeEnum:
+    annotations: {decisions: D-036 D-037}
+    permissible_values:
+      sieve:publication:
+        meaning: sieve:publication
+        description: A scientific publication (PMID, DOI, ISBN).
+        annotations: {requirements: EI.DOCUMENT.SCIENTIFIC_PUBLICATION}
+      sieve:web_page:
+        meaning: sieve:web_page
+        description: A non-scholarly web page (GARD, MedlinePlus, Wikipedia, patient organisations).
+        annotations: {requirements: EI.CUSTOM.001}
+      sieve:guideline:
+        meaning: sieve:guideline
+        description: >-
+          A guideline or consensus document (e.g. ClinGen lumping / splitting guidance).
+          ClinGen as an asserting panel is an agent, not this document.
+        annotations: {requirements: EI.DOCUMENT.GUIDELINE}
+
+  ContributionTypeEnum:
+    annotations: {decisions: D-002 D-004 D-034}
+    permissible_values:
+      sieve:curator: {meaning: sieve:curator, description: Curator responsible for the claim.}
+      sieve:asserter: {meaning: sieve:asserter, description: A named panel or provider that asserted the claim.}
+      sieve:provider: {meaning: sieve:provider, description: Mondo retrieved the claim from this agent's data.}
+      sieve:stakeholder: {meaning: sieve:stakeholder, description: Declares interest in the claim but did not assert it.}
+      sieve:endorser: {meaning: sieve:endorser, description: A community that endorses the claim (e.g. OMO:0002001 synonyms; provisional).}
+      sieve:extractor: {meaning: sieve:extractor, description: Created an evidence record (e.g. extracted a passage).}
+      sieve:resolver: {meaning: sieve:resolver, description: Performed a resolution step.}
+
+  AssessmentTypeEnum:
+    permissible_values:
+      source_quality:
+        description: Quality of a resource, the q factor of its lines.
+        annotations: {requirements: PROV.EI.QUALITY, decisions: D-060 D-063}
+      agent_role: {description: Role or expertise of an agent., annotations: {decisions: D-049}}
+      agent_trust: {description: Trust level of an agent., annotations: {decisions: D-049 D-052}}
+      quote_verification:
+        description: Whether a passage was found verbatim in its source.
+        annotations: {requirements: PROV.EI.EXECUTION, decisions: D-050}
+      resolution_review:
+        description: A reviewer's verdict on a resolution.
+        annotations: {requirements: PROV.SA.REVIEW}
+
+  MappingDirectionEnum:
+    annotations: {requirements: C006 RCS.QUALIFIERS, decisions: D-012}
+    permissible_values:
+      BOTH:
+      EXTERNAL_TO_MONDO: {description: Valid only for translating the external id to Mondo.}
+      MONDO_TO_EXTERNAL: {description: Valid only for translating Mondo to the external id.}
+
+  EvidenceLineDirectionEnum:
+    annotations: {requirements: EINT.DIRECTION, decisions: D-033}
+    permissible_values:
+      supports:
+      disputes:
+
+  ReviewStateEnum:
+    annotations: {requirements: C006, decisions: D-011 D-017 D-024 D-029}
+    permissible_values:
+      NOT_VERIFIED: {description: "Allowed in, not checked by a curator."}
+      PENDING_REVIEW: {description: Transient warning state that needs human action.}
+      VERIFIED: {description: A curator took responsibility.}
+
+  DecisionOutcomeEnum:
+    annotations: {requirements: EINT.CONTRADICTION, decisions: D-053}
+    permissible_values:
+      ACCEPTED:
+      REJECTED: {description: Kept on record with its evidence; prevents re-proposal loops.}
+      CONTROVERSIAL: {description: "Kept, with disputing evidence acknowledged."}
+      DEFERRED: {description: Undecided; back in the curation queue.}
+
+  AssertionRouteEnum:
+    annotations: {requirements: PROV.ASSERTION.METHOD_TYPES}
+    permissible_values:
+      INDIVIDUAL_SIGN_OFF: {annotations: {decisions: D-048}}
+      CONSENSUS_SIGN_OFF: {annotations: {decisions: D-046}}
+      DELEGATED_POLICY: {annotations: {decisions: D-064}}
+      PROVIDER_AUTHORITY:
+        description: >-
+          Accepted on the authority of an externally managed provider, under a policy.
+          Marks content Mondo passes on as an aggregator.
+        annotations: {requirements: PROV.RETRIEVAL.TARGET_ROLE, decisions: D-017 D-064 D-067}
+      BATCH_SIGN_OFF: {annotations: {decisions: D-066}}
+
+  ReviewDepthEnum:
+    annotations: {decisions: D-066}
+    permissible_values:
+      NONE:
+      EYEBALLED:
+      SPOT_CHECKED_SAMPLED:
+      SPOT_CHECKED_NOT_SAMPLED:
+      FULL_REVIEW:
+
+  InterpretationMethodEnum:
+    annotations: {requirements: PROV.INTERP.METHOD_TYPES}
+    permissible_values:
+      EXPERT_JUDGEMENT: {annotations: {decisions: D-051}}
+      CONSENSUS_PANEL: {annotations: {decisions: D-046}}
+      LLM_JUDGEMENT: {annotations: {decisions: D-050}}
+      COMPUTED_CONCORDANCE: {annotations: {decisions: D-004 D-061}}
+      RULE_BASED_STRENGTH: {annotations: {decisions: D-054}}
+      COMPETING_CLAIM:
+        description: The one line per claim that combines all live competitors (D-069); it disputes, and its items are prior claims with own_log_odds.
+        annotations: {requirements: EINT.CONTRADICTION, decisions: D-069}
+
+  ReadCoverageEnum:
+    annotations: {decisions: D-059}
+    permissible_values:
+      TITLE_ONLY:
+      ABSTRACT_ONLY:
+      SECTIONS:
+      FULL_TEXT:
+      STRUCTURED_RECORD: {description: A database record read as a whole.}
+      NOT_RECORDED: {description: "Not recorded (legacy data only); flagged as a WARNING by profile checks."}
+
+  AccessStatusEnum:
+    annotations: {decisions: D-059}
+    permissible_values:
+      OPEN_ACCESS:
+      PAYWALLED:
+      NOT_ACCESSIBLE:
+      NOT_RECORDED: {description: "Not recorded (legacy data only); flagged as a WARNING by profile checks."}
+
+  VerificationOutcomeEnum:
+    annotations: {decisions: D-050}
+    permissible_values:
+      VERIFIED:
+      FAILED:
+      NOT_CHECKED:
+
+  LineValidityEnum:
+    annotations: {requirements: EINT.FLAT_COLLAPSE, decisions: D-052}
+    permissible_values:
+      VALID:
+      INVALIDATED:
+
+  LineActionEnum:
+    annotations: {requirements: EINT.FLAT_COLLAPSE, decisions: D-050 D-052}
+    permissible_values:
+      ACCEPTED_UNCHANGED:
+      SUPERSEDED: {description: Replaced by a corrected line (the human "modified" it).}
+      INVALIDATED: {description: Not useful evidence; excluded from the score.}
+
+  DataQualityFlagEnum:
+    annotations: {decisions: D-050 D-062 D-063}
+    permissible_values:
+      QUOTE_NOT_FOUND:
+      IDENTIFIER_UNRESOLVED:
+      MISGROUNDED:
+      SUSPECTED_HALLUCINATION:
+      STALE_MAPPING:
+
+  DerivationTypeEnum:
+    annotations: {decisions: D-030 D-031}
+    permissible_values:
+      CLONED_FROM: {description: The term was created as a clone of the source record.}
+      COPIED_FROM: {description: The axiom was copied from the source.}
+      INSPIRED_BY: {description: "Text adapted from the source (definitions); not verbatim, not a confirmation."}
+
+  ProposingChannelEnum:
+    annotations: {requirements: PROV.RETRIEVAL.AGENT, decisions: D-063}
+    permissible_values:
+      CURATOR:
+      COMMUNITY_REQUEST:
+      LEXICAL_PIPELINE:
+      SOURCE_INGEST:
+      PROVIDER_SYNC:
+      AI_AGENT:
+      LEGACY_MERGE: {description: kBOOM merge.}
+
+  LogOddsBasisEnum:
+    annotations: {decisions: D-069}
+    permissible_values:
+      OWN_EVIDENCE: {description: Computed from the competitor's own evidence packet.}
+      CLAIM_PRIOR: {description: Legacy Mondo claim without a packet; its claim prior (D-063).}
+      SOURCE_CANDIDATE: {description: A candidate claim created from the source record that uses the name.}
+
+  StackingPolicyEnum:
+    annotations: {requirements: EINT.STACKING, decisions: D-046 D-063}
+    permissible_values:
+      CAP_AND_ADD:
+        description: >-
+          A higher-order (judgement) line counts as its own line, capped at the strongest
+          line it rests on (D-063 Q2, Q5); its inputs count too.
+      REPLACE_INPUTS:
+        description: The higher-order line stands for the lines it rests on; they do not count separately.
+
+  ClaimElementEnum:
+    permissible_values:
+      subject:
+      predicate:
+      object:
+
+  ResolutionTypeEnum:
+    description: MeDIC ResolutionTypeEnum (provisional).
+    annotations: {requirements: PROV.SA.METHOD_TYPES}
+    permissible_values:
+      EXTRACTION:
+      TRANSLATION:
+      GROUNDING:
+        description: Resolve a string (a mention or label) to an id. The input is never an id (profile check).
+      NORMALIZATION:
+        description: Map an id to another id, e.g. a source CURIE to a Mondo CURIE through a mapping set.
+
+  ResolutionMethodEnum:
+    description: MeDIC ResolutionMethodEnum (provisional).
+    annotations: {requirements: PROV.SA.METHOD_TYPES}
+    permissible_values:
+      LLM:
+      DETERMINISTIC_RULE:
+      LEXICAL_MATCH:
+      TRANSLITERATION:
+      API:
+      STRUCTURED_FIELD:
+      SOURCE_ASSERTED:
+      HUMAN:
+
+  ResolutionReviewStatusEnum:
+    annotations: {requirements: PROV.SA.REVIEW}
+    permissible_values:
+      MACHINE:
+      CANDIDATE:
+      UNDER_REVIEW:
+      CONFIRMED:
+      REJECTED:
+
+  ConfidenceBasisEnum:
+    annotations: {requirements: PROV.SA.CONFIDENCE_SCORE, decisions: D-062}
+    permissible_values:
+      MEASURED: {description: A scorer evaluated this input.}
+      DETERMINISTIC: {description: Cannot be wrong; 1.0.}
+      PRIOR: {description: Assumed constant for the pinned model / tool version.}
+
+  ResolutionQualityEnum:
+    description: MeDIC per-step quality categories (grounding, extraction, normalisation).
+    annotations: {requirements: PROV.SA.CONFIDENCE_CATEGORY, decisions: D-062}
+    permissible_values:
+      grounding_curated:
+      grounding_lexical_exact:
+      grounding_lexical_exact_normalized:
+      grounding_lexical_exact_surgery:
+      grounding_source_asserted:
+      grounding_unresolved:
+      extraction_verbatim:
+      extraction_canonicalized:
+      extraction_synonym:
+      extraction_not_stated:
+      normalization_curated:
+      normalization_asserted_exact:
+      normalization_deprecated_replacement:
+      normalization_identity:

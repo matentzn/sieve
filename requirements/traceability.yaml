@@ -32,36 +32,36 @@ modules:
       What is claimed: SPO(Q) on the Statement, claim-type profiles, negation, and the
       Statement-level assessment (direction / strength / score in SEPIO's
       "proposition assessment mode").
-    core_classes: [Statement, Proposition, Qualifier]
+    core_classes: [Statement]
   evidence-item:
     title: Evidence Item
     description: >-
-      The information interpreted as evidence: external records, prior claims,
-      documents, computed scores; and the information resources they come from.
-    core_classes: [InformationEntity, Document, DataItem, DataSet, StudyResult]
+      The information interpreted as evidence: records, prior claims, passages,
+      computed scores; and the sources they come from (documents, datasets, resources).
+    core_classes: [EvidenceItem, TextPassage, DataRecord, DataItem, DataSource, Document, DataSet, InformationResource]
   evidence-line:
     title: Evidence Line (interpretation)
     description: >-
       How evidence bears on a claim: evidence lines with direction, strength and
       score, their validity, and the shortcut links (has_evidence,
-      has_evidence_from_sources).
+      evidence_sources).
     core_classes: [EvidenceLine]
   provenance:
-    title: Provenance (activities, contributions, agents, methods)
+    title: Provenance (activities, contributions, agents, methods, resolution)
     description: >-
-      Who did what, when, how: interpretation acts, assertion decisions, alignment
-      and retrieval activities, agents with role and trust, rules and policies.
-    core_classes: [Activity, Contribution, Agent, Method]
+      Who did what, when, how: interpretation acts, assertion decisions, resolution
+      results, origin events, agents with role and trust, rules and policies.
+    core_classes: [Activity, Contribution, Agent, Method, StudyResult]
   record-metadata:
     title: Record Metadata (encoding and retrieval of concrete records)
     description: >-
       Provenance of a concrete record rather than its content: where a record was
       read from, which release, when; how an artefact was serialised.
-    core_classes: [RecordMetadata]
+    core_classes: [RecordMetadata, RetrievalSource]
   utility:
     title: Utilities
-    description: Reusable datatypes (codings, extensions, qualifiers).
-    core_classes: [Coding, Extension, Qualifier]
+    description: Reusable structures (codings, assessments, text locations, extensions).
+    core_classes: [Coding, Assessment, TextLocation, Extension]
 
 requirements:
 
@@ -72,7 +72,7 @@ requirements:
     decisions: [D-030, D-039, D-009]
     rationale: >-
       TermExistenceStatement. Origin ("cloned from X") is kept apart from evidence
-      ("exactly matches X") via SieveStatement.origin (D-030). Obsolescence reason and
+      ("exactly matches X") via Statement.origin (D-030). Obsolescence reason and
       replacement are named qualifiers. Subject obsolescence is not stored on mappings;
       it is read from the term's own existence claim (D-009).
   C002:
@@ -89,8 +89,8 @@ requirements:
     decisions: [D-031, D-034, D-035]
     rationale: >-
       SynonymStatement; scope is the predicate. Synonym support is evidence with
-      last-confirmed dates (D-031). Community endorsement is a contribution with role
-      ENDORSER (D-034, provisional). Synonym types are term metadata and are not
+      last-confirmed dates (D-031). Community endorsement is a contribution of type
+      endorser (D-034, provisional). Synonym types are term metadata and are not
       modelled (D-035).
   C004:
     module: statement
@@ -99,8 +99,9 @@ requirements:
     rationale: >-
       SubclassStatement. Reasoning status is deliberately absent (computed, D-018);
       evidence attaches to entailed axioms like any other. Logical definitions are
-      one statement per intersection_of element with predicate owl:equivalentClass.
-      A full class-expression object is not modelled.
+      deferred: one owl:equivalentClass claim per intersection_of element would state
+      that the term is equivalent to each element. They need a class expression as
+      object.
   C005:
     module: statement
     disposition: modelled
@@ -123,15 +124,16 @@ requirements:
     disposition: modelled
     decisions: [D-039, D-020]
     rationale: >-
-      DiseaseAttributeStatement with the Mondo relation set as its predicate value
-      set. The "definitional + pattern-mandated" test (D-039) is computed against the
-      pattern files (D-020), so it gets no stored slot.
+      DiseaseAttributeStatement (abstract), with one subclass per Mondo relation, each
+      with its own predicate and object namespaces. The "definitional +
+      pattern-mandated" test (D-039) is computed against the pattern files (D-020), so
+      it gets no stored slot.
   C008:
     module: statement
     disposition: modelled
     decisions: [D-002, D-035]
     rationale: >-
-      SubsetMembershipStatement. Provider and stakeholder are contribution roles
+      SubsetMembershipStatement. Provider and stakeholder are contribution types
       (D-002). Status-flag subsets are out of scope (D-035).
   C009:
     module: statement
@@ -171,7 +173,7 @@ requirements:
     disposition: modelled
     decisions: [D-041, D-018]
     rationale: >-
-      This profile IS view B: identified Statement objects (SieveStatement.id is an
+      This profile IS view B: identified Statement objects (Statement.id is an
       identifier), packaged one per EvidencePacket.
   CS.DIRECT_EDGE:
     module: statement
@@ -195,26 +197,27 @@ requirements:
     disposition: modelled
     decisions: [D-042]
     rationale: >-
-      SPO directly on SieveStatement (core subject / predicate / object). subject and
-      object are required; predicate is a Coding bound to a value set per claim type.
+      SPO directly on Statement. All three are required. Subject, predicate and object
+      are Codings; definitions, synonyms and owl:deprecated take a literal object
+      (declared deviation from the core). The schema binds each claim type to its
+      predicate value set.
   RCS.STRUCTURED_PROPOSITION:
     module: statement
     disposition: negative_constraint
     decisions: [D-042]
     rationale: >-
-      No Proposition objects. The core Statement.proposition and
-      EvidenceLine.target_proposition slots are inherited but documented as unused.
-      Concordance and dispute are matched by SPO + negation.
+      No Proposition objects. The optional core slots Statement.proposition and
+      EvidenceLine.target_proposition are left out of the schema. Concordance and
+      dispute are matched by SPO + negation.
   RCS.QUALIFIERS:
     module: statement
     disposition: modelled
     decisions: [D-010, D-012, D-013, D-032]
     rationale: >-
-      Named qualifier slots specialise the core generic `qualifier`, as the core
-      recommends: object_obsolete_in_source_version, preferred, valid_direction (mappings);
-      obsolescence_reason and scheduled_obsoletion_date (existence). Negation is the
-      profile's Statement-level `negated` slot. In the core, negated lives only on
-      Proposition, which this profile does not use.
+      Named qualifier slots take the place of the core generic `qualifier`, as the core
+      recommends: object_obsolete_in_source_version, preferred, valid_direction
+      (mappings); obsolescence_reason and scheduled_obsoletion_date (existence).
+      Negation is the core `negated` slot.
 
   # ------------------------------------------------- EIT: evidence item types
   EI.DATA.EXPERIMENTAL_OBSERVATIONAL: {module: evidence-item, disposition: not_desired, rationale: Mondo holds no experimental data.}
@@ -225,29 +228,29 @@ requirements:
     disposition: modelled
     decisions: [D-021, D-043]
     rationale: >-
-      ComputationalScore (is_a DataItem): value, method (core specified_by), software
-      version, parameters. M: whether these stay in mondo-ai is open (D-043).
+      ComputationalScoreDataItem: value, method (core specified_by), software version,
+      parameters. M: whether these stay in mondo-ai is open (D-043).
   EI.COMPOSITE.DATA_TABLE: {module: evidence-item, disposition: not_desired, rationale: Not used.}
-  EI.COMPOSITE.DATASET: {module: evidence-item, disposition: not_desired, rationale: Not used as evidence. DataSet is still the core parent of SourceRelease and EvidencePacket.}
+  EI.COMPOSITE.DATASET: {module: evidence-item, disposition: not_desired, rationale: "Not used as evidence. A DataSet is a source: a release, or a mapping-set version."}
   EI.COMPOSITE.FIGURE: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.COMPOSITE.EXTERNAL_RECORD:
     module: evidence-item
     disposition: modelled
     decisions: [D-010, D-025, D-030, D-055]
     rationale: >-
-      ExternalRecord (is_a InformationEntity): resource (explicit, D-055),
-      record_metadata (release + read date), label at reading time, obsolete-in-source
-      flag (D-010). Origin vs corroboration is decided by where the record is referenced
-      (origin vs evidence line), not by the record itself (D-030).
+      Core DataRecord: maintained_in (explicit resource, D-055), record_metadata
+      (release + read date), label at reading time, obsolete-in-source flag (D-010).
+      Origin vs corroboration is decided by where the record is referenced (origin vs
+      evidence line), not by the record itself (D-030).
   EI.COMPOSITE.STUDY_RESULT: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.PRIOR_CLAIM.DIRECT_TEXT:
     module: evidence-item
     disposition: modelled
     decisions: [D-057, D-050]
     rationale: >-
-      TextPassage (is_a Statement): verbatim quote in statement_text, reported_in
-      document, location, quote verification. A record created in the Mondo ecosystem,
-      so creation contributions are required (D-057).
+      Core TextPassage: verbatim text, reported_in document, location,
+      quote_verification assessment. A record created in the Mondo ecosystem, so
+      creation contributions are required (D-057).
   EI.PRIOR_CLAIM.DIRECT_STRUCTURED:
     module: evidence-item
     disposition: modelled
@@ -255,11 +258,11 @@ requirements:
     rationale: >-
       A prior claim is an ordinary claim-type Statement (a DOID subclass assertion is a
       SubclassStatement), nested in the line that cites it: the source's own SPO in its
-      own terms, with its ExternalRecord nested under reported_in, plus one
-      ResolutionChain per resolved entity in resolution_chains, whose steps map the
-      source id to Mondo by NORMALIZATION (D-061). Its type says what it claims, never its role: support, dispute or
-      competition is set by the line that cites it (D-033, D-069). Source relation
-      qualifiers are deliberately absent (D-005).
+      own terms, with its DataRecord nested under reported_in. A ClaimResolutionResult
+      next to it in the line maps its terms to Mondo (D-061). Its type says what it
+      claims, never its role: support, dispute or competition is set by the line that
+      cites it (D-033, D-069). Source relation qualifiers are deliberately absent
+      (D-005).
   EI.PRIOR_CLAIM.SUPPORTING_TEXT: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.PRIOR_CLAIM.SUPPORTING_STRUCTURED: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.DOCUMENT.SCIENTIFIC_PUBLICATION:
@@ -267,14 +270,16 @@ requirements:
     disposition: modelled
     decisions: [D-037, D-031]
     rationale: >-
-      Publication (is_a Document): core pmid / doi / title, plus isbn and publication
-      types. Supporting evidence on logical axioms (D-037); on definitions the same
-      document is the origin (INSPIRED_BY, D-031).
+      Document with subtype sieve:publication: core pmid / doi / title / identifiers,
+      plus publication types. A source, not an evidence item: a line cites it in
+      evidence_item_sources and holds the passage or claim taken from it, if any.
+      Supports logical axioms (D-037); on definitions the same document is the origin
+      (INSPIRED_BY, D-031).
   EI.DOCUMENT.REGULATORY: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.DOCUMENT.GUIDELINE:
     module: evidence-item
     disposition: modelled
-    rationale: GuidelineDocument (is_a Document). M.
+    rationale: Document with subtype sieve:guideline, cited as a source. M.
   EI.IMAGE.PHOTOGRAPH: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.IMAGE.MEDICAL: {module: evidence-item, disposition: not_desired, rationale: Not used.}
   EI.IMAGE.SCIENTIFIC_INSTRUMENT: {module: evidence-item, disposition: not_desired, rationale: Not used.}
@@ -283,9 +288,9 @@ requirements:
     disposition: modelled
     decisions: [D-036, D-037]
     rationale: >-
-      WebPage (is_a Document) with required urls; date accessed via record_metadata.
-      GitHub issue/PR URLs are NOT web-page evidence: they are decision context
-      (D-036).
+      Document with subtype sieve:web_page; urls required (profile check), date accessed
+      via record_metadata. GitHub issue/PR URLs are NOT web-page evidence: they are
+      decision context (D-036).
 
   # ------------------------------------------------- EINT: evidence interpretation
   EINT.REQUIRED:
@@ -293,8 +298,9 @@ requirements:
     disposition: modelled
     decisions: [D-044, D-045]
     rationale: >-
-      Two levels of judgement: SieveEvidenceLine (per evidence, with an
-      InterpretationActivity) and AssertionDecision (over all lines) (D-045).
+      Two levels of judgement: EvidenceLine (per evidence, with an
+      EvidenceInterpretationActivity) and AssertionDecisionActivity (over all lines)
+      (D-045).
   EINT.DIRECTION:
     module: evidence-line
     disposition: modelled
@@ -307,8 +313,8 @@ requirements:
     disposition: modelled
     decisions: [D-047, D-054]
     rationale: >-
-      Core strength_of_evidence_provided kept as a string. Its vocabulary is declared by
-      the claim type's AggregationRule (strength_bands), not fixed globally (D-054).
+      Core strength_of_evidence_provided, as a string. Its vocabulary is declared by the
+      claim type's AggregationRuleMethod (strength_bands), not fixed globally (D-054).
   EINT.NUMERICAL_STRENGTH:
     module: evidence-line
     disposition: modelled
@@ -329,31 +335,33 @@ requirements:
     disposition: modelled
     decisions: [D-046, D-063]
     rationale: >-
-      Dependence is representable: source-from-source (InformationResource.derives_content_from),
-      same study (Publication.reports_study), derived item (core derived_from), collective
-      acts (SieveContribution.participants). Lines also carry independence_cluster, the
-      cluster the aggregation rule assigned them to (D-063).
+      Dependence is representable: source-from-source
+      (InformationResource.upstream_resources), same study (Document.reports_study),
+      derived item (core derived_from), collective acts (CurationContext.participants).
+      Lines also carry independence_cluster, the cluster the aggregation rule assigned
+      them to (D-063).
   EINT.CONTRADICTION:
     module: evidence-line
     disposition: modelled
     decisions: [D-053, D-054]
     rationale: >-
-      DecisionOutcome CONTROVERSIAL keeps a claim despite disputing lines. REJECTED
+      DecisionOutcomeEnum CONTROVERSIAL keeps a claim despite disputing lines. REJECTED
       claims stay on record, because an EvidencePacket is never deleted (D-053).
   EINT.STACKING:
     module: evidence-line
     disposition: modelled
     decisions: [D-046]
     rationale: >-
-      Core-native: an EvidenceLine is an InformationEntity, so it can be an evidence
-      item of a higher-order line. A higher-order line nests full copies of the lines it
-      reads in has_evidence_items; the scorer matches them to the statement's lines by id.
+      EvidenceLine also uses the EvidenceItem mixin (declared deviation from the core),
+      so it can be an evidence item of a higher-order line. A higher-order line nests
+      full copies of the lines it reads in has_evidence_items; the scorer matches them
+      to the statement's lines by id.
   EINT.DISTINCT_MODELS:
     module: evidence-line
     disposition: modelled
     decisions: [D-054]
     rationale: >-
-      AggregationRule (is_a SieveMethod), one versioned rule per claim type, normalised
+      AggregationRuleMethod (is_a Method), one versioned rule per claim type, normalised
       to 0-1, with its strength bands and confidence floor.
   EINT.FLAT_COLLAPSE:
     module: evidence-line
@@ -375,9 +383,8 @@ requirements:
     disposition: modelled
     decisions: [D-025, D-037]
     rationale: >-
-      Core Statement.has_evidence_from_sources, narrowed to InformationResource references
-      (MONDO:DOID-style attribution, D-025). EvidenceLine.evidence_item_sources serves the
-      same purpose on lines.
+      Core Statement.evidence_sources and EvidenceLine.evidence_item_sources: ids of
+      resources (MONDO:DOID-style attribution, D-025), datasets or documents.
 
   # ------------------------------------------------- PROV: evidence item provenance
   PROV.EI.AGENT:
@@ -385,8 +392,9 @@ requirements:
     disposition: modelled
     decisions: [D-055]
     rationale: >-
-      Resource level only: ExternalRecord.resource / UpstreamItem.resource references an
-      InformationResource in the registry. No upstream curators (D-055).
+      Resource level only: DataRecord.maintained_in, or a document's
+      record_metadata.record_resource, references an InformationResource in the
+      registry. No upstream curators (D-055).
   PROV.EI.METHOD_TYPES: {module: provenance, disposition: not_desired, decisions: [D-056, D-057], rationale: "Upstream items: N (provisional). For records created in the Mondo ecosystem the method is recorded via PROV.EI.EXECUTION."}
   PROV.EI.METHODS: {module: provenance, disposition: not_desired, decisions: [D-056], rationale: Upstream items only; provisional.}
   PROV.EI.RESOURCES: {module: provenance, disposition: not_desired, decisions: [D-056], rationale: "Upstream detail; species is a C007 claim (in_taxon)."}
@@ -396,8 +404,8 @@ requirements:
     decisions: [D-057, D-050, D-059]
     rationale: >-
       Created records only (TextPassage): required creation contributions (who, when,
-      method via specified_by), source document version, text_location, quote
-      verification.
+      method via specified_by), source_version, text_location, quote_verification
+      assessment.
   PROV.EI.DATE:
     module: evidence-item
     disposition: modelled
@@ -405,31 +413,32 @@ requirements:
     rationale: >-
       Core InformationEntity.date_authored = when the upstream item was produced (paper
       publication date, record revision date). Distinct from the read date
-      (RetrievalMetadata.retrieval_date).
+      (RetrievalSource.retrieval_date).
   PROV.EI.LOCATION: {module: provenance, disposition: not_desired, decisions: [D-050], rationale: Collapses into PROV.EI.AGENT; created records are located by run id.}
   PROV.EI.RETRIEVAL_SOURCE:
     module: record-metadata
     disposition: modelled
     decisions: [D-055, D-058]
     rationale: >-
-      RetrievalMetadata (is_a RecordMetadata) on evidence items: resource, release,
-      date read, label at reading time.
+      Core RecordMetadata.record_retrieval_sources on records and web pages: resource,
+      release (source_dataset), date read, id and label at reading time
+      (source_records).
   PROV.EI.QUALITY:
     module: evidence-item
     disposition: modelled
     decisions: [D-060]
     rationale: >-
-      Per resource: InformationResource.quality_ratings, dated (valid_from) so a re-rating
-      never rewrites past scores. Per item: core InformationEntity.information_quality
-      (e.g. retracted).
+      Per resource: source_quality assessments on InformationResource, dated
+      (valid_from) so a re-rating never rewrites past scores. Per item: core
+      information_quality (e.g. retracted).
   PROV.EI.GENERATION_CONTEXT:
     module: evidence-item
     disposition: modelled
     decisions: [D-056, D-058]
     rationale: >-
-      UpstreamItem.generation_context (Coding, multivalued): PubMed publication types,
-      Orphanet validation status, OMIM mapping keys. An unexposed basis is recorded
-      explicitly as unknown, never left blank.
+      generation_context (Coding, multivalued) on claims, records and documents: PubMed
+      publication types, Orphanet validation status, OMIM mapping keys. An unexposed
+      basis is recorded explicitly as unknown, never left blank.
 
   # ------------------------------------------------- PROV: semantic alignment
   PROV.SA.AGENT:
@@ -437,57 +446,63 @@ requirements:
     disposition: modelled
     decisions: [D-050, D-051, D-061]
     rationale: >-
-      Core Activity.performed_by on AlignmentStep (software agent with version). Human
-      alignment is implicit in the human interpretation (D-051).
+      Contributions on the resolution result or step (software agent with version).
+      Human alignment is implicit in the human interpretation (D-051).
   PROV.SA.METHOD_TYPES:
     module: provenance
     disposition: modelled
     rationale: >-
-      AlignmentStep.category (TransformationCategory) and method (TransformationMethod),
-      MeDIC vocabularies (provisional).
+      ResolutionDetails.resolution_type and resolution_method, MeDIC vocabularies
+      (provisional).
   PROV.SA.METHODS:
     module: provenance
     disposition: modelled
     decisions: [D-061]
     rationale: >-
-      Core Activity.specified_by (workflow / rule set, versioned) on AlignmentStep and
-      ResolutionChain, plus applied_rules (name + certainty) per step.
+      Core specified_by (workflow / rule set, versioned) on the resolution results, plus
+      applied_rules (name + certainty).
   PROV.SA.EXECUTION:
     module: provenance
     disposition: modelled
     decisions: [D-061]
     rationale: >-
-      ResolutionChain of ordered AlignmentSteps, each with input_value / output_value
-      (contiguity is a profile check), span anchoring (TextLocation, span_role) and
-      trigger_cue. The frozen mapping is recorded as mapping_set + mapping_set_version.
+      ClaimResolutionResult next to the source claim or passage, with one
+      ConceptResolutionResult per resolved element (source_value, resolved_value) and,
+      where there are several steps, ordered ResolutionStepResults with input_value /
+      output_value (contiguity is a profile check). Span anchoring (text_location,
+      span_role) and trigger_cue. The frozen mapping set is a versioned DataSet in
+      source_data_set.
   PROV.SA.DATE:
     module: provenance
     disposition: modelled
     decisions: [D-061]
     rationale: >-
-      Core Activity.date on both the chain (run) and each step.
+      date_authored on the ClaimResolutionResult (run), and the contribution date on the
+      result or step.
   PROV.SA.CONFIDENCE_CATEGORY:
     module: provenance
     disposition: modelled
     decisions: [D-062]
     rationale: >-
-      AlignmentStep.quality_category (AlignmentQuality, the MeDIC categories). Data quality:
-      it gates or flags, never feeds strength (D-062).
+      ResolutionDetails.quality_category (the MeDIC categories). Data quality: it gates
+      or flags, never feeds strength (D-062).
   PROV.SA.CONFIDENCE_SCORE:
     module: provenance
     disposition: modelled
     decisions: [D-062, D-063]
     rationale: >-
-      AlignmentStep.confidence [0,1] with a required confidence_basis whenever a
-      confidence is given (class rule). chain_confidence is the product of the steps.
-      Line-level confidence + basis sit on SieveEvidenceLine for the D-063 floor.
+      ResolutionDetails.confidence [0,1] with a required confidence_basis whenever a
+      confidence is given (class rule). With several steps, the concept result's
+      confidence is the product of the steps. Line-level confidence + basis sit on
+      EvidenceLine for the D-063 floor.
   PROV.SA.REVIEW:
     module: provenance
     disposition: modelled
     decisions: [D-052, D-061]
     rationale: >-
-      AlignmentStep.review_status (MACHINE ... CONFIRMED / REJECTED) with reviewed_by and
-      review_date. Kept apart from claim review (AssertionDecision).
+      resolution_review assessments on the resolution result or step (outcome, assessor,
+      date). None means not reviewed. Kept apart from claim review
+      (AssertionDecisionActivity).
 
   # ------------------------------------------------- PROV: interpretation
   PROV.INTERP.AGENT:
@@ -495,36 +510,36 @@ requirements:
     disposition: modelled
     decisions: [D-046, D-049, D-050, D-051, D-052]
     rationale: >-
-      InterpretationActivity (is_a SieveContribution): contributor, with role and trust
-      AS OF the act (agent_role_at_time, agent_trust_at_time). participants for collective
-      acts. A software agent carries model and workflow versions (SieveAgent).
+      EvidenceInterpretationActivity: performed_by (one agent), with role and trust AS
+      OF the act (agent_role_at_time, agent_trust_at_time). participants for collective
+      acts. A software agent carries model and software versions (Agent).
   PROV.INTERP.METHOD_TYPES:
     module: provenance
     disposition: modelled
     rationale: >-
-      InterpretationActivity.method_type: the five-value starting vocabulary
-      (InterpretationMethod).
+      EvidenceInterpretationActivity.method_type: the starting vocabulary
+      InterpretationMethodEnum.
   PROV.INTERP.METHODS:
     module: provenance
     disposition: modelled
     decisions: [D-048, D-050, D-054]
     rationale: >-
-      Core Contribution.specified_by (guideline / workflow / prompt version). Rule-based
-      lines name their AggregationRule (SieveEvidenceLine.computed_by_rule). Required for
-      AI and rule-based lines (profile check).
+      Core Activity.specified_by (guideline / workflow / prompt version). Rule-based
+      lines name their rule (EvidenceLine.computed_by_rule). Required for AI and
+      rule-based lines (profile check).
   PROV.INTERP.DATE:
     module: provenance
     disposition: modelled
     decisions: [D-049, D-051, D-060]
     rationale: >-
-      Core Activity.date on InterpretationActivity, required. It anchors the "as of"
-      semantics of the role and trust snapshots.
+      Core Activity.date on EvidenceInterpretationActivity, required. It anchors the "as
+      of" semantics of the role and trust snapshots.
   PROV.INTERP.LOCATION:
     module: provenance
     disposition: modelled
     decisions: [D-036, D-051]
     rationale: >-
-      Optional SieveContribution.context (issue / PR / meeting) and perspective.
+      Optional CurationContext.context (issue / PR / meeting) and perspective.
 
   # ------------------------------------------------- PROV: assertion
   PROV.ASSERTION.AGENT:
@@ -532,53 +547,57 @@ requirements:
     disposition: modelled
     decisions: [D-002, D-004, D-046, D-048, D-064]
     rationale: >-
-      AssertionDecision.contributor (signer, or the automated system under a policy).
-      The policy carries its human approver (DecisionPolicy.approved_by). Collective
-      sign-off uses participants.
+      AssertionDecisionActivity.performed_by (signer, or the automated system under a
+      policy). The policy carries its human approver (DecisionPolicyMethod.approved_by).
+      Collective sign-off uses participants.
   PROV.ASSERTION.METHOD_TYPES:
     module: provenance
     disposition: modelled
     decisions: [D-017, D-046, D-048, D-064, D-066]
     rationale: >-
-      AssertionDecision.route (AssertionRoute: individual, consensus, delegated policy,
-      provider authority, batch). Class rule: an automated route can never produce
-      REJECTED (D-064).
+      AssertionDecisionActivity.route (AssertionRouteEnum: individual, consensus,
+      delegated policy, provider authority, batch). Class rule: an automated route can
+      never produce REJECTED (D-064).
   PROV.ASSERTION.METHODS:
     module: provenance
     disposition: modelled
     decisions: [D-051, D-054, D-063, D-064, D-066]
     rationale: >-
-      AssertionDecision.aggregation_rule, signed_packet_version, policy, batch.
-      DecisionPolicy and BatchSignOff are first-class versioned artefacts in the registry.
+      AssertionDecisionActivity.aggregation_rule, signed_packet_version, policy, batch.
+      DecisionPolicyMethod and BatchSignOffActivity are first-class versioned artefacts
+      in the registry.
   PROV.ASSERTION.DATE:
     module: provenance
     disposition: modelled
     decisions: [D-064]
     rationale: >-
-      Core Activity.date, required on AssertionDecision. SieveStatement.assertion_decisions
-      is a list: the decision history, not only the latest decision.
+      Core Activity.date, required on AssertionDecisionActivity.
+      Statement.assertion_decisions is a list: the decision history, not only the latest
+      decision.
   PROV.ASSERTION.LOCATION:
     module: provenance
     disposition: modelled
     decisions: [D-036, D-046, D-064]
     rationale: >-
-      SieveContribution.context (issue / PR / meeting) and run_id (automated run).
+      CurationContext.context (issue / PR / meeting) and run_id (automated run).
       Axiom-level GitHub sources migrate here, not into evidence.
   PROV.ASSERTION.CONFIDENCE_CATEGORY:
     module: statement
     disposition: modelled
     decisions: [D-062, D-063]
     rationale: >-
-      Core Statement.strength = the derived band of S, and AssertionDecision.score_band
-      at decision time. No signer-asserted confidence exists in the profile.
+      Core Statement.strength = the derived band of S, and
+      AssertionDecisionActivity.score_band at decision time. No signer-asserted
+      confidence exists in the profile.
   PROV.ASSERTION.CONFIDENCE_SCORE:
     module: statement
     disposition: modelled
     decisions: [D-063, D-064]
     rationale: >-
-      Core Statement.score = inclusion score S in [-1, 1]; AssertionDecision.inclusion_score
-      + threshold_passed record S per decision. AI self-confidence is NOT here (line
-      confidence, D-062).
+      Statement.inclusion_score = S in [-1, 1]. It has its own slot because the core
+      score is a magnitude in the stated direction, and S is signed.
+      AssertionDecisionActivity.inclusion_score + threshold_passed record S per
+      decision. AI self-confidence is NOT here (line confidence, D-062).
 
   # ------------------------------------------------- PROV: encoding
   PROV.ENCODING.AGENT:
@@ -620,22 +639,22 @@ requirements:
     disposition: modelled
     decisions: [D-030, D-063]
     rationale: >-
-      OriginEvent (is_a Activity): core performed_by = the pipeline that carried the
-      claim over. SieveStatement.proposing_channel feeds the claim prior (D-063).
+      OriginActivity (is_a Activity): core performed_by = the pipeline that carried the
+      claim over. Statement.proposing_channel feeds the claim prior (D-063).
   PROV.RETRIEVAL.SOURCE_SYSTEM:
     module: record-metadata
     disposition: modelled
     decisions: [D-030, D-031, D-067]
     rationale: >-
-      OriginEvent.source_release for the origin. RetrievalMetadata.source_release for
-      corroborating items.
+      OriginActivity.source_release for the origin. RetrievalSource.source_dataset for
+      corroborating records.
   PROV.RETRIEVAL.SOURCE_ROLE:
     module: evidence-item
     disposition: modelled
     decisions: [D-063, D-067]
     rationale: >-
-      InformationResource.default_role (PRIMARY / AGGREGATOR), overridable per item via
-      UpstreamItem.resource_role_override. Drives independence clustering.
+      InformationResource.default_role, and RetrievalSource.resource_roles where the
+      role differs for one record. Drives independence clustering.
   PROV.RETRIEVAL.TARGET_SYSTEM: {module: record-metadata, disposition: not_desired, decisions: [D-067], rationale: Always Mondo; downstream systems record their own.}
   PROV.RETRIEVAL.TARGET_ROLE:
     module: provenance
@@ -649,19 +668,19 @@ requirements:
     disposition: modelled
     decisions: [D-030, D-031, D-067]
     rationale: >-
-      Two dates per origin or line: OriginEvent date = first attached;
-      SieveEvidenceLine.date_attached and last_confirmed (+ last_confirmed_against release)
+      Two dates per origin or line: OriginActivity date = first attached;
+      EvidenceLine.date_attached and last_confirmed (+ last_confirmed_against release)
       make lapsed support detectable.
   PROV.RETRIEVAL.ORIGINAL_NAMES_IDS:
     module: record-metadata
     disposition: modelled
     decisions: [D-010, D-067]
     rationale: >-
-      Source id + source label + release at attachment time: OriginEvent.source_item /
-      source_label / source_release, and RetrievalMetadata.source_label on items.
+      Source id + source label + release at attachment time: OriginActivity.source_item
+      / source_label / source_release, and RetrievalSource.source_records on records.
 
   # ------------------------------------------------- CEM: claim-evidence matrix
-  MATRIX.C001: {module: evidence-item, disposition: modelled, decisions: [D-068], rationale: "Permitted evidence-item classes declared on TermExistenceStatement (permitted_evidence annotation), enforced by sieve.profile_checks (EVIDENCE_NOT_PERMITTED)."}
+  MATRIX.C001: {module: evidence-item, disposition: modelled, decisions: [D-068], rationale: "Permitted evidence-item classes and document subtypes declared on TermExistenceStatement (permitted_evidence and permitted_sources annotations), enforced by sieve.profile_checks (EVIDENCE_NOT_PERMITTED)."}
   MATRIX.C002: {module: evidence-item, disposition: modelled, decisions: [D-068, D-031], rationale: "Publications and web pages only; definition dbxrefs are origin."}
   MATRIX.C003: {module: evidence-item, disposition: modelled, decisions: [D-068], rationale: Permitted evidence declared on SynonymStatement.}
   MATRIX.C004: {module: evidence-item, disposition: modelled, decisions: [D-068], rationale: Permitted evidence declared on SubclassStatement.}

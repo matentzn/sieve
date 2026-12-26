@@ -134,157 +134,188 @@ minimal:
 # ---------------------------------------------------------------------------
 sepio_monarch:
   misfit: >-
-    "Gemifloxacin is an approved medicinal product in the Russian Federation" is a
-    drug–jurisdiction regulatory-status claim. The profile's ten claim types are Mondo's
-    (C001–C010), each with a Mondo subject and a Mondo-bound predicate. None takes a
-    CHEBI subject, a regulatory-approval predicate or a jurisdiction object, so there is
-    no SieveStatement and no packet. What fits, each validated on its own: the GRLS
-    registry and the Russian MoH as InformationResource and SieveAgent, the GRLS record as
-    an ExternalRecord (an honest fit: it is a record in a registry, read from it), the
-    four-step resolution of Гемифлоксацин to CHEBI:101853 as a ResolutionChain, the
-    software agents with their versions, and the single SieveEvidenceLine.
+    "Gemifloxacin is an approved medicinal product in the Russian Federation" is a drug–jurisdiction regulatory-status
+    claim. The profile's ten claim types are Mondo's (C001–C010), each with a Mondo subject and a Mondo-bound predicate.
+    None takes a CHEBI subject, a regulatory-approval predicate or a jurisdiction object, so there is no Statement
+    and no packet. What fits, each validated on its own: the GRLS registry and the Russian MoH as InformationResource
+    and Agent, the GRLS record as an DataRecord (an honest fit: it is a record in a registry, read from it), the
+    four-step resolution of Гемифлоксацин to CHEBI:101853 as a ConceptResolutionResult, the software agents with
+    their versions, and the single EvidenceLine.
   fragments:
     - class: InformationResource
       data:
         id: sieve:resource/grls
         type: InformationResource
+        resource_id: sieve:resource/grls
         label: Государственный реестр лекарственных средств (GRLS)
         description: Russian state register of medicines (MeDIC source_role PRIMARY).
         curie_prefixes: [GRLS]
-        maintainer: sieve:agent/moh-russia
-        default_role: PRIMARY
-    - class: SieveAgent
+        maintained_by: [sieve:agent/moh-russia]
+        default_role: primary source
+    - class: Agent
       data:
         id: sieve:agent/moh-russia
-        type: SieveAgent
+        type: Agent
         label: Ministry of Health of the Russian Federation
         subtype: organization
-    - class: SieveAgent
+    - class: Agent
       data:
         id: sieve:agent/medic-ingest-russia
-        type: SieveAgent
+        type: Agent
         label: medic-ingest-russia
-        subtype: software
+        subtype: software agent
         software_version: 1.0.0
-    - class: SieveAgent
+    - class: Agent
       data:
         id: sieve:agent/deepl
-        type: SieveAgent
+        type: Agent
         label: DeepL
         identifiers: ["wikidata:Q116709136"]
-        subtype: software
+        subtype: software agent
         _softwareVersion: >-
           Deliberately absent: DeepL publishes no engine version. The profile leaves
           software_version optional, so the honest gap stays visible as a missing value.
-    - class: SieveAgent
+    - class: Agent
       data:
         id: sieve:agent/medic-lexical-grounder
-        type: SieveAgent
+        type: Agent
         label: medic-lexical-grounder
-        subtype: software
+        subtype: software agent
         software_version: "1"
-    - class: SieveAgent
+    - class: Agent
       data:
         id: sieve:agent/medic-normalizer
-        type: SieveAgent
+        type: Agent
         label: medic-normalizer
-        subtype: software
+        subtype: software agent
         software_version: "1"
-
-    - class: ExternalRecord
+    - class: DataRecord
       data:
         id: GRLS:ЛС-000940
-        type: ExternalRecord
+        type: DataRecord
         label: Гемифлоксацин
-        resource: sieve:resource/grls
         date_authored: "2011-08-12"
         _dateAuthored_note: The registration date (MeDIC approval_date 20110812).
+        maintained_in: sieve:resource/grls
         record_metadata:
-          retrieved_from: sieve:resource/grls
-          record_identifier: ЛС-000940
-          retrieval_date: 2026-08-13
-          _retrievalDate_illustrative: Taken from the MeDIC build date; MeDIC stores no per-record read date here.
-          source_label: Гемифлоксацин
-
+          record_retrieval_sources:
+            - id: GRLS:ЛС-000940@sieve:resource/grls
+              source_resource: sieve:resource/grls
+              source_records:
+                - {record_identifier: ЛС-000940, record_name: Гемифлоксацин}
+              retrieval_date: 2026-08-13
+              _retrievalDate_illustrative: Taken from the MeDIC build date; MeDIC stores no per-record read 
+                date here.
     # --- the chain: ordered, contiguous, replayable ----------------------------
-    - class: ResolutionChain
+    - class: ConceptResolutionResult
       data:
         id: sieve:chain/grls-ls000940-subject
-        type: ResolutionChain
-        entity_slot: subject
-        chain_confidence: 0.855
+        type: ConceptResolutionResult
+        claim_element: subject
+        source_value: Гемифлоксацин
+        resolved_value: CHEBI:101853
         _chainConfidence_note: Product of the step confidences, 1.0 x 0.95 x 0.9 x 1.0.
-        _mentionId: MEDICNE:18eb4063-9c1c-5ae2-8868-620d124d2c16   # no profile slot, see gaps.mention_identity
-        steps:
+        _mentionId: MEDICNE:18eb4063-9c1c-5ae2-8868-620d124d2c16  # no profile slot, see gaps.mention_identity
+        component_result:
           - id: sieve:step/grls-ls000940-subject-1
-            type: AlignmentStep
-            category: EXTRACTION
-            method: STRUCTURED_FIELD
+            type: ResolutionStepResult
+            step_number: 1
             input_value: Гемифлоксацин
             output_value: Гемифлоксацин
+            resolution_type: EXTRACTION
+            resolution_method: STRUCTURED_FIELD
             quality_category: extraction_verbatim
             confidence: 1.0
             confidence_basis: DETERMINISTIC
-            performed_by: [sieve:agent/medic-ingest-russia]
+            contributions:
+              - id: sieve:step/grls-ls000940-subject-1#by-1
+                type: Contribution
+                contributor: sieve:agent/medic-ingest-russia
+                activity_type:
+                  - {code: sieve:resolver}
           - id: sieve:step/grls-ls000940-subject-2
-            type: AlignmentStep
-            category: TRANSLATION
-            method: API
+            type: ResolutionStepResult
+            step_number: 2
             input_value: Гемифлоксацин
             output_value: Gemifloxacin
+            resolution_type: TRANSLATION
+            resolution_method: API
             confidence: 0.95
             confidence_basis: PRIOR
-            review_status: CANDIDATE
-            performed_by: [sieve:agent/deepl]
             specified_by: [sieve:method/babelon-0.3.6]
+            contributions:
+              - id: sieve:step/grls-ls000940-subject-2#by-1
+                type: Contribution
+                contributor: sieve:agent/deepl
+                activity_type:
+                  - {code: sieve:resolver}
+            assessments:
+              - {assessment_type: resolution_review, assessment_outcome: CANDIDATE}
             _qualityCategory: >-
               MeDIC quality `close` (and translator_expertise ALGORITHM) has no
               AlignmentQuality value: the enum has grounding_*, extraction_* and
               normalization_* values only. Left out.
-            _languages: {source_language: ru, target_language: en-us}   # no profile slot
-            _flags: [unreviewed_machine]   # no step-level flag slot; review_status CANDIDATE carries it
+            _languages: {source_language: ru, target_language: en-us}  # no profile slot
+            _flags: [unreviewed_machine]  # no step-level flag slot; the resolution_review outcome CANDIDATE stands in for it
           - id: sieve:step/grls-ls000940-subject-3
-            type: AlignmentStep
-            category: GROUNDING
-            method: LEXICAL_MATCH
+            type: ResolutionStepResult
+            step_number: 3
             input_value: Gemifloxacin
             output_value: CHEBI:101853
+            resolution_type: GROUNDING
+            resolution_method: LEXICAL_MATCH
             mapping_justification: semapv:LexicalMatching
             quality_category: grounding_lexical_exact_normalized
             confidence: 0.9
             confidence_basis: MEASURED
-            performed_by: [sieve:agent/medic-lexical-grounder]
-            _mappingSet: mappings/drug_grounding.sssom.tsv   # a repo path, not a URI; mapping_set is uri-typed
+            contributions:
+              - id: sieve:step/grls-ls000940-subject-3#by-1
+                type: Contribution
+                contributor: sieve:agent/medic-lexical-grounder
+                activity_type:
+                  - {code: sieve:resolver}
+            _mappingSet: mappings/drug_grounding.sssom.tsv  # a repo path; source_data_set needs a registered DataSet
           - id: sieve:step/grls-ls000940-subject-4
-            type: AlignmentStep
-            category: NORMALIZATION
-            method: DETERMINISTIC_RULE
+            type: ResolutionStepResult
+            step_number: 4
             input_value: CHEBI:101853
             output_value: CHEBI:101853
+            resolution_type: NORMALIZATION
+            resolution_method: DETERMINISTIC_RULE
             quality_category: normalization_identity
             confidence: 1.0
             confidence_basis: DETERMINISTIC
-            performed_by: [sieve:agent/medic-normalizer]
-
+            contributions:
+              - id: sieve:step/grls-ls000940-subject-4#by-1
+                type: Contribution
+                contributor: sieve:agent/medic-normalizer
+                activity_type:
+                  - {code: sieve:resolver}
+        confidence: 0.855
+        confidence_basis: PRIOR
     # --- the one evidence line --------------------------------------------------
-    - class: SieveEvidenceLine
+    - class: EvidenceLine
       data:
         id: sieve:el/grls-ls000940
-        type: SieveEvidenceLine
-        description: Russian Ministry of Health state register of medicines, registration ЛС-000940 (2011-08-12).
+        type: EvidenceLine
         has_evidence_items:
           - id: GRLS:ЛС-000940
-            type: ExternalRecord
+            type: DataRecord
             label: Гемифлоксацин
-            resource: sieve:resource/grls
             date_authored: "2011-08-12"
             _dateAuthored_note: The registration date (MeDIC approval_date 20110812).
+            maintained_in: sieve:resource/grls
             record_metadata:
-              retrieved_from: sieve:resource/grls
-              record_identifier: ЛС-000940
-              retrieval_date: 2026-08-13
-              _retrievalDate_illustrative: Taken from the MeDIC build date; MeDIC stores no per-record read date here.
-              source_label: Гемифлоксацин
+              record_retrieval_sources:
+                - id: GRLS:ЛС-000940@sieve:resource/grls
+                  source_resource: sieve:resource/grls
+                  source_records:
+                    - {record_identifier: ЛС-000940, record_name: Гемифлоксацин}
+                  retrieval_date: 2026-08-13
+                  _retrievalDate_illustrative: Taken from the MeDIC build date; MeDIC stores no per-record 
+                    read date here.
+        description: Russian Ministry of Health state register of medicines, registration ЛС-000940 
+          (2011-08-12).
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: high
         confidence: 0.855
@@ -294,10 +325,10 @@ sepio_monarch:
           PRIOR and MEASURED steps. ConfidenceBasis has no "composed" value, so the weakest
           basis in the chain (PRIOR, the translation) is given.
         independence_cluster: sieve:resource/grls
-        contributions:
+        interpretation_activities:
           - id: sieve:act/medic-interpret-grls-ls000940
-            type: InterpretationActivity
-            contributor: sieve:agent/medic-ingest-russia
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/medic-ingest-russia]
             date: 2026-08-13
             _date_illustrative: The MeDIC build date of the old Track 2 block.
             method_type: RULE_BASED_STRENGTH
@@ -305,46 +336,46 @@ sepio_monarch:
             access_status: OPEN_ACCESS
             rationale: A PRIMARY regulatory registration record maps to evidence confidence HIGH.
 
+
 # ---------------------------------------------------------------------------
 gaps:
   profile_misfit: >-
     (1) No regulatory-status claim type: "approved in jurisdiction J" has no Statement
-    class, predicate value set, AggregationRule or inclusion score among Mondo's ten claim
-    types. (2) AlignmentQuality has no translation values: MeDIC's `close` (and
+    class, predicate value set, AggregationRuleMethod or inclusion score among Mondo's ten claim
+    types. (2) ResolutionQualityEnum has no translation values: MeDIC's `close` (and
     translator_expertise ALGORITHM) is dropped from the TRANSLATION step, although
-    TransformationCategory has TRANSLATION. (3) No source / target language slots on
-    AlignmentStep. (4) No step-level flags (`unreviewed_machine`); only review_status.
-    (5) ConfidenceBasis has no value for a composed number such as a chain confidence fed
-    to a line. (6) No slot for a mention id (MEDICNE:). (7) AlignmentStep.mapping_set is a
-    URI, and MeDIC records a repo-relative path, so it is left out. (8) No slots for
+    the resolution types have TRANSLATION. (3) No source / target language slots on
+    ResolutionStepResult. (4) No step-level flags (`unreviewed_machine`); only a resolution_review assessment.
+    (5) ConfidenceBasisEnum has no value for a composed number such as a chain confidence fed
+    to a line. (6) No slot for a mention id (MEDICNE:). (7) ResolutionStepResult.source_data_set names a
+    registered DataSet, and MeDIC records a repo-relative path, so it is left out. (8) No slots for
     approval status, application number as such, or the regulatory document URL beyond
-    RetrievalMetadata.record_identifier.
+    RetrievalSource.source_records.
   set_vs_sequence_R21: >-
-    Addressed: ResolutionChain.steps is an ordered list of AlignmentSteps, and
+    Addressed: ConceptResolutionResult.component_result is an ordered list of ResolutionStepResults, and
     sieve.profile_checks verifies contiguity (step n output_value == step n+1 input_value,
     MeDIC invariant I-8) for every chain inside a packet. The chain no longer has to ride
-    inside one evidence item as an opaque blob: it is a provenance object next to the
-    record, not a member of has_evidence_items, so the bag semantics of evidence items do
-    not touch it. Caveat: as a standalone fragment here, only the schema is checked, not
+    inside one evidence item as an opaque blob: it is a structured resolution result
+    with numbered steps, so the bag semantics of evidence items do not touch it. Caveat: as a standalone fragment here, only the schema is checked, not
     contiguity.
   chain_decomposes_across_two_item_types: >-
     Resolved: the profile never decomposes the chain into items. Text and structure steps
     (EXTRACTION, TRANSLATION) and identifier steps (GROUNDING, NORMALIZATION) are all
-    AlignmentSteps in one chain, told apart by `category`.
+    ResolutionStepResults in one chain, told apart by `resolution_type`.
   translation_has_no_sepio_counterpart: >-
-    Mostly addressed: TransformationCategory TRANSLATION plus method API, the agent
+    Mostly addressed: resolution type TRANSLATION plus method API, the agent
     (DeepL) with its wikidata identifier, the tool as specified_by, confidence 0.95 with
-    basis PRIOR and review_status CANDIDATE all have slots. Still open: no source / target
-    language, no translator expertise, and no AlignmentQuality value for a translation
+    basis PRIOR and review outcome CANDIDATE all have slots. Still open: no source / target
+    language, no translator expertise, and no ResolutionQualityEnum value for a translation
     (see profile_misfit).
   confidence_basis_is_a_good_idea_worth_stealing: >-
-    Adopted: ConfidenceBasis (MEASURED | DETERMINISTIC | PRIOR) is in the profile, and a
-    rule on both AlignmentStep and SieveEvidenceLine requires a basis whenever a
+    Adopted: ConfidenceBasisEnum (MEASURED | DETERMINISTIC | PRIOR) is in the profile, and a
+    rule on both ResolutionStepResult and EvidenceLine requires a basis whenever a
     confidence is given (D-062). It applies to data-quality confidence only, not to
-    SieveEvidenceLine.score_of_evidence_provided (strength), so an AI interpreter's
+    EvidenceLine.score_of_evidence_provided (strength), so an AI interpreter's
     self-reported strength still carries no basis. Open: no basis value for a composed
     confidence (chain -> line), where PRIOR is used here as the weakest component.
   mention_identity: >-
     Still open. The profile has no slot for a stable mention id; the MEDICNE: uuid5 is kept
-    only as an annotation on the chain. ResolutionChain.id identifies one resolution run,
+    only as an annotation on the chain. ConceptResolutionResult.id identifies one resolution run,
     not the surface form, so it cannot serve MeDIC's SSSOM joins.

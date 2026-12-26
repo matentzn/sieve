@@ -1,7 +1,7 @@
 # C003: MONDO:0010425 'Lisch epithelial corneal dystrophy' has exact synonym 'LECD'
 # (corpus record N1). Shows how several evidence items sit in one evidence line:
 #   - line A groups three prior claims (SynonymStatements by OMIM, Orphanet, DOID) into ONE argument;
-#   - line B mixes item types: an ExternalRecord plus a ComputationalScore;
+#   - line B mixes item types: an DataRecord plus a ComputationalScoreDataItem;
 #   - line C is a higher-order line whose items are lines A and B.
 # Each line carries its items in full; line C carries full copies of lines A and B, and
 # the copies keep their ids. Line granularity (one item per line vs grouped) is parked
@@ -13,7 +13,7 @@ version: "2026-10-31"
 statement:
   id: sieve:st/MONDO_0010425-syn-LECD
   type: SynonymStatement
-  subject: MONDO:0010425
+  subject: {code: MONDO:0010425}
   predicate: {code: oboInOwl:hasExactSynonym}
   object: LECD
   statement_text: "Lisch epithelial corneal dystrophy has exact synonym 'LECD'"
@@ -21,202 +21,212 @@ statement:
   proposing_channel: SOURCE_INGEST
   has_evidence_lines:
     - id: sieve:el/lecd-concordance
-      type: SieveEvidenceLine
-      description: Three sources carry the synonym; assessed together as one concordance argument.
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/omim-620763-lecd
           type: SynonymStatement
-          subject: OMIM:620763
+          subject: {code: OMIM:620763}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: LECD
           reported_in:
             - id: OMIM:620763
-              type: ExternalRecord
+              type: DataRecord
               label: corneal dystrophy, lisch epithelial
-              resource: infores:omim
+              maintained_in: infores:omim
               record_metadata:
-                retrieved_from: infores:omim
-                source_release: sieve:release/omim-2026-10-01
-                retrieval_date: "2026-10-02"
-          resource: infores:omim
+                record_retrieval_sources:
+                  - id: OMIM:620763@infores:omim
+                    source_resource: infores:omim
+                    source_dataset: sieve:release/omim-2026-10-01
+                    retrieval_date: "2026-10-02"
         - id: sieve:ca/orphanet-98955-lecd
           type: SynonymStatement
-          subject: Orphanet:98955
+          subject: {code: Orphanet:98955}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: LECD
           reported_in:
             - id: Orphanet:98955
-              type: ExternalRecord
+              type: DataRecord
               label: Lisch epithelial corneal dystrophy
-              resource: infores:orphanet
+              maintained_in: infores:orphanet
               record_metadata:
-                retrieved_from: infores:orphanet
-                source_version: "2026-07"
-                retrieval_date: "2026-10-02"
-          resource: infores:orphanet
+                record_retrieval_sources:
+                  - id: Orphanet:98955@infores:orphanet
+                    source_resource: infores:orphanet
+                    source_dataset: sieve:release/orphanet-2026-07
+                    retrieval_date: "2026-10-02"
         - id: sieve:ca/doid-0060450-lecd
           type: SynonymStatement
-          subject: DOID:0060450
+          subject: {code: DOID:0060450}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: LECD
           reported_in:
             - id: DOID:0060450
-              type: ExternalRecord
+              type: DataRecord
               label: Lisch epithelial corneal dystrophy
-              resource: infores:disease-ontology
+              maintained_in: infores:disease-ontology
               record_metadata:
-                retrieved_from: infores:disease-ontology
-                source_release: sieve:release/doid-2026-09-01
-                retrieval_date: "2026-10-02"
-          resource: infores:disease-ontology
+                record_retrieval_sources:
+                  - id: DOID:0060450@infores:disease-ontology
+                    source_resource: infores:disease-ontology
+                    source_dataset: sieve:release/doid-2026-09-01
+                    retrieval_date: "2026-10-02"
+      description: Three sources carry the synonym; assessed together as one concordance argument.
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.85
       computed_by_rule: sieve:rule/synonym-v1.1
       independence_cluster: infores:omim
-      contributions:
+      interpretation_activities:
         - id: sieve:act/lecd-concordance
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
           date: "2026-10-31"
           method_type: RULE_BASED_STRENGTH
           specified_by: [sieve:method/concordance-workflow]
           read_coverage: STRUCTURED_RECORD
     - id: sieve:el/lecd-label-match
-      type: SieveEvidenceLine
-      description: The OMIM record and a lexical match score, read together as one argument.
+      type: EvidenceLine
       has_evidence_items:
         - id: OMIM:620763
-          type: ExternalRecord
+          type: DataRecord
           label: corneal dystrophy, lisch epithelial
-          resource: infores:omim
+          maintained_in: infores:omim
           record_metadata:
-            retrieved_from: infores:omim
-            source_release: sieve:release/omim-2026-10-01
-            retrieval_date: "2026-10-02"
+            record_retrieval_sources:
+              - id: OMIM:620763@infores:omim
+                source_resource: infores:omim
+                source_dataset: sieve:release/omim-2026-10-01
+                retrieval_date: "2026-10-02"
         - id: sieve:score/lecd-lexical
-          type: ComputationalScore
-          value: "1.0"
+          type: ComputationalScoreDataItem
+          value: 1.0
           specified_by: [sieve:method/lexmatch]
           parameters: "match=exact_synonym"
+      description: The OMIM record and a lexical match score, read together as one argument.
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: weak
       score_of_evidence_provided: 0.3
       computed_by_rule: sieve:rule/synonym-v1.1
-      independence_cluster: infores:omim      # it rests on the OMIM record, like line A
-      contributions:
+      independence_cluster: infores:omim  # it rests on the OMIM record, like line A
+      interpretation_activities:
         - id: sieve:act/lecd-label-match
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
           date: "2026-10-31"
           method_type: RULE_BASED_STRENGTH
           specified_by: [sieve:method/concordance-workflow]
           read_coverage: STRUCTURED_RECORD
     - id: sieve:el/lecd-synthesis
-      type: SieveEvidenceLine
-      description: Higher-order line; its items are the two lines above.
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:el/lecd-concordance
-          type: SieveEvidenceLine
-          description: Three sources carry the synonym; assessed together as one concordance argument.
+          type: EvidenceLine
           has_evidence_items:
             - id: sieve:ca/omim-620763-lecd
               type: SynonymStatement
-              subject: OMIM:620763
+              subject: {code: OMIM:620763}
               predicate: {code: oboInOwl:hasExactSynonym}
               object: LECD
               reported_in:
                 - id: OMIM:620763
-                  type: ExternalRecord
+                  type: DataRecord
                   label: corneal dystrophy, lisch epithelial
-                  resource: infores:omim
+                  maintained_in: infores:omim
                   record_metadata:
-                    retrieved_from: infores:omim
-                    source_release: sieve:release/omim-2026-10-01
-                    retrieval_date: "2026-10-02"
-              resource: infores:omim
+                    record_retrieval_sources:
+                      - id: OMIM:620763@infores:omim
+                        source_resource: infores:omim
+                        source_dataset: sieve:release/omim-2026-10-01
+                        retrieval_date: "2026-10-02"
             - id: sieve:ca/orphanet-98955-lecd
               type: SynonymStatement
-              subject: Orphanet:98955
+              subject: {code: Orphanet:98955}
               predicate: {code: oboInOwl:hasExactSynonym}
               object: LECD
               reported_in:
                 - id: Orphanet:98955
-                  type: ExternalRecord
+                  type: DataRecord
                   label: Lisch epithelial corneal dystrophy
-                  resource: infores:orphanet
+                  maintained_in: infores:orphanet
                   record_metadata:
-                    retrieved_from: infores:orphanet
-                    source_version: "2026-07"
-                    retrieval_date: "2026-10-02"
-              resource: infores:orphanet
+                    record_retrieval_sources:
+                      - id: Orphanet:98955@infores:orphanet
+                        source_resource: infores:orphanet
+                        source_dataset: sieve:release/orphanet-2026-07
+                        retrieval_date: "2026-10-02"
             - id: sieve:ca/doid-0060450-lecd
               type: SynonymStatement
-              subject: DOID:0060450
+              subject: {code: DOID:0060450}
               predicate: {code: oboInOwl:hasExactSynonym}
               object: LECD
               reported_in:
                 - id: DOID:0060450
-                  type: ExternalRecord
+                  type: DataRecord
                   label: Lisch epithelial corneal dystrophy
-                  resource: infores:disease-ontology
+                  maintained_in: infores:disease-ontology
                   record_metadata:
-                    retrieved_from: infores:disease-ontology
-                    source_release: sieve:release/doid-2026-09-01
-                    retrieval_date: "2026-10-02"
-              resource: infores:disease-ontology
+                    record_retrieval_sources:
+                      - id: DOID:0060450@infores:disease-ontology
+                        source_resource: infores:disease-ontology
+                        source_dataset: sieve:release/doid-2026-09-01
+                        retrieval_date: "2026-10-02"
+          description: Three sources carry the synonym; assessed together as one concordance argument.
           direction_of_evidence_provided: supports
           strength_of_evidence_provided: strong
           score_of_evidence_provided: 0.85
           computed_by_rule: sieve:rule/synonym-v1.1
           independence_cluster: infores:omim
-          contributions:
+          interpretation_activities:
             - id: sieve:act/lecd-concordance
-              type: InterpretationActivity
-              contributor: sieve:agent/concordance-pipeline
+              type: EvidenceInterpretationActivity
+              performed_by: [sieve:agent/concordance-pipeline]
               date: "2026-10-31"
               method_type: RULE_BASED_STRENGTH
               specified_by: [sieve:method/concordance-workflow]
               read_coverage: STRUCTURED_RECORD
         - id: sieve:el/lecd-label-match
-          type: SieveEvidenceLine
-          description: The OMIM record and a lexical match score, read together as one argument.
+          type: EvidenceLine
           has_evidence_items:
             - id: OMIM:620763
-              type: ExternalRecord
+              type: DataRecord
               label: corneal dystrophy, lisch epithelial
-              resource: infores:omim
+              maintained_in: infores:omim
               record_metadata:
-                retrieved_from: infores:omim
-                source_release: sieve:release/omim-2026-10-01
-                retrieval_date: "2026-10-02"
+                record_retrieval_sources:
+                  - id: OMIM:620763@infores:omim
+                    source_resource: infores:omim
+                    source_dataset: sieve:release/omim-2026-10-01
+                    retrieval_date: "2026-10-02"
             - id: sieve:score/lecd-lexical
-              type: ComputationalScore
-              value: "1.0"
+              type: ComputationalScoreDataItem
+              value: 1.0
               specified_by: [sieve:method/lexmatch]
               parameters: "match=exact_synonym"
+          description: The OMIM record and a lexical match score, read together as one argument.
           direction_of_evidence_provided: supports
           strength_of_evidence_provided: weak
           score_of_evidence_provided: 0.3
           computed_by_rule: sieve:rule/synonym-v1.1
           independence_cluster: infores:omim
-          contributions:
+          interpretation_activities:
             - id: sieve:act/lecd-label-match
-              type: InterpretationActivity
-              contributor: sieve:agent/concordance-pipeline
+              type: EvidenceInterpretationActivity
+              performed_by: [sieve:agent/concordance-pipeline]
               date: "2026-10-31"
               method_type: RULE_BASED_STRENGTH
               specified_by: [sieve:method/concordance-workflow]
               read_coverage: STRUCTURED_RECORD
+      description: Higher-order line; its items are the two lines above.
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.8
       confidence: 0.9
       confidence_basis: PRIOR
-      contributions:
+      interpretation_activities:
         - id: sieve:act/lecd-synthesis
-          type: InterpretationActivity
-          contributor: sieve:agent/mondo-ai-extractor
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/mondo-ai-extractor]
           date: "2026-10-31"
           method_type: LLM_JUDGEMENT
           specified_by: [sieve:method/evidence-extraction-prompt]
@@ -226,88 +236,91 @@ reference_snapshot:
   type: SieveRegistry
   version: '2026-10-31'
   resources:
-  - id: infores:disease-ontology
-    type: InformationResource
-    label: Disease Ontology
-    curie_prefixes:
-    - DOID
-    default_role: PRIMARY
-    derives_content_from:
-    - infores:omim
-    quality_ratings:
-    - level: 0.8
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:omim
-    type: InformationResource
-    label: OMIM
-    curie_prefixes:
-    - OMIM
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.9
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:orphanet
-    type: InformationResource
-    label: Orphanet
-    curie_prefixes:
-    - Orphanet
-    default_role: PRIMARY
-  releases:
-  - id: sieve:release/doid-2026-09-01
-    type: SourceRelease
-    of_resource: infores:disease-ontology
-    version: '2026-09-01'
-    release_date: '2026-09-01'
-  - id: sieve:release/omim-2026-10-01
-    type: SourceRelease
-    of_resource: infores:omim
-    version: '2026-10-01'
-    release_date: '2026-10-01'
+    - id: infores:disease-ontology
+      type: InformationResource
+      resource_id: infores:disease-ontology
+      label: Disease Ontology
+      curie_prefixes: [DOID]
+      default_role: primary source
+      upstream_resources: [infores:omim]
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.8
+          valid_from: '2026-01-01'
+    - id: infores:omim
+      type: InformationResource
+      resource_id: infores:omim
+      label: OMIM
+      curie_prefixes: [OMIM]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: '2026-01-01'
+    - id: infores:orphanet
+      type: InformationResource
+      resource_id: infores:orphanet
+      label: Orphanet
+      curie_prefixes: [Orphanet]
+      default_role: primary source
+  datasets:
+    - id: sieve:release/doid-2026-09-01
+      type: DataSet
+      of_resource: infores:disease-ontology
+      version: '2026-09-01'
+      release_date: '2026-09-01'
+    - id: sieve:release/omim-2026-10-01
+      type: DataSet
+      of_resource: infores:omim
+      version: '2026-10-01'
+      release_date: '2026-10-01'
+    - id: sieve:release/orphanet-2026-07
+      type: DataSet
+      version: "2026-07"
+      of_resource: infores:orphanet
   agents:
-  - id: sieve:agent/concordance-pipeline
-    type: SieveAgent
-    subtype: software
-    name: SPO concordance pipeline
-    software_version: 1.4.0
-  - id: sieve:agent/mondo-ai-extractor
-    type: SieveAgent
-    subtype: software
-    name: mondo-ai evidence agent
-    software_version: 0.9.2
-    model_name: example-llm-2026-06
-    trust_levels:
-    - value: ai-agent
-      level: 0.7
-      valid_from: '2026-06-01'
+    - id: sieve:agent/concordance-pipeline
+      type: Agent
+      subtype: software agent
+      name: SPO concordance pipeline
+      software_version: 1.4.0
+    - id: sieve:agent/mondo-ai-extractor
+      type: Agent
+      subtype: software agent
+      name: mondo-ai evidence agent
+      software_version: 0.9.2
+      model_name: example-llm-2026-06
+      assessments:
+        - assessment_type: agent_trust
+          assessment_outcome: ai-agent
+          assessment_score: 0.7
+          valid_from: '2026-06-01'
   methods:
-  - id: sieve:method/concordance-workflow
-    type: SieveMethod
-    version: '1.4'
-  - id: sieve:method/evidence-extraction-prompt
-    type: SieveMethod
-    version: 2026-09
+    - id: sieve:method/lexmatch
+      type: Method
+      version: "0.6"
+    - id: sieve:method/concordance-workflow
+      type: Method
+      version: '1.4'
+    - id: sieve:method/evidence-extraction-prompt
+      type: Method
+      version: 2026-09
   aggregation_rules:
-  - id: sieve:rule/synonym-v1.1
-    type: AggregationRule
-    version: '1.1'
-    claim_type: SynonymStatement
-    strength_bands:
-    - strong >= 0.8
-    - moderate >= 0.4
-    - weak < 0.4
-    confidence_floor: 0.3
-    scaling_factor: 2.0
-    default_quality: 0.5
-    stacked_lines: CAP_AND_ADD
-    claim_priors:
-    - channel: SOURCE_INGEST
-      log_odds: 0.5
-    - channel: CURATOR
-      log_odds: 1.0
-    - channel: AI_AGENT
-      log_odds: -0.5
-    exclusive: true
-    exclusivity_rule: An exact synonym belongs to one live term per branch (human / non-human); ABBREVIATION-typed
-      synonyms are exempt.
+    - id: sieve:rule/synonym-v1.1
+      type: AggregationRuleMethod
+      version: '1.1'
+      claim_type: SynonymStatement
+      strength_bands: [strong >= 0.8, moderate >= 0.4, weak < 0.4]
+      confidence_floor: 0.3
+      scaling_factor: 2.0
+      default_quality: 0.5
+      stacked_lines: CAP_AND_ADD
+      claim_priors:
+        - {channel: SOURCE_INGEST, log_odds: 0.5}
+        - {channel: CURATOR, log_odds: 1.0}
+        - {channel: AI_AGENT, log_odds: -0.5}
+      exclusive: true
+      exclusivity_rule: An exact synonym belongs to one live term per branch (human / non-human); 
+        ABBREVIATION-typed synonyms are exempt.

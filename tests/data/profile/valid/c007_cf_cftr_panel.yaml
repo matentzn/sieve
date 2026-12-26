@@ -7,94 +7,110 @@ type: EvidencePacket
 version: "2026-10-12"
 statement:
   id: sieve:st/MONDO_0009061-gene-HGNC_1884
-  type: DiseaseAttributeStatement
-  subject: MONDO:0009061
+  type: GeneticBasisStatement
+  subject: {code: MONDO:0009061}
   predicate: {code: RO:0004003, label: has material basis in germline mutation in}
-  object: HGNC:1884
+  object: {code: HGNC:1884}
   review_state: VERIFIED
   proposing_channel: CURATOR
-  score: 0.97
+  inclusion_score: 0.97
   strength: definitive
   direction: supports
   has_evidence_lines:
     - id: sieve:el/cf-omim
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/omim-219700-cftr
-          type: DiseaseAttributeStatement
-          subject: OMIM:219700
+          type: GeneticBasisStatement
+          subject: {code: OMIM:219700}
           predicate: {code: RO:0004003}
-          object: OMIM:602421
+          object: {code: OMIM:602421}
           reported_in:
             - id: OMIM:219700
-              type: ExternalRecord
+              type: DataRecord
               label: CYSTIC FIBROSIS; CF
-              resource: infores:omim
+              maintained_in: infores:omim
               record_metadata:
-                retrieved_from: infores:omim
-                source_release: sieve:release/omim-2026-10-01
-                retrieval_date: "2026-10-02"
-          resource: infores:omim
+                record_retrieval_sources:
+                  - id: OMIM:219700@infores:omim
+                    source_resource: infores:omim
+                    source_dataset: sieve:release/omim-2026-10-01
+                    retrieval_date: "2026-10-02"
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: moderate
       score_of_evidence_provided: 0.5
       computed_by_rule: sieve:rule/gene-disease-v1.3
       independence_cluster: infores:omim
-      contributions:
+      interpretation_activities:
         - id: sieve:act/cf-omim
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
           date: "2026-10-12"
           method_type: RULE_BASED_STRENGTH
           specified_by: [sieve:method/concordance-workflow]
           read_coverage: STRUCTURED_RECORD
     - id: sieve:el/cf-passage
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:tp/pmid-20301428-1
           type: TextPassage
-          statement_text: "Illustrative passage: cystic fibrosis is caused by pathogenic variants in CFTR."
+          text: "Illustrative passage: cystic fibrosis is caused by pathogenic variants in CFTR."
           reported_in:
             - id: PMID:20301428
-              type: Publication
+              type: Document
+              subtype: {code: sieve:publication}
               pmid: "20301428"
-              resource: infores:pubmed
               generation_context:
                 - {code: "PT:review", label: Review}
-          document_version: "2025-01"
-          text_location: {section: Molecular Genetics, char_start: 1200, char_end: 1278}
-          quote_verification: NOT_CHECKED
+              record_metadata: {record_resource: infores:pubmed}
+          source_version: "2025-01"
+          text_location: {section: Molecular Genetics, start_offset: 1200, end_offset: 1278}
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
           contributions:
             - id: sieve:act/tp-extraction
-              type: SieveContribution
+              type: Contribution
               contributor: sieve:agent/mondo-ai-extractor
-              role: EXTRACTOR
               date: "2026-10-10"
               specified_by: [sieve:method/evidence-extraction-prompt]
               run_id: mondo-ai-evidence-2026-10-10-r7
-          groundings:
+              activity_type:
+                - {code: sieve:extractor}
+        - id: sieve:tp/pmid-20301428-1#resolution
+          type: ClaimResolutionResult
+          focus: sieve:tp/pmid-20301428-1
+          component_result:
             - id: sieve:chain/tp-cftr
-              type: ResolutionChain
-              entity_slot: object
-              steps:
+              type: ConceptResolutionResult
+              claim_element: object
+              source_value: "CFTR"
+              resolved_value: HGNC:1884
+              component_result:
                 - id: sieve:step/tp-cftr-1
-                  type: AlignmentStep
-                  category: EXTRACTION
-                  method: LLM
+                  type: ResolutionStepResult
+                  step_number: 1
                   input_value: "CFTR"
                   output_value: "CFTR"
-                  quality_category: extraction_verbatim
-                  text_span: {char_start: 1260, char_end: 1264}
+                  resolution_type: EXTRACTION
+                  resolution_method: LLM
                   span_role: SECTION_TEXT
+                  quality_category: extraction_verbatim
                   confidence: 0.85
                   confidence_basis: PRIOR
-                  performed_by: [sieve:agent/mondo-ai-extractor]
+                  text_location: {start_offset: 1260, end_offset: 1264}
+                  contributions:
+                    - id: sieve:step/tp-cftr-1#by-1
+                      type: Contribution
+                      contributor: sieve:agent/mondo-ai-extractor
+                      activity_type:
+                        - {code: sieve:resolver}
                 - id: sieve:step/tp-cftr-2
-                  type: AlignmentStep
-                  category: GROUNDING
-                  method: LEXICAL_MATCH
+                  type: ResolutionStepResult
+                  step_number: 2
                   input_value: "CFTR"
                   output_value: HGNC:1884
+                  resolution_type: GROUNDING
+                  resolution_method: LEXICAL_MATCH
                   quality_category: grounding_lexical_exact
                   confidence: 0.99
                   confidence_basis: MEASURED
@@ -104,10 +120,10 @@ statement:
       computed_by_rule: sieve:rule/gene-disease-v1.3
       confidence: 0.85
       confidence_basis: PRIOR
-      contributions:
+      interpretation_activities:
         - id: sieve:act/cf-passage
-          type: InterpretationActivity
-          contributor: sieve:agent/mondo-ai-extractor
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/mondo-ai-extractor]
           agent_trust_at_time: 0.7
           date: "2026-10-10"
           method_type: LLM_JUDGEMENT
@@ -120,18 +136,15 @@ statement:
           reasoning_trace: https://example.org/traces/cf-passage-2026-10-10
       status_changes:
         - id: sieve:lsc/cf-passage-accept
-          type: LineStatusChange
-          contributor: orcid:0000-0001-5208-3432
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0001-5208-3432]
           date: "2026-10-12"
           action: ACCEPTED_UNCHANGED
   assertion_decisions:
     - id: sieve:dec/cf-panel
-      type: AssertionDecision
-      contributor: sieve:agent/clingen-panel-example
-      participants:
-        - orcid:0000-0001-9310-0163
-        - orcid:0000-0002-4142-7153
-        - orcid:0000-0001-5208-3432
+      type: AssertionDecisionActivity
+      performed_by: [sieve:agent/clingen-panel-example]
+      participants: [orcid:0000-0001-9310-0163, orcid:0000-0002-4142-7153, orcid:0000-0001-5208-3432]
       agent_trust_at_time: 1.0
       date: "2026-10-12"
       outcome: ACCEPTED
@@ -148,91 +161,88 @@ reference_snapshot:
   type: SieveRegistry
   version: '2026-10-12'
   resources:
-  - id: infores:omim
-    type: InformationResource
-    label: OMIM
-    curie_prefixes:
-    - OMIM
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.9
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:pubmed
-    type: InformationResource
-    label: PubMed
-    curie_prefixes:
-    - PMID
-    default_role: PRIMARY
-  releases:
-  - id: sieve:release/omim-2026-10-01
-    type: SourceRelease
-    of_resource: infores:omim
-    version: '2026-10-01'
-    release_date: '2026-10-01'
+    - id: infores:omim
+      type: InformationResource
+      resource_id: infores:omim
+      label: OMIM
+      curie_prefixes: [OMIM]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: '2026-01-01'
+    - id: infores:pubmed
+      type: InformationResource
+      resource_id: infores:pubmed
+      label: PubMed
+      curie_prefixes: [PMID]
+      default_role: primary source
+  datasets:
+    - id: sieve:release/omim-2026-10-01
+      type: DataSet
+      of_resource: infores:omim
+      version: '2026-10-01'
+      release_date: '2026-10-01'
   agents:
-  - id: orcid:0000-0001-5208-3432
-    type: SieveAgent
-    subtype: person
-    roles:
-    - value: core curator
-      valid_from: '2018-01-01'
-    trust_levels:
-    - value: curator
-      level: 0.8
-      valid_from: '2018-01-01'
-  - id: orcid:0000-0001-9310-0163
-    type: SieveAgent
-    subtype: person
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: orcid:0000-0002-4142-7153
-    type: SieveAgent
-    subtype: person
-    description: Reconstructed for the packet snapshot; not in a maintained registry.
-  - id: sieve:agent/clingen-panel-example
-    type: SieveAgent
-    subtype: organization
-    name: ClinGen expert panel (illustrative)
-    trust_levels:
-    - value: authority
-      level: 1.0
-      valid_from: '2020-01-01'
-      domain: gene-disease
-  - id: sieve:agent/concordance-pipeline
-    type: SieveAgent
-    subtype: software
-    name: SPO concordance pipeline
-    software_version: 1.4.0
-  - id: sieve:agent/mondo-ai-extractor
-    type: SieveAgent
-    subtype: software
-    name: mondo-ai evidence agent
-    software_version: 0.9.2
-    model_name: example-llm-2026-06
-    trust_levels:
-    - value: ai-agent
-      level: 0.7
-      valid_from: '2026-06-01'
+    - id: orcid:0000-0001-5208-3432
+      type: Agent
+      subtype: person
+      assessments:
+        - {assessment_type: agent_role, assessment_outcome: core curator, valid_from: '2018-01-01'}
+        - assessment_type: agent_trust
+          assessment_outcome: curator
+          assessment_score: 0.8
+          valid_from: '2018-01-01'
+    - id: orcid:0000-0001-9310-0163
+      type: Agent
+      subtype: person
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: orcid:0000-0002-4142-7153
+      type: Agent
+      subtype: person
+      description: Reconstructed for the packet snapshot; not in a maintained registry.
+    - id: sieve:agent/clingen-panel-example
+      type: Agent
+      subtype: organization
+      name: ClinGen expert panel (illustrative)
+      assessments:
+        - assessment_type: agent_trust
+          assessment_outcome: authority
+          assessment_score: 1.0
+          assessment_scope: [gene-disease]
+          valid_from: '2020-01-01'
+    - id: sieve:agent/concordance-pipeline
+      type: Agent
+      subtype: software agent
+      name: SPO concordance pipeline
+      software_version: 1.4.0
+    - id: sieve:agent/mondo-ai-extractor
+      type: Agent
+      subtype: software agent
+      name: mondo-ai evidence agent
+      software_version: 0.9.2
+      model_name: example-llm-2026-06
+      assessments:
+        - assessment_type: agent_trust
+          assessment_outcome: ai-agent
+          assessment_score: 0.7
+          valid_from: '2026-06-01'
   methods:
-  - id: sieve:method/concordance-workflow
-    type: SieveMethod
-    version: '1.4'
-  - id: sieve:method/evidence-extraction-prompt
-    type: SieveMethod
-    version: 2026-09
+    - id: sieve:method/concordance-workflow
+      type: Method
+      version: '1.4'
+    - id: sieve:method/evidence-extraction-prompt
+      type: Method
+      version: 2026-09
   aggregation_rules:
-  - id: sieve:rule/gene-disease-v1.3
-    type: AggregationRule
-    version: '1.3'
-    claim_type: DiseaseAttributeStatement
-    strength_bands:
-    - definitive >= 0.9
-    - strong >= 0.7
-    - moderate >= 0.4
-    - limited < 0.4
-    scaling_factor: 2.0
-    default_quality: 0.5
-    stacked_lines: CAP_AND_ADD
-    claim_priors:
-    - channel: CURATOR
-      log_odds: 0.5
+    - id: sieve:rule/gene-disease-v1.3
+      type: AggregationRuleMethod
+      version: '1.3'
+      claim_type: GeneticBasisStatement
+      strength_bands: [definitive >= 0.9, strong >= 0.7, moderate >= 0.4, limited < 0.4]
+      scaling_factor: 2.0
+      default_quality: 0.5
+      stacked_lines: CAP_AND_ADD
+      claim_priors:
+        - {channel: CURATOR, log_odds: 0.5}

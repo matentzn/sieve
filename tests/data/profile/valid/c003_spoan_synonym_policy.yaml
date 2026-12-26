@@ -6,68 +6,71 @@ version: "2026-10-20"
 statement:
   id: sieve:st/MONDO_0012297-syn-SPOAN
   type: SynonymStatement
-  subject: MONDO:0012297
+  subject: {code: MONDO:0012297}
   predicate: {code: oboInOwl:hasExactSynonym}
   object: SPOAN syndrome
   review_state: NOT_VERIFIED
   proposing_channel: SOURCE_INGEST
-  score: 0.86
+  inclusion_score: 0.86
   strength: strong
   direction: supports
   origin:
     - id: sieve:origin/spoan-omim
-      type: OriginEvent
+      type: OriginActivity
       derivation_type: COPIED_FROM
       source_item:
         id: OMIM:609541
-        type: ExternalRecord
-        resource: infores:omim
+        type: DataRecord
         generation_context:
           - {code: "sieve:basis_unknown"}
+        maintained_in: infores:omim
         record_metadata:
-          retrieved_from: infores:omim
-          source_release: sieve:release/omim-2026-10-01
-          retrieval_date: "2026-10-02"
+          record_retrieval_sources:
+            - id: OMIM:609541@infores:omim
+              source_resource: infores:omim
+              source_dataset: sieve:release/omim-2026-10-01
+              retrieval_date: "2026-10-02"
       source_label: SPOAN syndrome
       source_release: sieve:release/omim-2019-04-30
       performed_by: [sieve:agent/concordance-pipeline]
       date: "2019-05-02"
   has_evidence_lines:
     - id: sieve:el/spoan-omim
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/omim-609541-syn
           type: SynonymStatement
-          subject: OMIM:609541
+          subject: {code: OMIM:609541}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: SPOAN syndrome
           reported_in:
             - id: OMIM:609541
-              type: ExternalRecord
-              resource: infores:omim
+              type: DataRecord
               generation_context:
                 - {code: "sieve:basis_unknown"}
+              maintained_in: infores:omim
               record_metadata:
-                retrieved_from: infores:omim
-                source_release: sieve:release/omim-2026-10-01
-                retrieval_date: "2026-10-02"
-          resource: infores:omim
-          resolution_chains:
+                record_retrieval_sources:
+                  - id: OMIM:609541@infores:omim
+                    source_resource: infores:omim
+                    source_dataset: sieve:release/omim-2026-10-01
+                    retrieval_date: "2026-10-02"
+        - id: sieve:ca/omim-609541-syn#resolution
+          type: ClaimResolutionResult
+          focus: sieve:ca/omim-609541-syn
+          component_result:
             - id: sieve:chain/omim-609541
-              type: ResolutionChain
-              entity_slot: subject
-              steps:
-                - id: sieve:step/omim-609541-1
-                  type: AlignmentStep
-                  category: NORMALIZATION
-                  method: SOURCE_ASSERTED
-                  input_value: OMIM:609541
-                  output_value: MONDO:0012297
-                  predicate: skos:exactMatch
-                  mapping_set_version: "2026-10-01"
-                  quality_category: normalization_curated
-                  confidence: 1.0
-                  confidence_basis: DETERMINISTIC
+              type: ConceptResolutionResult
+              claim_element: subject
+              source_value: OMIM:609541
+              resolved_value: MONDO:0012297
+              resolution_type: NORMALIZATION
+              resolution_method: SOURCE_ASSERTED
+              mapping_predicate: skos:exactMatch
+              quality_category: normalization_curated
+              confidence: 1.0
+              confidence_basis: DETERMINISTIC
+              source_data_set: [sieve:mapping-set/unnamed@2026-10-01]
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: strong
       score_of_evidence_provided: 0.9
@@ -77,18 +80,18 @@ statement:
       date_attached: "2019-05-02"
       last_confirmed: "2026-10-01"
       last_confirmed_against: sieve:release/omim-2026-10-01
-      contributions:
+      interpretation_activities:
         - id: sieve:act/spoan-omim
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
           date: "2026-10-20"
           method_type: COMPUTED_CONCORDANCE
           specified_by: [sieve:method/concordance-workflow]
           read_coverage: STRUCTURED_RECORD
   assertion_decisions:
     - id: sieve:dec/spoan-policy
-      type: AssertionDecision
-      contributor: sieve:agent/policy-runner
+      type: AssertionDecisionActivity
+      performed_by: [sieve:agent/policy-runner]
       date: "2026-10-20"
       outcome: ACCEPTED
       route: DELEGATED_POLICY
@@ -105,84 +108,79 @@ reference_snapshot:
   type: SieveRegistry
   version: '2026-10-20'
   resources:
-  - id: infores:omim
-    type: InformationResource
-    label: OMIM
-    curie_prefixes:
-    - OMIM
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.9
-      category: high
-      valid_from: '2026-01-01'
-  releases:
-  - id: sieve:release/omim-2019-04-30
-    type: SourceRelease
-    of_resource: infores:omim
-    version: '2019-04-30'
-  - id: sieve:release/omim-2026-10-01
-    type: SourceRelease
-    of_resource: infores:omim
-    version: '2026-10-01'
-    release_date: '2026-10-01'
+    - id: infores:omim
+      type: InformationResource
+      resource_id: infores:omim
+      label: OMIM
+      curie_prefixes: [OMIM]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: '2026-01-01'
+  datasets:
+    - id: sieve:release/omim-2019-04-30
+      type: DataSet
+      of_resource: infores:omim
+      version: '2019-04-30'
+    - id: sieve:release/omim-2026-10-01
+      type: DataSet
+      of_resource: infores:omim
+      version: '2026-10-01'
+      release_date: '2026-10-01'
+    - id: sieve:mapping-set/unnamed@2026-10-01
+      type: DataSet
+      version: '2026-10-01'
+      description: A mapping set whose name was not recorded.
   agents:
-  - id: orcid:0000-0001-5208-3432
-    type: SieveAgent
-    subtype: person
-    roles:
-    - value: core curator
-      valid_from: '2018-01-01'
-    trust_levels:
-    - value: curator
-      level: 0.8
-      valid_from: '2018-01-01'
-  - id: sieve:agent/concordance-pipeline
-    type: SieveAgent
-    subtype: software
-    name: SPO concordance pipeline
-    software_version: 1.4.0
-  - id: sieve:agent/policy-runner
-    type: SieveAgent
-    subtype: software
-    name: mondo-ai policy runner
-    software_version: 0.3.0
+    - id: orcid:0000-0001-5208-3432
+      type: Agent
+      subtype: person
+      assessments:
+        - {assessment_type: agent_role, assessment_outcome: core curator, valid_from: '2018-01-01'}
+        - assessment_type: agent_trust
+          assessment_outcome: curator
+          assessment_score: 0.8
+          valid_from: '2018-01-01'
+    - id: sieve:agent/concordance-pipeline
+      type: Agent
+      subtype: software agent
+      name: SPO concordance pipeline
+      software_version: 1.4.0
+    - id: sieve:agent/policy-runner
+      type: Agent
+      subtype: software agent
+      name: mondo-ai policy runner
+      software_version: 0.3.0
   methods:
-  - id: sieve:method/concordance-workflow
-    type: SieveMethod
-    version: '1.4'
+    - id: sieve:method/concordance-workflow
+      type: Method
+      version: '1.4'
   aggregation_rules:
-  - id: sieve:rule/synonym-v1.1
-    type: AggregationRule
-    version: '1.1'
-    claim_type: SynonymStatement
-    strength_bands:
-    - strong >= 0.8
-    - moderate >= 0.4
-    - weak < 0.4
-    confidence_floor: 0.3
-    scaling_factor: 2.0
-    default_quality: 0.5
-    stacked_lines: CAP_AND_ADD
-    claim_priors:
-    - channel: SOURCE_INGEST
-      log_odds: 0.5
-    - channel: CURATOR
-      log_odds: 1.0
-    - channel: AI_AGENT
-      log_odds: -0.5
-    exclusive: true
-    exclusivity_rule: An exact synonym belongs to one live term per branch (human / non-human); ABBREVIATION-typed
-      synonyms are exempt.
+    - id: sieve:rule/synonym-v1.1
+      type: AggregationRuleMethod
+      version: '1.1'
+      claim_type: SynonymStatement
+      strength_bands: [strong >= 0.8, moderate >= 0.4, weak < 0.4]
+      confidence_floor: 0.3
+      scaling_factor: 2.0
+      default_quality: 0.5
+      stacked_lines: CAP_AND_ADD
+      claim_priors:
+        - {channel: SOURCE_INGEST, log_odds: 0.5}
+        - {channel: CURATOR, log_odds: 1.0}
+        - {channel: AI_AGENT, log_odds: -0.5}
+      exclusive: true
+      exclusivity_rule: An exact synonym belongs to one live term per branch (human / non-human); 
+        ABBREVIATION-typed synonyms are exempt.
   policies:
-  - id: sieve:policy/synonym-v2
-    type: DecisionPolicy
-    version: '2'
-    approved_by: orcid:0000-0001-5208-3432
-    approval_date: '2026-10-01'
-    scope_claim_types:
-    - SynonymStatement
-    scope_channels:
-    - SOURCE_INGEST
-    acceptance_threshold: 0.8
-    uses_rules:
-    - sieve:rule/synonym-v1.1
+    - id: sieve:policy/synonym-v2
+      type: DecisionPolicyMethod
+      version: '2'
+      approved_by: orcid:0000-0001-5208-3432
+      approval_date: '2026-10-01'
+      scope_claim_types: [SynonymStatement]
+      scope_channels: [SOURCE_INGEST]
+      acceptance_threshold: 0.8
+      uses_rules: [sieve:rule/synonym-v1.1]

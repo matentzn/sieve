@@ -176,50 +176,49 @@ minimal:
 # the real agent, model and date at section grain only.
 sepio_monarch:
   misfit: >-
-    The claims in this record are a mechanistic hypothesis group, a pathophysiology node
-    ("TTR tetramer destabilization, misfolding and oligomerization") and a causal edge
-    between two nodes, all on MONDO:0007100. None of them is a Mondo claim type: they are
-    not term existence, definition, synonym, subclass, mapping, subset, metaclass or value-set
-    claims, and they are not definitional disease attributes (C007), because a mechanism
-    or a node-to-node causal link is not an RO attribute mandated by a Mondo design
-    pattern. Rendering them as a DiseaseAttributeStatement (e.g. "has material basis in
-    germline mutation in TTR") would replace the actual claims with a different, simpler
-    one the evidence was never attached to. So there is no SieveStatement to enclose the
-    lines, the three attachment levels collapse, and the CANONICAL / EMERGING hypothesis
-    status has no slot. The evidence side (documents, verbatim passages, lines,
-    interpretation provenance) fits unchanged.
+    The claims in this record are a mechanistic hypothesis group, a pathophysiology node ("TTR tetramer destabilization,
+    misfolding and oligomerization") and a causal edge between two nodes, all on MONDO:0007100. None of them is
+    a Mondo claim type: they are not term existence, definition, synonym, subclass, mapping, subset, metaclass or
+    value-set claims, and they are not definitional disease attributes (C007), because a mechanism or a node-to-node
+    causal link is not an RO attribute mandated by a Mondo design pattern. Rendering them as a DiseaseAttributeStatement
+    (e.g. "has material basis in germline mutation in TTR") would replace the actual claims with a different, simpler
+    one the evidence was never attached to. So there is no Statement to enclose the lines, the three attachment
+    levels collapse, and the CANONICAL / EMERGING hypothesis status has no slot. The evidence side (documents, verbatim
+    passages, lines, interpretation provenance) fits unchanged.
   fragments:
-
     # --- documents: each publication once here, copied under its id where a passage cites it
-    - class: Publication
+    - class: Document
       data:
         id: PMID:25604431
-        type: Publication
+        type: Document
+        subtype: {code: sieve:publication}
         pmid: "25604431"
-        title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying treatments."
-        resource: infores:pubmed
+        title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying
+          treatments."
         generation_context:
           - {code: "PT:review", label: Review}
-    - class: Publication
+        record_metadata: {record_resource: infores:pubmed}
+    - class: Document
       data:
         id: PMID:29962408
-        type: Publication
+        type: Document
+        subtype: {code: sieve:publication}
         pmid: "29962408"
         title: Inhibition of the Amyloidogenesis of Transthyretin by Natural Products and Synthetic Compounds.
-        resource: infores:pubmed
         generation_context:
           - {code: "PT:review", label: Review}
-    - class: Publication
+        record_metadata: {record_resource: infores:pubmed}
+    - class: Document
       data:
         id: PMID:42436580
-        type: Publication
+        type: Document
+        subtype: {code: sieve:publication}
         pmid: "42436580"
         title: Disrupted glutathione homeostasis in the pathogenesis of TTR-V30M amyloidosis.
-        resource: infores:pubmed
         generation_context:
           - {code: "PT:journal-article", label: Journal Article}
           - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
-
+        record_metadata: {record_resource: infores:pubmed}
     # --- passages ------------------------------------------------------------------------
     # The hypothesis item and the node item quote the SAME sentence of PMID:25604431, so they
     # are one TextPassage referenced by two lines. The edge item quotes a sub-span: a second
@@ -229,193 +228,242 @@ sepio_monarch:
       data:
         id: sieve:tp/pmid-25604431-tetramer
         type: TextPassage
-        statement_text: "TTR protein destabilised by TTR gene mutation is prone to dissociate from its native tetramer to monomer, and to then misfold and aggregate into amyloid fibrils"
+        text: "TTR protein destabilised by TTR gene mutation is prone to dissociate from its native tetramer to
+          monomer, and to then misfold and aggregate into amyloid fibrils"
         reported_in:
           - id: PMID:25604431
-            type: Publication
+            type: Document
+            subtype: {code: sieve:publication}
             pmid: "25604431"
-            title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying treatments."
-            resource: infores:pubmed
+            title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying
+              treatments."
             generation_context:
               - {code: "PT:review", label: Review}
+            record_metadata: {record_resource: infores:pubmed}
         text_location: {section: Abstract}
-        quote_verification: NOT_CHECKED
-        contributions: &d1_extract
+        assessments:
+          - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
+        contributions:
           - id: sieve:act/attr-extraction
-            type: SieveContribution
+            type: Contribution
             contributor: sieve:agent/dismech-curation-agent
-            role: EXTRACTOR
-            date: 2026-07-18
+            date: &id001 2026-07-18
             specified_by: [sieve:method/dismech-references-skill]
             run_id: sieve:run/dismech-attr-session
+            activity_type:
+              - {code: sieve:extractor}
     - class: TextPassage
       data:
         id: sieve:tp/pmid-25604431-fibrils
         type: TextPassage
-        statement_text: "to then misfold and aggregate into amyloid fibrils"
+        text: "to then misfold and aggregate into amyloid fibrils"
         reported_in:
           - id: PMID:25604431
-            type: Publication
+            type: Document
+            subtype: {code: sieve:publication}
             pmid: "25604431"
-            title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying treatments."
-            resource: infores:pubmed
+            title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying
+              treatments."
             generation_context:
               - {code: "PT:review", label: Review}
+            record_metadata: {record_resource: infores:pubmed}
         text_location: {section: Abstract}
-        quote_verification: NOT_CHECKED
-        contributions: *d1_extract
+        assessments:
+          - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
+        contributions:
+          - id: sieve:act/attr-extraction
+            type: Contribution
+            contributor: sieve:agent/dismech-curation-agent
+            date: *id001
+            specified_by: [sieve:method/dismech-references-skill]
+            run_id: sieve:run/dismech-attr-session
+            activity_type:
+              - {code: sieve:extractor}
     - class: TextPassage
       data:
         id: sieve:tp/pmid-29962408-destabilize
         type: TextPassage
-        statement_text: "The mutations destabilize the tetramer and/or monomer of TTR, and thus the stabilization of TTR is a key strategy for the treatment of TTR-related amyloidosis."
+        text: "The mutations destabilize the tetramer and/or monomer of TTR, and thus the stabilization of TTR is
+          a key strategy for the treatment of TTR-related amyloidosis."
         reported_in:
           - id: PMID:29962408
-            type: Publication
+            type: Document
+            subtype: {code: sieve:publication}
             pmid: "29962408"
-            title: Inhibition of the Amyloidogenesis of Transthyretin by Natural Products and Synthetic Compounds.
-            resource: infores:pubmed
+            title: Inhibition of the Amyloidogenesis of Transthyretin by Natural Products and Synthetic 
+              Compounds.
             generation_context:
               - {code: "PT:review", label: Review}
+            record_metadata: {record_resource: infores:pubmed}
         text_location: {section: Abstract}
-        quote_verification: NOT_CHECKED
-        contributions: *d1_extract
+        assessments:
+          - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
+        contributions:
+          - id: sieve:act/attr-extraction
+            type: Contribution
+            contributor: sieve:agent/dismech-curation-agent
+            date: *id001
+            specified_by: [sieve:method/dismech-references-skill]
+            run_id: sieve:run/dismech-attr-session
+            activity_type:
+              - {code: sieve:extractor}
     - class: TextPassage
       data:
         id: sieve:tp/pmid-42436580-gsh
         type: TextPassage
-        _trimmed: as_is shortens this snippet with an ellipsis
-        statement_text: "These findings identify disrupted GSH homeostasis and inflammatory activation as metabolic features associated with symptomatic TTR-V30M amyloidosis in vivo…"
+        text: "These findings identify disrupted GSH homeostasis and inflammatory activation as metabolic features
+          associated with symptomatic TTR-V30M amyloidosis in vivo…"
         reported_in:
           - id: PMID:42436580
-            type: Publication
+            type: Document
+            subtype: {code: sieve:publication}
             pmid: "42436580"
             title: Disrupted glutathione homeostasis in the pathogenesis of TTR-V30M amyloidosis.
-            resource: infores:pubmed
             generation_context:
               - {code: "PT:journal-article", label: Journal Article}
               - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+            record_metadata: {record_resource: infores:pubmed}
         text_location: {section: Abstract}
-        quote_verification: NOT_CHECKED
-        contributions: *d1_extract
-
+        assessments:
+          - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
+        _trimmed: as_is shortens this snippet with an ellipsis
+        contributions:
+          - id: sieve:act/attr-extraction
+            type: Contribution
+            contributor: sieve:agent/dismech-curation-agent
+            date: *id001
+            specified_by: [sieve:method/dismech-references-skill]
+            run_id: sieve:run/dismech-attr-session
+            activity_type:
+              - {code: sieve:extractor}
     # --- lines: one per DisMech item; direction only, DisMech records no strength --------
-    - class: SieveEvidenceLine
+    - class: EvidenceLine
       data:
-        _target: mechanistic_hypotheses[canonical_variant_ttr_amyloidogenesis] (status CANONICAL)
         id: sieve:el/attr-canonical-25604431
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-25604431-tetramer
             type: TextPassage
-            statement_text: "TTR protein destabilised by TTR gene mutation is prone to dissociate from its native tetramer to monomer, and to then misfold and aggregate into amyloid fibrils"
+            text: "TTR protein destabilised by TTR gene mutation is prone to dissociate from its native tetramer
+              to monomer, and to then misfold and aggregate into amyloid fibrils"
             reported_in:
               - id: PMID:25604431
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "25604431"
-                title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying treatments."
-                resource: infores:pubmed
+                title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying
+                  treatments."
                 generation_context:
                   - {code: "PT:review", label: Review}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/attr-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-attr-session
+                activity_type:
+                  - {code: sieve:extractor}
+        _target: mechanistic_hypotheses[canonical_variant_ttr_amyloidogenesis] (status CANONICAL)
         direction_of_evidence_provided: supports
         independence_cluster: sieve:cluster/pmid-25604431
-        contributions:
+        interpretation_activities:
           - id: sieve:act/attr-interp-1
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
             read_coverage: ABSTRACT_ONLY
             run_id: sieve:run/dismech-attr-session
             rationale: This directly states the canonical variant-to-tetramer-to-fibril sequence.
-    - class: SieveEvidenceLine
+    - class: EvidenceLine
       data:
-        _target: mechanistic_hypotheses[canonical_variant_ttr_amyloidogenesis] (status CANONICAL)
         id: sieve:el/attr-canonical-29962408
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-29962408-destabilize
             type: TextPassage
-            statement_text: "The mutations destabilize the tetramer and/or monomer of TTR, and thus the stabilization of TTR is a key strategy for the treatment of TTR-related amyloidosis."
+            text: "The mutations destabilize the tetramer and/or monomer of TTR, and thus the stabilization of TTR
+              is a key strategy for the treatment of TTR-related amyloidosis."
             reported_in:
               - id: PMID:29962408
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "29962408"
-                title: Inhibition of the Amyloidogenesis of Transthyretin by Natural Products and Synthetic Compounds.
-                resource: infores:pubmed
+                title: Inhibition of the Amyloidogenesis of Transthyretin by Natural Products and Synthetic 
+                  Compounds.
                 generation_context:
                   - {code: "PT:review", label: Review}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/attr-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-attr-session
+                activity_type:
+                  - {code: sieve:extractor}
+        _target: mechanistic_hypotheses[canonical_variant_ttr_amyloidogenesis] (status CANONICAL)
         direction_of_evidence_provided: supports
         independence_cluster: sieve:cluster/pmid-29962408
-        contributions:
+        interpretation_activities:
           - id: sieve:act/attr-interp-2
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
             read_coverage: ABSTRACT_ONLY
             run_id: sieve:run/dismech-attr-session
             rationale: The review independently supports TTR destabilization and its therapeutic tractability.
-    - class: SieveEvidenceLine
+    - class: EvidenceLine
       data:
-        _target: mechanistic_hypotheses[val30met_glutathione_signature] (status EMERGING)
         id: sieve:el/attr-gsh-42436580
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-42436580-gsh
             type: TextPassage
-            _trimmed: as_is shortens this snippet with an ellipsis
-            statement_text: "These findings identify disrupted GSH homeostasis and inflammatory activation as metabolic features associated with symptomatic TTR-V30M amyloidosis in vivo…"
+            text: "These findings identify disrupted GSH homeostasis and inflammatory activation as metabolic features
+              associated with symptomatic TTR-V30M amyloidosis in vivo…"
             reported_in:
               - id: PMID:42436580
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "42436580"
                 title: Disrupted glutathione homeostasis in the pathogenesis of TTR-V30M amyloidosis.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "PT:journal-article", label: Journal Article}
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
+            _trimmed: as_is shortens this snippet with an ellipsis
             contributions:
               - id: sieve:act/attr-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-attr-session
+                activity_type:
+                  - {code: sieve:extractor}
+        _target: mechanistic_hypotheses[val30met_glutathione_signature] (status EMERGING)
         direction_of_evidence_provided: supports
         independence_cluster: sieve:cluster/pmid-42436580
-        contributions:
+        interpretation_activities:
           - id: sieve:act/attr-interp-3
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -424,86 +472,95 @@ sepio_monarch:
             rationale: >-
               The study reports an association with manifest Val30Met disease without
               establishing the causal direction.
-    - class: SieveEvidenceLine
+    - class: EvidenceLine
       data:
-        _target: pathophysiology[TTR Tetramer Destabilization, Misfolding, and Oligomerization]
         id: sieve:el/attr-node-25604431
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-25604431-tetramer
             type: TextPassage
-            statement_text: "TTR protein destabilised by TTR gene mutation is prone to dissociate from its native tetramer to monomer, and to then misfold and aggregate into amyloid fibrils"
+            text: "TTR protein destabilised by TTR gene mutation is prone to dissociate from its native tetramer
+              to monomer, and to then misfold and aggregate into amyloid fibrils"
             reported_in:
               - id: PMID:25604431
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "25604431"
-                title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying treatments."
-                resource: infores:pubmed
+                title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying
+                  treatments."
                 generation_context:
                   - {code: "PT:review", label: Review}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/attr-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-attr-session
+                activity_type:
+                  - {code: sieve:extractor}
+        _target: pathophysiology[TTR Tetramer Destabilization, Misfolding, and Oligomerization]
         direction_of_evidence_provided: supports
         independence_cluster: sieve:cluster/pmid-25604431
-        contributions:
+        interpretation_activities:
           - id: sieve:act/attr-interp-4
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
             read_coverage: ABSTRACT_ONLY
             run_id: sieve:run/dismech-attr-session
             rationale: The review supplies the complete tetramer-dissociation and monomer-misfolding sequence.
-    - class: SieveEvidenceLine
+    - class: EvidenceLine
       data:
-        _target: "pathophysiology[…].downstream[TTR Amyloid Fibril Formation and Extracellular Deposition] (DIRECT; hypothesis_groups: canonical_variant_ttr_amyloidogenesis)"
         id: sieve:el/attr-edge-25604431
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-25604431-fibrils
             type: TextPassage
-            statement_text: "to then misfold and aggregate into amyloid fibrils"
+            text: "to then misfold and aggregate into amyloid fibrils"
             reported_in:
               - id: PMID:25604431
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "25604431"
-                title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying treatments."
-                resource: infores:pubmed
+                title: "Transthyretin (ATTR) amyloidosis: clinical spectrum, molecular pathogenesis and disease-modifying
+                  treatments."
                 generation_context:
                   - {code: "PT:review", label: Review}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/attr-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-attr-session
+                activity_type:
+                  - {code: sieve:extractor}
+        _target: "pathophysiology[…].downstream[TTR Amyloid Fibril Formation and Extracellular Deposition] (DIRECT;
+          hypothesis_groups: canonical_variant_ttr_amyloidogenesis)"
         direction_of_evidence_provided: supports
         independence_cluster: sieve:cluster/pmid-25604431
-        contributions:
+        interpretation_activities:
           - id: sieve:act/attr-interp-5
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
             read_coverage: ABSTRACT_ONLY
             run_id: sieve:run/dismech-attr-session
             rationale: The source directly links monomer misfolding to amyloid fibril aggregation.
+
 
 # ---------------------------------------------------------------------------
 gaps:
@@ -515,16 +572,16 @@ gaps:
     statement there is also no inclusion score, review state or decision. What survives,
     and validates, is the evidence side: publications, passages, lines and interpretation acts.
   reuse_vs_duplication: >-
-    Addressed for the evidence side. Each publication is one Publication object, copied
+    Addressed for the evidence side. Each publication is one Document object, copied
     under its id wherever a passage is reported in it. The sentence quoted twice is one
     TextPassage (reported_in the paper), copied into both lines under the same id, and
     the sub-span is a second passage. All four passages share
-    one extraction SieveContribution (same id and run_id), which records that they came from
+    one extraction Contribution (same id and run_id), which records that they came from
     one act by one agent. What stays open is reuse across statements: with no statement,
     nothing records that the shared passage backs two different claims, beyond the two
     lines that point at it. See SPEC Q2.
   evidence_source_misuse: >-
-    Partly addressed. The document-type axis has a home: Publication.generation_context
+    Partly addressed. The document-type axis has a home: Document.generation_context
     takes the PubMed publication type (Review), separately from any study kind. DisMech's
     `evidence_source` is still per item, though, while generation_context sits on the
     publication. The OTHER tags here simply disappear (Review says more). A per-item study
@@ -540,7 +597,7 @@ gaps:
     independence_cluster, so an aggregation rule counts the paper once per claim. The
     grouping rule (direction + strength + source + document) is still not written down.
   interpretation_provenance: >-
-    Newly expressible. Each line carries an InterpretationActivity (agent, date, LLM_JUDGEMENT,
+    Newly expressible. Each line carries an EvidenceInterpretationActivity (agent, date, LLM_JUDGEMENT,
     method, read_coverage ABSTRACT_ONLY, run id, rationale = DisMech `explanation`). DisMech
     records the agent and date only in history/ at section grain, so per-item values need the
     Step 6 join. access_status is left out because DisMech does not record it.
