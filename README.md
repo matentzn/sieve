@@ -11,11 +11,13 @@ information model, traced requirement by requirement to the Mondo requirements
 collection.
 
 - `schema/sepio_core.yaml`: the SEPIO core, a byte-identical copy of sepio-linkml's
-  `sepio_classes.yaml` (commit `47f46b7`; the tests compare it with the canonical file).
-- `schema/sieve.yaml`: the SIEVE profile (`id: https://w3id.org/sieve`). Every class
-  specialises a core class; slots are snake_case, classes CamelCase.
+  `sepio_classes.yaml` (commit `3206964`; the tests pin its checksum).
+- `schema/sieve_profile.yaml`: what SIEVE omits, refines and adds. Edit this one.
+- `schema/sieve.yaml`: the SIEVE schema (`id: https://w3id.org/sieve`), composed from the
+  two with `just gen-schema` and self-contained.
 
 Documentation: <https://matentzn.github.io/sieve> (sources in `docs/`). Design:
+`specs/2026-12-26-sieve-sepio-covering-model-design.md`, which updates
 `specs/2026-10-29-sieve-sepio-profile-design.md`.
 
 > **Status.** The repo holds the schema, the generated Pydantic model, the profile
@@ -28,14 +30,15 @@ Documentation: <https://matentzn.github.io/sieve> (sources in `docs/`). Design:
 One versioned `EvidencePacket` per claim. The statement is one of ten claim types
 (C001–C010: `TermExistenceStatement`, `DefinitionStatement`, `SynonymStatement`,
 `SubclassStatement`, `NegativeSubclassStatement`, `MappingStatement`,
-`DiseaseAttributeStatement`, `SubsetMembershipStatement`, `MetaclassStatement`,
-`ValueSetMembershipStatement`), each binding its predicate to a value set and listing
-the evidence it accepts. Evidence lines (`SieveEvidenceLine`, each with its
-`InterpretationActivity`) sit on the statement and carry their evidence items in full
-(`ExternalRecord`, prior claims typed by claim type, `TextPassage`, `Publication`,
-`WebPage`, `GuidelineDocument`, `ComputationalScore`, or other lines). An item used in
-several places is copied under the same id, and the copies must be identical. An
-`AssertionDecision` records the outcome, route, inclusion score S in [-1, 1], rule,
+`DiseaseAttributeStatement` with a subclass per relation, `SubsetMembershipStatement`,
+`MetaclassStatement`, `ValueSetMembershipStatement`), each with its own predicate value
+set and the evidence it accepts. Evidence lines (`EvidenceLine`, each with its
+`EvidenceInterpretationActivity`) sit on the statement and carry their evidence items in
+full: `DataRecord`, prior claims typed by claim type, `TextPassage`,
+`ComputationalScoreDataItem`, or other lines. Documents are sources, cited by id. A
+`ClaimResolutionResult` next to a prior claim or passage says how its terms were mapped
+to Mondo. An item used in several places is copied under the same id, and the copies
+must be identical. An `AssertionDecisionActivity` records the outcome, route, inclusion score S in [-1, 1], rule,
 policy or batch, and the packet version it was given on. Rules, policies, agents and
 information resources are referenced by id and frozen in the packet's
 `reference_snapshot`.
@@ -47,32 +50,31 @@ version: "2026-10-20"
 statement:
   id: sieve:st/MONDO_0008608-excl-MONDO_0003847
   type: NegativeSubclassStatement
-  subject: MONDO:0008608              # Down syndrome
+  subject: {code: MONDO:0008608}      # Down syndrome
   predicate: {code: rdfs:subClassOf}
-  object: MONDO:0003847               # hereditary disease
+  object: {code: MONDO:0003847}       # hereditary disease
   negated: true
   review_state: VERIFIED
   has_evidence_lines:
     - id: sieve:el/ds-doid-dispute
-      type: SieveEvidenceLine
+      type: EvidenceLine
       direction_of_evidence_provided: disputes
       score_of_evidence_provided: 0.5
-      contributions:
+      interpretation_activities:
         - id: sieve:act/ds-doid-concordance
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline   # an id into reference_snapshot
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]   # an id into reference_snapshot
           date: "2026-10-20"
           method_type: COMPUTED_CONCORDANCE
           specified_by: [sieve:method/concordance-workflow]
       has_evidence_items:
         - id: sieve:ca/doid-14250-isa-630
           type: SubclassStatement      # a prior claim, typed by what it claims, nested in full
-          subject: DOID:14250
+          subject: {code: DOID:14250}
           predicate: {code: rdfs:subClassOf}
-          object: DOID:630
-          resource: infores:disease-ontology
+          object: {code: DOID:630}
           reported_in:
-            - {id: DOID:14250, type: ExternalRecord, resource: infores:disease-ontology, record_metadata: {...}}
+            - {id: DOID:14250, type: DataRecord, maintained_in: infores:disease-ontology, record_metadata: {...}}
 reference_snapshot: {...}              # frozen agents, methods, rules and resources
 ```
 
@@ -91,11 +93,12 @@ uv sync --group dev
 # Validate a packet (quote dates in YAML)
 uv run linkml-validate -s schema/sieve.yaml -C EvidencePacket my_packet.yaml
 
-# Profile checks linkml-validate cannot express (predicate bindings, claim-evidence matrix, ...)
+# Profile checks linkml-validate cannot express (claim-evidence matrix, references, ...)
 uv run python -c "import yaml, sys; from sieve.profile_checks import check_packet; print(check_packet(yaml.safe_load(open(sys.argv[1]))))" my_packet.yaml
 
 # After schema or traceability edits
-just gen-pydantic          # regenerate src/sieve/datamodel/sieve_models.py
+just gen-schema            # recompose schema/sieve.yaml from the core and the profile
+just gen-pydantic          # the same, then regenerate src/sieve/datamodel/sieve_models.py
 just gen-traceability      # regenerate docs/requirements-traceability.md
 just extract-requirements  # re-extract requirements/mondo_requirements.tsv from the workbook
 
@@ -118,7 +121,8 @@ disposition. `tests/test_traceability.py` keeps the two consistent, and
 sieve/
 ├── schema/
 │   ├── sepio_core.yaml           # SEPIO core, unchanged
-│   ├── sieve.yaml                # SIEVE profile (imports sepio_core)
+│   ├── sieve_profile.yaml        # what SIEVE omits, refines and adds (hand-written)
+│   ├── sieve.yaml                # SIEVE schema (generated from the two)
 │   └── minimal.yaml              # minimal evidence microschema (standalone, not connected to the profile)
 ├── requirements/                 # Mondo requirements TSV + traceability.yaml
 ├── scripts/                      # extract_requirements.py, render_traceability.py
@@ -127,6 +131,8 @@ sieve/
 ├── monarch_evidence/             # Monarch evidence modelling: SPEC + corpus + analysis
 ├── src/sieve/
 │   ├── datamodel/                # generated Pydantic models + codegen
+│   ├── schema_build.py           # compose schema/sieve.yaml
+│   ├── migrate.py                # convert packets of the model before 2026-12-26
 │   ├── packet_items.py           # walk the nested evidence items
 │   ├── profile_checks.py         # profile constraints beyond linkml-validate
 │   ├── inclusion_score.py        # reference inclusion score S

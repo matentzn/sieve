@@ -39,7 +39,7 @@ NEVER required, if you think you need them, it's likely a bad smell that your lo
 ## Project Architecture
 
 ### Core Structure
-- **schema/** - `sepio_core.yaml` (canonical SEPIO core, unchanged) and `sieve.yaml` (the SIEVE profile)
+- **schema/** - `sepio_core.yaml` (canonical SEPIO core, unchanged), `sieve_profile.yaml` (what SIEVE omits, refines and adds; edit this) and `sieve.yaml` (generated from both, `just gen-schema`)
 - **src/sieve/** - generated Pydantic models, profile checks, inclusion score, traceability
 - **tests/** - Test suite using pytest with parametrized tests
 - **docs/** - MkDocs-managed documentation with Material theme
