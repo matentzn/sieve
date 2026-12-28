@@ -897,7 +897,7 @@ Run it through <code>just gen-pydantic</code>, or directly:</p>
 </code></pre></div>
 <hr />
 <h2 id="sieveprofile_checks">sieve.profile_checks<a class="headerlink" href="#sieveprofile_checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sieve.profile_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_packet</span><span class="p">,</span> <span class="n">Issue</span><span class="p">,</span> <span class="n">permitted_evidence</span><span class="p">,</span> <span class="n">permitted_sources</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sieve.profile_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_packet</span><span class="p">,</span> <span class="n">check_packets</span><span class="p">,</span> <span class="n">Issue</span><span class="p">,</span> <span class="n">permitted_evidence</span><span class="p">,</span> <span class="n">permitted_sources</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_packet</span><span class="p">(</span><span class="n">packet</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>                 <span class="n">obsolete_terms</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Issue</span><span class="p">]</span>
@@ -915,6 +915,8 @@ Run it through <code>just gen-pydantic</code>, or directly:</p>
 <p><code>check_packet</code> takes a packet as a plain dict (as loaded from YAML or JSON) and returns
 an empty list when it passes. <code>obsolete_terms</code> lists Mondo terms known to be obsolete;
 subject obsolescence is read from term status, not stored on mappings.</p>
+<p><code>check_packets</code> does the same for many packets and also reports a packet version that occurs
+twice.</p>
 <table>
 <thead>
 <tr>

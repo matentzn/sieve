@@ -1056,7 +1056,7 @@ for a requirement are those annotated with its ID in <code>schema/sieve.yaml</co
 <td>Assertion Provenance: Confidence Category</td>
 <td>N → Y</td>
 <td>modelled</td>
-<td><code>Statement.strength</code><br><code>AssertionDecisionActivity.score_band</code><br><code>AggregationRuleMethod.strength_bands</code></td>
+<td><code>Statement.strength</code><br><code>AssertionDecisionActivity.score_band</code><br><code>AggregationRuleMethod.strength_bands</code><br><code>StrengthBand</code></td>
 <td>D-062, D-063</td>
 <td>Core Statement.strength = the derived band of S, and AssertionDecisionActivity.score_band at decision time. No signer-asserted confidence exists in the profile.</td>
 </tr>
@@ -1439,7 +1439,7 @@ for a requirement are those annotated with its ID in <code>schema/sieve.yaml</co
 <td>Evidence Interpretation Strength (categorical)</td>
 <td>N → Y</td>
 <td>modelled</td>
-<td><code>Statement.strength</code><br><code>EvidenceLine.strength_of_evidence_provided</code><br><code>AggregationRuleMethod.strength_bands</code></td>
+<td><code>Statement.strength</code><br><code>EvidenceLine.strength_of_evidence_provided</code><br><code>AggregationRuleMethod.strength_bands</code><br><code>StrengthBand</code></td>
 <td>D-047, D-054</td>
 <td>Core strength_of_evidence_provided, as a string. Its vocabulary is declared by the claim type's AggregationRuleMethod (strength_bands), not fixed globally (D-054).</td>
 </tr>
@@ -1626,9 +1626,9 @@ for a requirement are those annotated with its ID in <code>schema/sieve.yaml</co
 <td>Semantic Alignment Provenance: Execution Details</td>
 <td>N → Y</td>
 <td>modelled</td>
-<td><code>TextPassage.text_location</code><br><code>TextLocation</code><br><code>ResolutionDetails</code><br><code>ResolutionDetails.text_location</code><br><code>ResolutionDetails.span_role</code><br><code>ResolutionDetails.trigger_cue</code><br><code>ClaimResolutionResult</code><br><code>ClaimResolutionResult.focus</code><br><code>ClaimResolutionResult.component_result</code><br><code>ConceptResolutionResult</code><br><code>ConceptResolutionResult.component_result</code><br><code>ConceptResolutionResult.source_data_set</code><br><code>ConceptResolutionResult.source_value</code><br><code>ConceptResolutionResult.resolved_value</code><br><code>ResolutionStepResult</code><br><code>ResolutionStepResult.source_data_set</code><br><code>ResolutionStepResult.input_value</code><br><code>ResolutionStepResult.output_value</code></td>
+<td><code>TextPassage.text_location</code><br><code>TextLocation</code><br><code>ResolutionDetails</code><br><code>ResolutionDetails.resolution_outcome</code><br><code>ResolutionDetails.text_location</code><br><code>ResolutionDetails.span_role</code><br><code>ResolutionDetails.trigger_cue</code><br><code>ClaimResolutionResult</code><br><code>ClaimResolutionResult.focus</code><br><code>ClaimResolutionResult.component_result</code><br><code>ConceptResolutionResult</code><br><code>ConceptResolutionResult.component_result</code><br><code>ConceptResolutionResult.source_data_set</code><br><code>ConceptResolutionResult.source_value</code><br><code>ConceptResolutionResult.resolved_value</code><br><code>ResolutionStepResult</code><br><code>ResolutionStepResult.source_data_set</code><br><code>ResolutionStepResult.input_value</code><br><code>ResolutionStepResult.output_value</code><br><code>ResolutionOutcomeEnum</code></td>
 <td>D-061</td>
-<td>ClaimResolutionResult next to the source claim or passage, with one ConceptResolutionResult per resolved element (source_value, resolved_value) and, where there are several steps, ordered ResolutionStepResults with input_value / output_value (contiguity is a profile check). Span anchoring (text_location, span_role) and trigger_cue. The frozen mapping set is a versioned DataSet in source_data_set.</td>
+<td>ClaimResolutionResult next to the source claim, passage or record, with one ConceptResolutionResult per resolved element (source_value, resolved_value) and, where there are several steps, ordered ResolutionStepResults with input_value / output_value (contiguity is a profile check). Span anchoring (text_location, span_role) and trigger_cue. The frozen mapping set is a versioned DataSet in source_data_set.</td>
 </tr>
 <tr>
 <td><code>PROV.SA.DATE</code></td>

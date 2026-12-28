@@ -537,7 +537,7 @@ and how central it is:</p>
 </tr>
 <tr>
 <td><code>sepio_derivation_type</code> on a slot</td>
-<td><code>refined</code>, <code>extension</code> (a slot SIEVE adds), <code>deviation</code> (does not conform to the core; <code>deviation_reason</code> says why)</td>
+<td><code>refined</code>, <code>extension</code> (a slot SIEVE adds), <code>derived</code> (a named form of a generic core slot, given in <code>sepio_source_slot</code>), <code>deviation</code> (does not conform to the core; <code>deviation_reason</code> says why)</td>
 </tr>
 <tr>
 <td><code>sepio_omitted_slots</code></td>
@@ -549,6 +549,8 @@ and how central it is:</p>
 </tr>
 </tbody>
 </table>
+<p><code>status</code> gives the maturity: <code>Draft</code>, or <code>Exploratory</code> for candidate claim types. A core class
+that conforms to the core definition says so in <code>implements</code>.</p>
 <p>Inherited slots keep or narrow their core range. There are two deviations: <code>Statement.object</code>
 may be a literal, and an <code>EvidenceLine</code> can itself be an evidence item.</p>
 <p>Slots are snake_case and classes CamelCase, as in the core. The profile was built from the Mondo requirements
@@ -721,7 +723,7 @@ subject, predicate, object and <code>negated</code>.</p>
 <td><code>has_evidence</code></td>
 <td>evidence items, nested</td>
 <td>No</td>
-<td>Direct claim-to-item links with no interpretation.</td>
+<td>Direct claim-to-item links with no interpretation. Same matrix as for lines; not scored.</td>
 </tr>
 <tr>
 <td><code>evidence_sources</code></td>
@@ -940,16 +942,16 @@ evidence line, or in <code>statement.origin</code>.</p>
 </tr>
 <tr>
 <td><code>ClaimResolutionResult</code></td>
-<td>How the claim or passage next to it was mapped to the packet's terms. Not evidence of its own.</td>
+<td>How the claim, passage or record next to it was mapped to the packet's terms. Not evidence of its own.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="resolution-results">Resolution results<a class="headerlink" href="#resolution-results" title="Permanent link">¶</a></h3>
 <p>A source makes its claim in its own terms. A <code>ClaimResolutionResult</code> in the same line,
-with the claim or passage as its <code>focus</code>, says how those terms map to the packet's:</p>
+with the claim, passage or record as its <code>focus</code>, says how those terms map to the packet's:</p>
 <ul>
 <li>one <strong><code>ConceptResolutionResult</code></strong> per resolved element (<code>claim_element</code>: subject,
-  predicate or object), from <code>source_value</code> to <code>resolved_value</code>;</li>
+  predicate, object, or a qualifier named in <code>qualifier_name</code>), from <code>source_value</code> to <code>resolved_value</code>;</li>
 <li>where that took several steps, one <strong><code>ResolutionStepResult</code></strong> each, numbered, where
   each step reads the previous step's output. A one-step resolution states its details
   on the concept result.</li>
@@ -959,6 +961,11 @@ with the claim or passage as its <code>focus</code>, says how those terms map to
 basis, and the versioned mapping set (<code>source_data_set</code>) sit on the concept result or
 the step. A reviewer's verdict is a <code>resolution_review</code> assessment. A resolution result
 never enters the score.</p>
+<p><code>resolution_outcome</code> says whether the resolution succeeded: <code>RESOLVED</code> (the default),
+<code>AMBIGUOUS</code>, <code>INCOMPLETE</code> or <code>FAILED</code>. Without success there is no <code>resolved_value</code> or
+<code>output_value</code>, no further step, and the line needs a <code>data_quality_flags</code> entry, which
+takes it out of the score. The confidence of a result with steps is their product, and is
+absent if a step has none.</p>
 <h3 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">¶</a></h3>
 <p>A <strong><code>Document</code></strong> is a source, not an evidence item. Its <code>subtype</code> says what it is:
 <code>sieve:publication</code>, <code>sieve:web_page</code> (needs <code>urls</code>) or <code>sieve:guideline</code>. A line cites it by id in
@@ -989,7 +996,7 @@ the core <code>target_proposition</code> is left out.</p>
 <td><code>has_evidence_items</code></td>
 <td>evidence items, nested</td>
 <td>No</td>
-<td>Items (or other lines) this line interprets, in full.</td>
+<td>Items (or other lines) this line interprets, in full. A line needs an item other than a resolution result, or a source; only a person's own judgement or a line flagged <code>NO_SOURCE_CITED</code> may have neither (WARNING).</td>
 </tr>
 <tr>
 <td><code>evidence_item_sources</code></td>
@@ -1007,7 +1014,7 @@ the core <code>target_proposition</code> is left out.</p>
 <td><code>strength_of_evidence_provided</code></td>
 <td>string</td>
 <td>No</td>
-<td>Categorical band, from the rule's <code>strength_bands</code>.</td>
+<td>Categorical band, from the rule's <code>strength_bands</code> (label, <code>minimum_score</code>, <code>maximum_score</code>).</td>
 </tr>
 <tr>
 <td><code>score_of_evidence_provided</code></td>
@@ -1086,12 +1093,12 @@ and why. That is also where a reviewer's verdict on an AI's line goes.</p>
 <tr>
 <td><code>AggregationRuleMethod</code></td>
 <td>Method</td>
-<td>Per claim type: line strengths, <code>strength_bands</code>, <code>confidence_floor</code>. Computes S.</td>
+<td>Per claim type: line strengths, <code>strength_bands</code>, <code>confidence_floor</code>, and <code>stacked_lines</code>, which is required when a line rests on other lines. Computes S.</td>
 </tr>
 <tr>
 <td><code>DecisionPolicyMethod</code></td>
 <td>Method</td>
-<td>A human-approved procedure under which an automated system may accept claims: scope, <code>acceptance_threshold</code>, pinned rules. It can only accept.</td>
+<td>A human-approved procedure under which an automated system may accept claims: scope, <code>acceptance_threshold</code>, pinned rules. It can only accept, and nothing from its <code>revocation_date</code> on.</td>
 </tr>
 <tr>
 <td><code>Contribution</code></td>
@@ -1116,7 +1123,7 @@ and why. That is also where a reviewer's verdict on an AI's line goes.</p>
 <tr>
 <td><code>BatchSignOffActivity</code></td>
 <td>Activity</td>
-<td>A one-off curator approval of a filtered result set: re-runnable <code>filter_query</code>, frozen <code>result_set</code> of <code>packet@version</code>, <code>review_bands</code>.</td>
+<td>A one-off curator approval of a filtered result set: re-runnable <code>filter_query</code> (in <code>filter_language</code>), frozen <code>result_set</code> of <code>packet@version</code>, <code>review_bands</code>, and spot-check errors with their sample size.</td>
 </tr>
 <tr>
 <td><code>OriginActivity</code></td>
@@ -1271,7 +1278,9 @@ validate a JSON copy. The test suite loads YAML with dates kept as strings.</p>
 <p><strong><code>sieve.profile_checks.check_packet</code></strong> covers what linkml-validate cannot: the
 claim-evidence matrix, copy consistency, dangling id links, read coverage on
 document-based lines, methods on AI and rule-based lines, resolution results next to
-their focus with contiguous steps, dated assessments, supersession and blind approvals. It also reports WARNING states that need a person
+their focus with contiguous steps, dated assessments, supersession, intervals, retrieval
+paths, and whether a policy or batch covers the decision that names it. <code>check_packets</code> checks a
+whole collection and reports packet versions that occur twice. It also reports WARNING states that need a person
 (obsolete-to-obsolete mappings, definitions with no source, read coverage not
 recorded). Every issue names the requirement it enforces. See the <a href="../api/#sieveprofile_checks">Python API</a>.</p>
 <h2 id="a-complete-example">A complete example<a class="headerlink" href="#a-complete-example" title="Permanent link">¶</a></h2>
@@ -1434,6 +1443,14 @@ claim, decision or stored score, and S computes to the same value.</p>
 <tr>
 <td><code>derives_content_from</code></td>
 <td><code>upstream_resources</code></td>
+</tr>
+<tr>
+<td><code>strength_bands: ["strong &gt;= 0.8", ...]</code></td>
+<td><code>StrengthBand</code> objects: <code>{label: strong, minimum_score: 0.8}</code>; <code>review_bands</code> likewise</td>
+</tr>
+<tr>
+<td><code>stacked_lines</code> left out</td>
+<td>stated in the rule; <code>CAP_AND_ADD</code> was the default</td>
 </tr>
 <tr>
 <td><code>owl:equivalentClass</code> on <code>SubclassStatement</code></td>
