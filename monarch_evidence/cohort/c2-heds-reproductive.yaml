@@ -1,0 +1,416 @@
+id: C2
+title: Reproductive events in hypermobile EDS - one issue sentence, two different claims, conflicting record-based studies, and no edge in dismech yet
+source:
+  repo: dismech
+  path: kb/disorders/Hypermobile_Ehlers-Danlos_Syndrome.yaml
+  commit: edf2e956026
+  entity: nothing on menstruation, pregnancy or preterm birth
+  issue: https://github.com/monarch-initiative/dismech/issues/15950
+
+summary: >-
+  dismech#15950 says "menstruation or pregnancy exacerbate hEDS" may lack evidence in the
+  literature but is documented in health records. Both halves need correcting. A published study
+  of 386 women asked exactly this (PMID:27619482): 26% reported worse symptoms during pregnancy,
+  a result that is in the full text and not in the abstract. The studies based on hospital
+  records and registers answer another question, whether EDS raises pregnancy risks, and they
+  disagree on preterm birth. None of them separates hypermobile EDS from the other types in the
+  result used here.
+
+# ---------------------------------------------------------------------------
+as_is:
+  # The only mention of hormones in the entry. It is about the sex ratio.
+  discussion:
+    discussion_id: gap_heds_sex_ratio
+    prompt: >-
+      Why is hEDS diagnosed in women several times more often than in men despite
+      apparently autosomal dominant transmission?
+    kind: KNOWLEDGE_GAP
+    status: OPEN
+    rationale: >-
+      Clinic series report female-to-male ratios of roughly 7:1 for hEDS and higher
+      still for HSD, which is irreconcilable with autosomal dominant inheritance
+      unless sex modifies penetrance, expressivity, or ascertainment. The competing
+      explanations (hormonal modulation of connective tissue, sex differences in
+      pain reporting, referral and diagnostic bias) have different consequences:
+      one is disease biology that belongs in the pathograph, the others are study
+      design artifacts that would bias every hEDS cohort assembled to date.
+
+# ---------------------------------------------------------------------------
+documents:
+  - id: PMID:27619482
+    type: Document
+    pmid: "27619482"
+    doi: 10.1186/s13023-016-0511-2
+    title: "Gynecologic symptoms and the influence on reproductive life in 386 women with hypermobility type ehlers-danlos syndrome: a cohort study."
+    description: Full text read.
+  - id: PMID:32654548
+    type: Document
+    pmid: "32654548"
+    doi: 10.1080/14767058.2020.1767574
+    title: Pregnancy outcomes in women with Ehlers-Danlos Syndrome.
+    description: Abstract read.
+  - id: PMID:37793432
+    type: Document
+    pmid: "37793432"
+    doi: 10.1055/a-2185-4149
+    title: Delivery Outcomes and Postpartum Readmissions Associated with Ehlers-Danlos Syndrome.
+    description: Abstract read.
+  - id: PMID:27743500
+    type: Document
+    pmid: "27743500"
+    doi: 10.1111/aogs.13043
+    title: Pregnancy outcome in joint hypermobility syndrome and Ehlers-Danlos syndrome.
+    description: Abstract read.
+
+# ---------------------------------------------------------------------------
+results:
+  - id: c2:result/hugon-pregnancy
+    type: StudyResult
+    focus: MONDO:0007523
+    reported_in: [PMID:27619482]
+    study_group: &france
+      id: c2:group/france
+      type: StudyGroup
+      label: Consecutive women with hEDS seen at a French expert centre, May 2012 to December 2014
+      member_count: 386
+      characteristics:
+        - {name: disease, values: [MONDO:0007523]}
+        - {name: sex, values: [female]}
+      extensions:
+        - name: case_definition
+          value: Clinical diagnosis by a single national expert
+    data_items:
+      - id: c2:data/hugon-pregnancy
+        type: DataItem
+        subtype: {label: proportion reporting worse symptoms during pregnancy}
+        value: "26"
+        unit: {label: percent}
+        extensions:
+          - name: denominator_not_stated
+            value: The text says "of the women". 225 of the 386 had been pregnant.
+      - id: c2:data/hugon-postpartum
+        type: DataItem
+        subtype: {label: proportion reporting worse symptoms in the postpartum period}
+        value: "37.6"
+        unit: {label: percent}
+        extensions:
+          - name: denominator_not_stated
+            value: As for pregnancy.
+    extensions:
+      - name: data_collection
+        value: Patient recall, by questionnaire completed during a consultation
+      - name: quote_from_full_text
+        value: "hEDS symptoms worsened for 26 % of the women during pregnancy and for 37.6 % during the postpartum period."
+      - name: quote_from_full_text
+        value: "Much of the data was gathered from patients’ recollection of past events and the information is therefore subject to recall bias."
+
+  - id: c2:result/hugon-menstruation
+    type: StudyResult
+    focus: MONDO:0007523
+    reported_in: [PMID:27619482]
+    study_group: *france
+    data_items:
+      - id: c2:data/hugon-menstruation
+        type: DataItem
+        subtype: {label: count reporting worse symptoms in each perimenstrual period}
+        value: "133"
+        extensions:
+          - name: count_mismatch
+            value: >-
+              133 with and 197 without a cyclic influence add up to 330, not 386. The text calls
+              133 "over one-third" of the women. The other 56 are not explained.
+    extensions:
+      - name: data_collection
+        value: Patient recall, by questionnaire completed during a consultation
+      - name: quote_from_full_text
+        value: "Over one-third of the women (n = 133) experienced a worsening of symptoms during each perimenstrual period."
+
+  - id: c2:result/hugon-preterm
+    type: StudyResult
+    focus: MONDO:0007523
+    reported_in: [PMID:27619482]
+    study_group: *france
+    data_items:
+      - id: c2:data/hugon-preterm
+        type: DataItem
+        subtype: {label: proportion of deliveries that were preterm}
+        value: "6.2"
+        unit: {label: percent}
+        component_data_item:
+          - {id: c2:data/hugon-preterm-n, type: DataItem, subtype: {label: count}, value: "26"}
+        extensions:
+          - name: denominator_not_stated
+            value: The text reports 441 deliveries, and 26 of 441 is 5.9%, so 6.2% has another denominator.
+    extensions:
+      - name: comparator_group
+        value: The general French population. No figure or test is given in the text that was read.
+      - name: unit_of_analysis
+        value: Deliveries. The study group counts women.
+      - name: quote_from_full_text
+        value: "Twenty-six of the deliveries (6.2 %) were preterm (i.e., before 37 weeks of amenorrhea)."
+      - name: quote_from_abstract
+        value: "The obstetric outcomes were similar to those of the general French population for deliveries by cesarean section (14.6 %) and premature births (6.2 %)"
+
+  - id: c2:result/spiegel-preterm
+    type: StudyResult
+    focus: Ehlers-Danlos syndrome, any type
+    reported_in: [PMID:32654548]
+    study_group:
+      id: c2:group/nis
+      type: StudyGroup
+      label: Women with an EDS diagnosis who delivered 1999 to 2014, US Nationwide Inpatient Sample
+      characteristics:
+        - {name: disease, values: ["Ehlers-Danlos syndrome, any type"]}
+        - {name: region, values: [United States]}
+        - {name: delivery year, values: [1999 to 2014]}
+      extensions:
+        - name: case_definition
+          value: EDS diagnosis in a hospital discharge record. Codes not given in the abstract.
+    data_items:
+      - id: c2:data/spiegel-preterm
+        type: DataItem
+        subtype: {label: adjusted effect from logistic regression}
+        value: "1.47"
+        confidence_interval:
+          id: c2:data/spiegel-preterm-ci
+          type: DataItem
+          value: 1.18 to 1.82
+    extensions:
+      - name: comparator_group
+        value: General obstetric population without EDS in the same database
+      - name: adjustment
+        value: Adjusted. Covariates not listed in the abstract.
+      - name: unit_of_analysis
+        value: Births
+      - name: quote_from_abstract
+        value: "Pregnancies in women with EDS were associated with prematurity, 1.47 (1.18-1.82)"
+      - name: quote_from_abstract
+        value: "Unconditional logistic regression models were used to calculate the adjusted effect of EDS on maternal and neonatal outcomes."
+
+  - id: c2:result/wright-preterm
+    type: StudyResult
+    focus: Ehlers-Danlos syndrome, any type
+    reported_in: [PMID:37793432]
+    study_group:
+      id: c2:group/nrd
+      type: StudyGroup
+      label: Delivery hospitalizations with an EDS diagnosis 2016 to 2020, US Nationwide Readmissions Database
+      member_count: 7378
+      characteristics:
+        - {name: disease, values: ["Ehlers-Danlos syndrome, any type"]}
+        - {name: region, values: [United States]}
+        - {name: delivery year, values: [2016 to 2020]}
+        - {name: age, values: [15 to 54 years]}
+      extensions:
+        - name: case_definition
+          value: EDS diagnosis in a hospital discharge record. Codes not given in the abstract.
+    data_items:
+      - id: c2:data/wright-preterm
+        type: DataItem
+        subtype: {label: odds ratio}
+        value: "1.35"
+        confidence_interval:
+          id: c2:data/wright-preterm-ci
+          type: DataItem
+          subtype: {label: 95% confidence interval}
+          value: 1.16 to 1.56
+    extensions:
+      - name: comparator_group
+        value: Delivery hospitalizations without an EDS diagnosis, from 18,214,542 in total
+      - name: adjustment
+        value: >-
+          Probably none. The abstract defines OR as the unadjusted ratio and says adjusted ones
+          were also calculated, but reports this one as OR.
+      - name: unit_of_analysis
+        value: Delivery hospitalizations. Both counts are estimates.
+      - name: quote_from_abstract
+        value: "preterm delivery (OR: 1.35, 95% CI: 1.16, 1.56)"
+      - name: quote_from_abstract
+        value: "An estimated 18,214,542 delivery hospitalizations were included of which 7,378 (4.1 per 10,000) had an associated diagnosis of Ehlers-Danlos syndrome."
+
+  - id: c2:result/sundelin-preterm
+    type: StudyResult
+    focus: Ehlers-Danlos syndrome or joint hypermobility syndrome
+    reported_in: [PMID:27743500]
+    study_group:
+      id: c2:group/sweden
+      type: StudyGroup
+      label: Singleton births 1997 to 2011 to women with a prior diagnosis of JHS or EDS, Swedish registers
+      member_count: 314
+      characteristics:
+        - {name: disease, values: ["Ehlers-Danlos syndrome, any type", joint hypermobility syndrome], value_operator: OR}
+        - {name: region, values: [Sweden]}
+        - {name: birth year, values: [1997 to 2011]}
+      extensions:
+        - name: case_definition
+          value: Diagnosis of JHS or EDS in the Swedish Patient Register before delivery. Only 62 had EDS.
+    data_items:
+      - id: c2:data/sundelin-preterm
+        type: DataItem
+        subtype: {label: adjusted odds ratio}
+        value: "0.6"
+        confidence_interval:
+          id: c2:data/sundelin-preterm-ci
+          type: DataItem
+          subtype: {label: 95% confidence interval}
+          value: 0.3 to 1.2
+    extensions:
+      - name: comparator_group
+        value: 1,247,864 singleton births to women without a diagnosis of JHS or EDS
+      - name: adjustment
+        value: Maternal age, smoking, parity and year of birth
+      - name: unit_of_analysis
+        value: Singleton births
+      - name: quote_from_abstract
+        value: "preterm birth (adjusted odds ratio = 0.6, 95% confidence interval 0.3-1.2)"
+      - name: quote_from_abstract
+        value: "Examining only women with Ehlers-Danlos syndrome (n = 62)"
+
+# ---------------------------------------------------------------------------
+argument:
+  - id: c2:claim/some-report-worsening
+    type: Statement
+    statement_text: Some women with hypermobile EDS report worse symptoms during pregnancy, after birth and around menstruation.
+    description: A claim about frequency and timing. The new claim dismech could make from this study.
+    proposition:
+      id: c2:prop/some-report-worsening
+      type: Proposition
+      subject: MONDO:0007523
+      predicate: {label: has symptoms that worsen during}
+      object: pregnancy, postpartum period or perimenstrual period
+      qualifier:
+        - {name: population, value: women}
+        - {name: extent, value: a subset}
+    has_evidence_lines:
+      - id: c2:line/asked-directly
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: moderate
+        has_evidence_items:
+          - {id: c2:result/hugon-pregnancy, type: StudyResult}
+          - {id: c2:result/hugon-menstruation, type: StudyResult}
+        description: >-
+          The women were asked this question, and all had hEDS diagnosed by an expert. Moderate
+          because it is one centre, the answers rely on memory, and two of the three
+          percentages have no stated denominator.
+
+  - id: c2:claim/hormones-worsen-symptoms
+    type: Statement
+    statement_text: Hormonal changes worsen the symptoms of hypermobile EDS.
+    description: The causal reading of the same results, and the wording closest to dismech#15950.
+    proposition:
+      id: c2:prop/hormones-worsen-symptoms
+      type: Proposition
+      subject: hormonal changes
+      predicate: {label: exacerbates}
+      object: MONDO:0007523
+    has_evidence_lines:
+      - id: c2:line/timing-only
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: weak
+        has_evidence_items:
+          - {id: c2:result/hugon-pregnancy, type: StudyResult}
+          - {id: c2:result/hugon-menstruation, type: StudyResult}
+        description: >-
+          Timing fits a hormonal cause, and each woman is compared with herself, which removes
+          differences between women. But there is no group without hEDS, so the same pattern could
+          be found in chronic pain generally, and pregnancy changes more than hormones.
+
+  - id: c2:claim/heds-raises-preterm-birth
+    type: Statement
+    statement_text: Hypermobile EDS raises the risk of preterm birth.
+    description: The claim the record-based studies bear on. Not in dismech, and the evidence conflicts.
+    proposition:
+      id: c2:prop/heds-raises-preterm-birth
+      type: Proposition
+      subject: MONDO:0007523
+      predicate: {label: increases risk of}
+      object: preterm birth
+    has_evidence_lines:
+      - id: c2:line/us-databases
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: weak
+        has_evidence_items:
+          - {id: c2:result/spiegel-preterm, type: StudyResult}
+          - {id: c2:result/wright-preterm, type: StudyResult}
+        description: >-
+          Both intervals exclude 1, in different years. Weak for this claim because the group is
+          any EDS, which includes vascular and classical types, and the abstracts give no split. For
+          "any EDS" the same results would be moderate.
+      - id: c2:line/swedish-registers
+        type: EvidenceLine
+        direction_of_evidence_provided: neutral
+        has_evidence_items:
+          - {id: c2:result/sundelin-preterm, type: StudyResult}
+        description: >-
+          The interval from 0.3 to 1.2 includes no effect and a much lower risk, and stops short
+          of the 1.35 and 1.47 found in the US. It does not show an effect, and with 314 births
+          of which 62 were to women with EDS it does not refute one for hEDS either.
+      - id: c2:line/expert-centre
+        type: EvidenceLine
+        direction_of_evidence_provided: disputes
+        strength_of_evidence_provided: weak
+        has_evidence_items:
+          - {id: c2:result/hugon-preterm, type: StudyResult}
+        description: >-
+          The only result for hEDS alone, and the rate is described as similar to the general
+          population. Weak because the text read gives no comparison figure or test, and the
+          percentage does not match the number of deliveries.
+
+# ---------------------------------------------------------------------------
+# What dismech would store. The COHORTSTAT prefix is PROPOSED and does not exist.
+dismech_version:
+  - reference: COHORTSTAT:c2-hugon-pregnancy
+    supports: SUPPORT
+    directness: DIRECT
+    evidence_source: HUMAN_CLINICAL
+    snippet: "hEDS symptoms worsened for 26 % of the women during pregnancy and for 37.6 % during the postpartum period."
+    explanation: >-
+      Supports a claim about how many women report worsening, from patient recall in 386 women
+      with hEDS (PMID:27619482). It does not show that hormones are the cause.
+
+# ---------------------------------------------------------------------------
+gaps:
+  comparator_group: >-
+    No slot. Every odds ratio compares two groups, and StudyResult.study_group holds one. The
+    comparison group and its size are the first thing lost.
+  case_definition: >-
+    Partly covered by StudyGroup.characteristics. "Any EDS by diagnosis code" and "hEDS confirmed
+    by an expert" are different populations, and this decides the strength of three lines. A
+    computable phenotype (code list, version, logic) has no place at all.
+  adjustment: >-
+    No slot. 1.47 is adjusted and 1.35 probably is not, and nothing in the record structure
+    would tell a reader.
+  unit_of_analysis: >-
+    No slot. StudyGroup.member_count counts members, here women in one study, births in another
+    and hospital stays in a third.
+  data_collection: >-
+    Could be supporting_method_types. Kept as an extension because recall, registers and discharge
+    codes need an agreed list of values to be comparable.
+  denominator_not_stated: >-
+    Not a SEPIO gap. A property of the paper that a curator has to be able to record.
+  count_mismatch: >-
+    Not a SEPIO gap. Numbers in the paper that do not add up.
+  quote_from_abstract: >-
+    No slot. Same as C1.
+  quote_from_full_text: >-
+    No slot. The pregnancy result is only in the full text.
+  interval_as_text: >-
+    DataItem.confidence_interval is a DataItem, whose value is a string, so "0.3 to 1.2" cannot
+    be compared with 1 without parsing it.
+  population_mismatch: >-
+    No slot. Three of the four preterm results are about a broader population than the claim.
+    That is written in the rationale of the line. dismech's directness (DIRECT, INDIRECT) could
+    express it, and SEPIO has no equivalent.
+  overlapping_records: >-
+    Checked, no overlap in time. The two US databases cover 1999 to 2014 and 2016 to 2020. They
+    still share the same kind of discharge coding, so an error in how EDS is coded affects both.
+  trinetx_not_used: >-
+    PMID:41572880 (TriNetX, 50,809 patients per cohort) is the closest published analogue of an
+    All of Us or Cosmos analysis. Its abstract has no effect sizes and the full text was not
+    available, so it is left out. Neither case therefore tests small-cell suppression, data
+    versions or restricted access.
+  text_ids: >-
+    Outcomes and "any type" EDS are plain text, because no identifier was checked for them.

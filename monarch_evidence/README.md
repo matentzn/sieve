@@ -29,6 +29,9 @@ the same repo: [`../schema/minimal.yaml`](../schema/minimal.yaml) (Track 1),
 | `examples/mondo-ai/n3-ai-synthesis.yaml` | LLM synthesis — self-reported confidence stored as a score; synthesis that cannot be disputed |
 | `analysis/requirements-matrix.md` | traceability matrix: requirement × example, what is met where, and a suggested order of attack |
 | `analysis/source-model-comparison.md` | side-by-side reading of the three source schemas as they exist today |
+| `cohort/c1-fa-transplant.yaml` | Fanconi anemia - three transplant rates that are not the same quantity, and transplant as a proxy for marrow failure |
+| `cohort/c2-heds-reproductive.yaml` | Hypermobile EDS - reproductive events, conflicting preterm birth studies, and a claim dismech does not have yet |
+| `analysis/cohort-evidence-gaps.md` | what the two cohort cases show: gaps in SEPIO, and draft rules for what a cohort result can argue for |
 
 ## Start here
 

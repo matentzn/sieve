@@ -1,0 +1,436 @@
+id: C1
+title: Transplant in Fanconi anemia - four cohorts, three transplant rates that are not the same quantity, and a treatment used as a proxy for a phenotype
+source:
+  repo: dismech
+  path: kb/disorders/Fanconi_Anemia.yaml
+  commit: edf2e956026
+  entity: "phenotypes[Pancytopenia] + treatments[Hematopoietic Stem Cell Transplantation (HSCT)]"
+  issue: https://github.com/monarch-initiative/dismech/issues/15950
+
+summary: >-
+  dismech#15950 asks how to represent "some percent of FA patients by a certain age will have
+  the bone marrow transplant". That number is published: 43% by age 48, estimated in the
+  presence of competing risks (PMID:12393424). Two other cohorts report 53% and 20%, as plain
+  proportions of everyone in the cohort. The three cannot be averaged or compared. Two of the
+  four papers also define marrow failure partly by transplant, so the transplant rate and the
+  marrow failure rate are not independent measurements. dismech cites three of the four papers,
+  but not the one that has the number the issue asks for, and none of the transplant rates.
+
+# ---------------------------------------------------------------------------
+as_is:
+  phenotype_context:
+    notes: Over 80% of FA patients develop bone marrow failure.
+    frequency: VERY_FREQUENT
+    evidence:
+      - reference: PMID:31558676
+        reference_title: "Characterization and genotype-phenotype correlation of patients with Fanconi anemia in a multi-ethnic population."
+        supports: SUPPORT
+        evidence_source: HUMAN_CLINICAL
+        snippet: "82% of the patients developed BMF"
+        explanation: Israeli cohort quantifies BMF prevalence at 82%.
+  treatment:
+    name: Hematopoietic Stem Cell Transplantation (HSCT)
+    description: The only curative treatment for the hematologic manifestations of FA, using reduced-intensity conditioning regimens due to patient sensitivity to chemotherapy and radiation.
+    evidence:
+      - reference: PMID:20301575
+        reference_title: "Fanconi Anemia."
+        supports: SUPPORT
+        evidence_source: HUMAN_CLINICAL
+        snippet: hematopoietic stem cell transplantation (HSCT) is the only curative therapy for the hematologic manifestations of FA
+
+# ---------------------------------------------------------------------------
+documents:
+  - id: PMID:12393424
+    type: Document
+    pmid: "12393424"
+    doi: 10.1182/blood-2002-05-1498
+    title: Cancer incidence in persons with Fanconi anemia.
+    description: Abstract read. Has an erratum (Blood 2003;101:2136) that was not available to check.
+  - id: PMID:31558676
+    type: Document
+    pmid: "31558676"
+    doi: 10.3324/haematol.2019.222877
+    title: Characterization and genotype-phenotype correlation of patients with Fanconi anemia in a multi-ethnic population.
+    description: Full text read. The 2025 erratum (PMID:39744859) changes the genetics results only.
+  - id: PMID:31990462
+    type: Document
+    pmid: "31990462"
+    doi: 10.24953/turkjped.2019.04.002
+    title: "Fanconi anemia: a single center experience of a large cohort."
+    description: Abstract read.
+  - id: PMID:35417938
+    type: Document
+    pmid: "35417938"
+    doi: 10.3324/haematol.2021.279981
+    title: "Genotype-phenotype and outcome associations in patients with Fanconi anemia: the National Cancer Institute cohort."
+    description: Full text read, without the online supplement.
+
+# ---------------------------------------------------------------------------
+results:
+  - id: c1:result/rosenberg-transplant-by-48
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:12393424]
+    study_group:
+      id: c1:group/rosenberg
+      type: StudyGroup
+      label: Retrospective cohort of North American patients with Fanconi anemia
+      member_count: 145
+      characteristics:
+        - {name: disease, values: [MONDO:0019391]}
+        - {name: region, values: [North America]}
+    data_items:
+      - id: c1:data/rosenberg-transplant-by-48
+        type: DataItem
+        subtype: {label: cumulative incidence}
+        value: "43"
+        unit: {label: percent}
+        extensions:
+          - {name: time_horizon, value: birth to 48 years of age}
+          - name: competing_risks
+            value: acute myeloid leukemia; solid tumor; death from bone marrow failure
+          - name: endpoint_definition
+            value: Bone marrow transplantation for marrow complications, as the first major adverse outcome
+    extensions:
+      - name: quote_from_abstract
+        value: "The cumulative incidence to age 48 was 10% for leukemia, 11% for death from marrow failure, 29% for a solid tumor, and 43% for BMT."
+      - name: quote_from_abstract
+        value: "We also estimated the cumulative incidence of each adverse event in the presence of the competing risks."
+
+  - id: c1:result/steinberg-transplant
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:31558676]
+    study_group: &israel
+      id: c1:group/israel
+      type: StudyGroup
+      label: Israeli inherited bone marrow failure registry, patients with Fanconi anemia
+      member_count: 111
+      characteristics:
+        - {name: disease, values: [MONDO:0019391]}
+        - {name: region, values: [Israel]}
+      extensions:
+        - name: case_definition
+          value: Abnormal chromosomal breakage test and/or biallelic mutations in a known FA gene
+    data_items:
+      - id: c1:data/steinberg-transplant
+        type: DataItem
+        subtype: {label: proportion of cohort}
+        value: "53"
+        unit: {label: percent}
+        component_data_item:
+          - {id: c1:data/steinberg-transplant-n, type: DataItem, subtype: {label: numerator}, value: "59"}
+          - {id: c1:data/steinberg-transplant-d, type: DataItem, subtype: {label: denominator}, value: "111"}
+        extensions:
+          - {name: follow_up, value: "median 15 years, range 0.1 to 49"}
+      - id: c1:data/steinberg-transplant-for-failure
+        type: DataItem
+        subtype: {label: count transplanted for bone marrow failure}
+        value: "44"
+      - id: c1:data/steinberg-transplant-for-leukemia
+        type: DataItem
+        subtype: {label: count transplanted for MDS or leukemia}
+        value: "15"
+    extensions:
+      - name: quote_from_abstract
+        value: "53% underwent hematopoietic stem-cell transplantation"
+      - name: quote_from_full_text
+        value: "Approximately half of the patients with FA in the registry (n=59) underwent a HSCT"
+      - name: quote_from_full_text
+        value: "Indication for HSCT was MDS/leukemia in 15 patients; the rest (n=44) were transplanted due to BMF."
+
+  - id: c1:result/steinberg-marrow-failure
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:31558676]
+    study_group: *israel
+    data_items:
+      - id: c1:data/steinberg-marrow-failure
+        type: DataItem
+        subtype: {label: proportion of cohort}
+        value: "82"
+        unit: {label: percent}
+        extensions:
+          - {name: follow_up, value: "median 15 years, range 0.1 to 49"}
+          - name: endpoint_definition
+            value: >-
+              Any one of: transplant for a non-malignant indication, transfusion dependence, or at
+              least one cytopenia below a stated threshold. The 44 patients transplanted for marrow
+              failure are therefore counted in the 82% by definition.
+    extensions:
+      - name: quote_from_full_text
+        value: "In our cohort, 82% of the patients developed BMF, of which 18% fit criteria for severe BMF."
+      - name: quote_from_full_text
+        value: "BMF was defined by one of these criteria: a patient who underwent hematopoietic stem cell transplantation (HSCT) for a non-malignant indication, transfusion dependence or at least one cytopenia"
+
+  - id: c1:result/kesici-transplant
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:31990462]
+    study_group: &turkey
+      id: c1:group/turkey
+      type: StudyGroup
+      label: Patients with Fanconi anemia followed at one centre in Ankara, charts reviewed 35 years back
+      member_count: 175
+      characteristics:
+        - {name: disease, values: [MONDO:0019391]}
+        - {name: region, values: [Turkey]}
+    data_items:
+      - id: c1:data/kesici-transplant
+        type: DataItem
+        subtype: {label: proportion of cohort}
+        value: "20"
+        unit: {label: percent}
+        component_data_item:
+          - {id: c1:data/kesici-transplant-n, type: DataItem, subtype: {label: numerator}, value: "35"}
+          - {id: c1:data/kesici-transplant-d, type: DataItem, subtype: {label: denominator}, value: "175"}
+        extensions:
+          - {name: follow_up, value: Not given in the abstract. The chart review spans 35 years.}
+    extensions:
+      - name: quote_from_abstract
+        value: "Of 175 patients, 35 (20%) underwent hematopoietic stem cell transplantation."
+
+  - id: c1:result/kesici-marrow-failure
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:31990462]
+    study_group: *turkey
+    data_items:
+      - id: c1:data/kesici-marrow-failure
+        type: DataItem
+        subtype: {label: proportion of cohort}
+        value: "95.4"
+        unit: {label: percent}
+        component_data_item:
+          - {id: c1:data/kesici-marrow-failure-n, type: DataItem, subtype: {label: numerator}, value: "167"}
+          - {id: c1:data/kesici-marrow-failure-d, type: DataItem, subtype: {label: denominator}, value: "175"}
+        extensions:
+          - {name: follow_up, value: Not given in the abstract. The chart review spans 35 years.}
+    extensions:
+      - name: quote_from_abstract
+        value: "Of the 175 patients 167 (95.4%) developed bone marrow failure during follow-up"
+
+  - id: c1:result/kesici-deaths
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:31990462]
+    study_group:
+      id: c1:group/turkey-transplanted
+      type: StudyGroup
+      label: Transplanted patients
+      member_count: 35
+      is_subset_of: [*turkey]
+    data_items:
+      - id: c1:data/kesici-deaths-transplanted
+        type: DataItem
+        subtype: {label: proportion of group}
+        value: "31.4"
+        unit: {label: percent}
+        component_data_item:
+          - {id: c1:data/kesici-deaths-transplanted-n, type: DataItem, subtype: {label: numerator}, value: "11"}
+          - {id: c1:data/kesici-deaths-transplanted-d, type: DataItem, subtype: {label: denominator}, value: "35"}
+    extensions:
+      - name: comparator_group
+        value: >-
+          131 patients not transplanted, of whom 83 (63.4%) died. 35 and 131 add up to 166, not
+          175. The abstract does not account for the other nine patients.
+      - name: adjustment
+        value: None reported in the abstract. Age and time from diagnosis to transplant are not taken into account.
+      - name: quote_from_abstract
+        value: "Fatality rate among patients who underwent hematopoietic stem cell transplantation was 31.4% (11/35) and fatality rate among other patients was 63.4% (83/131; p < 0.05)."
+
+  - id: c1:result/altintas-severe-marrow-failure
+    type: StudyResult
+    focus: MONDO:0019391
+    reported_in: [PMID:35417938]
+    study_group:
+      id: c1:group/nci
+      type: StudyGroup
+      label: National Cancer Institute inherited bone marrow failure cohort, patients with Fanconi anemia
+      member_count: 203
+      characteristics:
+        - {name: disease, values: [MONDO:0019391]}
+        - {name: enrolment, values: [January 2002 to November 2020]}
+    data_items:
+      - id: c1:data/altintas-severe-marrow-failure
+        type: DataItem
+        subtype: {label: cumulative incidence}
+        value: "70.4"
+        unit: {label: percent}
+        extensions:
+          - {name: time_horizon, value: birth to 70 years of age}
+          - {name: competing_risks, value: leukemia; solid tumor}
+          - name: endpoint_definition
+            value: Severe bone marrow failure leading to transplant or death, as the first adverse event
+    extensions:
+      - name: quote_from_full_text
+        value: "By the age of 70, the cumulative incidences of severe BMF, solid tumors and leukemia were 70.4%, 19.8% and 6.5%, respectively, in the combined cohort"
+      - name: quote_from_full_text
+        value: "A competing risk analysis for cumulative incidences of first adverse events (BMF leading to HCT or death, leukemia or solid tumors) was performed"
+
+# ---------------------------------------------------------------------------
+argument:
+  - id: c1:claim/marrow-failure-very-frequent
+    type: Statement
+    statement_text: Bone marrow failure is very frequent in Fanconi anemia (80% to 99% of patients).
+    description: The claim dismech already makes, as frequency VERY_FREQUENT.
+    proposition:
+      id: c1:prop/marrow-failure-very-frequent
+      type: Proposition
+      subject: MONDO:0019391
+      predicate: {label: has phenotype}
+      object: bone marrow failure
+      qualifier:
+        - {name: frequency, value: very frequent}
+    has_evidence_lines:
+      - id: c1:line/observed-marrow-failure
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: strong
+        has_evidence_items:
+          - {id: c1:result/kesici-marrow-failure, type: StudyResult}
+          - {id: c1:result/steinberg-marrow-failure, type: StudyResult}
+        description: >-
+          Two separate national cohorts observed marrow failure directly, in 95.4% and 82% of
+          patients. Both are above the 80% threshold.
+      - id: c1:line/severe-marrow-failure
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: moderate
+        has_evidence_items:
+          - {id: c1:result/altintas-severe-marrow-failure, type: StudyResult}
+        description: >-
+          70.4% is below the threshold, but it counts only failure severe enough to lead to
+          transplant or death, and only as the first event. It is a lower bound for marrow
+          failure of any severity, so it does not dispute the claim.
+      - id: c1:line/transplant-as-proxy
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: weak
+        has_evidence_items:
+          - {id: c1:result/steinberg-transplant, type: StudyResult}
+          - {id: c1:result/kesici-transplant, type: StudyResult}
+        description: >-
+          A transplant for marrow failure implies marrow failure, but its absence implies nothing.
+          In the Turkish cohort 95.4% had marrow failure and 20% were transplanted. In the Israeli
+          cohort 15 of 59 transplants were for MDS or leukemia. This line adds nothing to
+          observed-marrow-failure, because it uses the same patients.
+
+  - id: c1:claim/transplant-by-48
+    type: Statement
+    statement_text: An estimated 43% of patients with Fanconi anemia have a bone marrow transplant for marrow complications as their first major adverse outcome by age 48.
+    description: The statistic dismech#15950 asks for. Not in dismech.
+    proposition:
+      id: c1:prop/transplant-by-48
+      type: Proposition
+      subject: MONDO:0019391
+      predicate: {label: is treated with}
+      object: NCIT:C15431
+      qualifier:
+        - {name: cumulative incidence, value: 43 percent}
+        - {name: age, value: up to 48 years}
+    has_evidence_lines:
+      - id: c1:line/direct-estimate
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: moderate
+        has_evidence_items:
+          - {id: c1:result/rosenberg-transplant-by-48, type: StudyResult}
+        description: >-
+          The study estimates exactly this quantity with a suitable method. Moderate because it is
+          one cohort of 145 patients, the abstract gives no confidence interval, and the data
+          predate 2003.
+      - id: c1:line/other-transplant-rates
+        type: EvidenceLine
+        direction_of_evidence_provided: neutral
+        has_evidence_items:
+          - {id: c1:result/steinberg-transplant, type: StudyResult}
+          - {id: c1:result/kesici-transplant, type: StudyResult}
+        description: >-
+          53% and 20% are shares of everyone in the cohort, whatever their age at last follow-up,
+          and the Israeli figure includes transplants for leukemia. They neither confirm nor
+          contradict an estimate for age 48.
+
+  - id: c1:claim/transplant-improves-survival
+    type: Statement
+    statement_text: Hematopoietic stem cell transplantation improves survival in Fanconi anemia.
+    description: >-
+      Not a claim dismech makes. It is here because the Turkish paper draws it from cohort counts,
+      which makes it the test of the draft rule on causal claims.
+    proposition:
+      id: c1:prop/transplant-improves-survival
+      type: Proposition
+      subject: NCIT:C15431
+      predicate: {label: improves}
+      object: survival in Fanconi anemia
+    has_evidence_lines:
+      - id: c1:line/deaths-by-transplant
+        type: EvidenceLine
+        direction_of_evidence_provided: supports
+        strength_of_evidence_provided: weak
+        has_evidence_items:
+          - {id: c1:result/kesici-deaths, type: StudyResult}
+        description: >-
+          Fewer transplanted patients died (31.4% against 63.4%). A patient has to live long enough
+          to be transplanted, the abstract reports no adjustment, and nine patients are missing
+          from the comparison. The difference could arise without any effect of transplant.
+
+# ---------------------------------------------------------------------------
+# What dismech would store. The COHORTSTAT prefix is PROPOSED and does not exist.
+dismech_version:
+  - reference: COHORTSTAT:c1-rosenberg-transplant-by-48
+    supports: SUPPORT
+    directness: DIRECT
+    evidence_source: HUMAN_CLINICAL
+    snippet: "The cumulative incidence to age 48 was 10% for leukemia, 11% for death from marrow failure, 29% for a solid tumor, and 43% for BMT."
+    explanation: >-
+      Estimate for 145 North American patients in the presence of competing risks (PMID:12393424).
+      Not comparable with the crude proportions reported by other cohorts.
+
+# ---------------------------------------------------------------------------
+gaps:
+  time_horizon: >-
+    No slot. "43%" means nothing without "by age 48". DataItem has a value and a unit, and
+    nothing for the time or age the value refers to.
+  competing_risks: >-
+    No slot. Whether other outcomes were allowed for decides whether two incidences can be
+    compared. It could be a Method in specified_by, but a consumer could not query it there.
+  follow_up: >-
+    No slot. A crude proportion depends on how long people were watched. The Turkish abstract
+    does not say.
+  endpoint_definition: >-
+    No slot. The four papers define marrow failure in at least two ways, and two of them include
+    transplant in the definition. Without this, 82% and 70.4% look like a disagreement.
+  case_definition: >-
+    Partly covered by StudyGroup.characteristics, which holds name and value pairs. A definition
+    with alternatives and tests does not fit in them.
+  comparator_group: >-
+    No slot. StudyResult.study_group holds one group, and the comparison of deaths needs two.
+    See C2, where every odds ratio has the same problem.
+  adjustment: >-
+    No slot. An unadjusted comparison looks the same as an adjusted one.
+  quote_from_abstract: >-
+    No slot. dismech and the minimal schema require a verbatim quote, and StudyResult has
+    nowhere to put one.
+  quote_from_full_text: >-
+    No slot. The name says which part was read, because some results are only in the full text.
+  evidence_items_by_reference: >-
+    A line has to contain its evidence as objects. Two claims here use the same result, so the
+    records put a stub with id and type in the line. That validates, but nothing in SEPIO says a
+    stub is a reference, or checks that its target exists.
+  extension_values: >-
+    The description of Extension.value allows any primitive or structured object, but the slot
+    has no range, so it falls back to string. Structured values such as a comparison group with
+    a count had to be written as text.
+  shared_patients_between_lines: >-
+    No slot. The transplant and marrow failure rates from one paper come from the same patients.
+    SIEVE has independence_cluster for this and SEPIO has nothing.
+  shared_patients_between_studies: >-
+    Unresolved. The 2003 and NCI papers share an author, and the NCI cohort enrolled from January
+    2002, after most of the 2003 work. The NCI paper cites the 2003 one for its method. Neither
+    text says whether anyone is in both.
+  neutral_has_no_strength: >-
+    A neutral line is written without a strength. SEPIO does not say whether that is intended.
+  text_ids: >-
+    "bone marrow failure" and "survival in Fanconi anemia" are plain text, because no identifier
+    was checked for them.
