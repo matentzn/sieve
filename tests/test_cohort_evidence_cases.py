@@ -1,5 +1,8 @@
 """The two cohort-statistics cases validate against the SEPIO core and hide nothing.
 
+The records nest objects so that they can be read top to bottom. The core links objects
+by id, so the tests lift every nested object out and validate it as its own class.
+
 ``monarch_evidence/cohort/*.yaml`` writes published cohort statistics as SEPIO
 ``StudyResult`` objects and argues from them with ``EvidenceLine`` objects. Whatever
 SEPIO has no slot for goes into ``extensions``, and every extension name has to be
@@ -10,7 +13,8 @@ from pathlib import Path
 
 import pytest
 import yaml
-from linkml.validator import validate
+from linkml.validator import Validator
+from linkml.validator.plugins import JsonschemaValidationPlugin
 from linkml_runtime import SchemaView
 
 ROOT = Path(__file__).parent.parent
@@ -26,7 +30,7 @@ by_case = pytest.mark.parametrize("path", CASES, ids=lambda p: p.stem)
 def core():
     sv = SchemaView(str(ROOT / "schema" / "sepio_core.yaml"))
     sv.merge_imports()
-    return sv.schema
+    return Validator(sv.schema, validation_plugins=[JsonschemaValidationPlugin(closed=True)])
 
 
 def _load(path):
@@ -42,6 +46,24 @@ def _walk(value):
     elif isinstance(value, list):
         for v in value:
             yield from _walk(v)
+
+
+def _lift(value, found):
+    """Return ``value`` with every identified object replaced by its id and added to ``found``.
+
+    >>> found = []
+    >>> _lift([{"id": "l1", "type": "EvidenceLine", "has_evidence_items": ["r1"]}], found), len(found)
+    (['l1'], 1)
+    """
+    if isinstance(value, list):
+        return [_lift(v, found) for v in value]
+    if not isinstance(value, dict):
+        return value
+    flat = {k: _lift(v, found) for k, v in value.items()}
+    if "id" not in flat:
+        return flat
+    found.append(flat)
+    return flat["id"]
 
 
 def _extensions(obj):
@@ -64,9 +86,13 @@ def test_sections(path):
 @by_case
 @pytest.mark.parametrize("section,cls", [("documents", "Document"), ("results", "StudyResult"), ("argument", "Statement")])
 def test_validates_against_sepio_core(path, section, cls, core):
-    for obj in _load(path)[section]:
-        messages = [r.message for r in validate(obj, core, cls).results]
-        assert messages == [], obj["id"]
+    records = _load(path)[section]
+    assert {r["type"] for r in records} == {cls}
+    found = []
+    _lift(records, found)
+    assert len(found) >= len(records)
+    for obj in found:
+        assert [r.message for r in core.validate(obj, obj["type"]).results] == [], obj["id"]
 
 
 @by_case
@@ -81,7 +107,7 @@ def test_ids_are_unique(path):
 def test_lines_point_at_results(path):
     record = _load(path)
     results = {r["id"] for r in record["results"]}
-    used = {item["id"] for line in _lines(record) for item in line["has_evidence_items"]}
+    used = {item for line in _lines(record) for item in line["has_evidence_items"]}
     assert used <= results
     assert results <= used, f"results no argument uses: {sorted(results - used)}"
 
