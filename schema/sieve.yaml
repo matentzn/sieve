@@ -40,7 +40,11 @@ description: 'SIEVE is a profile of the SEPIO core information model. It refines
 
   `annotations.sepio_derivation_type` says how each element relates to the core: reused,
 
-  refined, specialized, extension or deviation.'
+  refined, specialized, derived, extension or deviation. `status` is the maturity in the
+
+  SEPIO framework''s terms (Exploratory, Draft, ...), and `implements` names the core class
+
+  a class conforms to.'
 license: Apache Software License 2.0
 see_also:
 - https://github.com/matentzn/sieve
@@ -176,6 +180,8 @@ classes:
     definition_uri: sieve:Entity
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:Entity
   EvidenceItem:
     description: A discrete piece of information that can be interpreted as evidence in assessing the
       validity of a Proposition.
@@ -202,6 +208,8 @@ classes:
     definition_uri: sieve:EvidenceItem
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:EvidenceItem
   DataSource:
     description: An entity from which information can be retrieved, extracted, or curated for use in another
       system or collection of information.
@@ -226,6 +234,8 @@ classes:
     definition_uri: sieve:DataSource
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:DataSource
   InformationEntity:
     description: An abstract (non-physical) entity that is about something - representing the underlying
       'information content' conveyed by physical or digital information artifacts like books, web pages,
@@ -470,6 +480,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:InformationEntity
     definition_uri: sieve:InformationEntity
+    implements:
+    - sepio-model:InformationEntity
   Method:
     description: A set of instructions that specify how to achieve some objective.
     title: Method
@@ -505,6 +517,7 @@ classes:
         description: The version of the method.
         annotations:
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: PROV.INTERP.METHODS PROV.SA.METHODS PROV.ENCODING.METHODS
@@ -512,6 +525,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:Method
     definition_uri: sieve:Method
+    implements:
+    - sepio-model:Method
   Document:
     description: A collection of information, usually in a text-based or graphic human-readable form,
       intended to be read and understood together as a whole.
@@ -609,6 +624,7 @@ classes:
           requirements: PROV.EI.GENERATION_CONTEXT
           decisions: D-056 D-058
           sepio_derivation_type: extension
+        status: Draft
       reports_study:
         range: string
         description: Key of the underlying study, family or cohort. Publications that share a key report
@@ -617,6 +633,7 @@ classes:
           requirements: EINT.GROUPING
           decisions: D-046
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: EI.DOCUMENT.SCIENTIFIC_PUBLICATION EI.DOCUMENT.GUIDELINE EI.CUSTOM.001
@@ -651,6 +668,8 @@ classes:
           page, record_retrieval_sources gives the date accessed.'
     class_uri: sepio-model:Document
     definition_uri: sieve:Document
+    implements:
+    - sepio-model:Document
   TextPassage:
     description: An InformationEntity representing a bounded sequence of characters reproduced from the
       source text.
@@ -783,6 +802,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:TextPassage
     definition_uri: sieve:TextPassage
+    implements:
+    - sepio-model:TextPassage
   DataItem:
     description: An InformationEntity representing an individual piece of data, generated or acquired
       through methods which reliably produce truthful information about something.
@@ -885,6 +906,8 @@ classes:
     definition_uri: sieve:DataItem
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:DataItem
   DataRecord:
     description: An InformationEntity representing a discrete collection of related information organized
       and maintained as a structured record within a dataset or information system.
@@ -1028,6 +1051,7 @@ classes:
           requirements: PROV.EI.GENERATION_CONTEXT
           decisions: D-056 D-058
           sepio_derivation_type: extension
+        status: Draft
       obsolete_in_source:
         range: boolean
         description: The record is obsolete in the release it was read from.
@@ -1035,6 +1059,7 @@ classes:
           requirements: EI.COMPOSITE.EXTERNAL_RECORD
           decisions: D-010
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: EI.COMPOSITE.EXTERNAL_RECORD
@@ -1042,6 +1067,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:DataRecord
     definition_uri: sieve:DataRecord
+    implements:
+    - sepio-model:DataRecord
   DataSet:
     description: A collection of related data items or records that are organized together in a common
       format or structure, to enable their computational manipulation as a unit.
@@ -1120,6 +1147,7 @@ classes:
         annotations:
           requirements: PROV.RETRIEVAL.SOURCE_SYSTEM
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: PROV.RETRIEVAL.SOURCE_SYSTEM PROV.EI.RETRIEVAL_SOURCE
@@ -1127,6 +1155,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:DataSet
     definition_uri: sieve:DataSet
+    implements:
+    - sepio-model:DataSet
   InformationResource:
     description: A system that provides access to information for retrieval and use. Typically, such a
       system includes one or more databases and a supporting ecosystem of services and interfaces through
@@ -1266,6 +1296,7 @@ classes:
         description: CURIE prefixes whose records belong to this resource.
         annotations:
           sepio_derivation_type: extension
+        status: Draft
       default_role:
         range: ResourceRoleEnum
         required: true
@@ -1275,6 +1306,7 @@ classes:
           requirements: PROV.RETRIEVAL.SOURCE_ROLE
           decisions: D-063 D-067
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: PROV.EI.AGENT PROV.EI.QUALITY PROV.RETRIEVAL.SOURCE_ROLE EINT.SOURCE_ONLY EINT.GROUPING
@@ -1282,6 +1314,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:InformationResource
     definition_uri: sieve:InformationResource
+    implements:
+    - sepio-model:InformationResource
   Activity:
     description: An action or set of actions performed by an agent, that occurs over a period of time.
       Activities may use, generate, modify, move, or destroy one or more entities.
@@ -1355,6 +1389,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:Activity
     definition_uri: sieve:Activity
+    implements:
+    - sepio-model:Activity
   Contribution:
     description: An action or actions taken by a particular agent in the creation, modification, assessment,
       or deprecation of some entity (e.g. a Statement, EvidenceLine, DataSet, publication, etc.).
@@ -1428,6 +1464,8 @@ classes:
         - 'SIEVE: Guideline, SOP, workflow or prompt version followed.'
     class_uri: sepio-model:Contribution
     definition_uri: sieve:Contribution
+    implements:
+    - sepio-model:Contribution
   Agent:
     description: An autonomous actor (person, organization, or software agent) that bears some form of
       responsibility for an activity taking place,  for the existence of an entity, or for another agent's
@@ -1473,6 +1511,7 @@ classes:
           requirements: PROV.SA.AGENT
           decisions: D-050
           sepio_derivation_type: extension
+        status: Draft
       model_name:
         range: string
         description: LLM model identifier (AI agents).
@@ -1480,6 +1519,7 @@ classes:
           requirements: PROV.INTERP.AGENT
           decisions: D-050
           sepio_derivation_type: extension
+        status: Draft
       members:
         range: Agent
         multivalued: true
@@ -1487,6 +1527,7 @@ classes:
         annotations:
           decisions: D-046
           sepio_derivation_type: extension
+        status: Draft
       identity_known:
         range: boolean
         ifabsent: 'true'
@@ -1497,6 +1538,7 @@ classes:
           requirements: PROV.INTERP.AGENT
           decisions: D-049 D-051
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT PROV.SA.AGENT PROV.RETRIEVAL.AGENT
@@ -1518,6 +1560,8 @@ classes:
           to one.'
     class_uri: sepio-model:Agent
     definition_uri: sieve:Agent
+    implements:
+    - sepio-model:Agent
   Statement:
     description: A claim of purported truth as made by a particular agent, on a particular occasion. Statements
       may be used to simply put forth a possible fact (i.e. a 'proposition') as true, or to provide a
@@ -1774,7 +1818,7 @@ classes:
           the sources from which evidence was obtained are known or represented, use evidence_sources
           instead.
         - 'SIEVE: Direct claim-to-item links with no interpretation. Items are nested in full, as in a
-          line.'
+          line, and held to the same claim-evidence matrix. They never enter the score.'
         status: Draft
         range: EvidenceItem
         required: false
@@ -1818,6 +1862,7 @@ classes:
           requirements: PROV.ASSERTION.CONFIDENCE_SCORE EINT.NUMERICAL_STRENGTH
           decisions: D-047 D-048 D-063
           sepio_derivation_type: extension
+        status: Draft
       generation_context:
         range: Coding
         multivalued: true
@@ -1829,6 +1874,7 @@ classes:
           requirements: PROV.EI.GENERATION_CONTEXT
           decisions: D-056 D-058
           sepio_derivation_type: extension
+        status: Draft
       review_state:
         range: ReviewStateEnum
         description: Where the claim is in the curation workflow (distinct from the decision outcome).
@@ -1837,6 +1883,7 @@ classes:
           requirements: C006
           decisions: D-011 D-017 D-024 D-053
           sepio_derivation_type: extension
+        status: Draft
       assertion_decisions:
         range: AssertionDecisionActivity
         multivalued: true
@@ -1848,6 +1895,7 @@ classes:
           requirements: EINT.REQUIRED PROV.ASSERTION.DATE EINT.CONTRADICTION
           decisions: D-045 D-053 D-064
           sepio_derivation_type: extension
+        status: Draft
       origin:
         range: OriginActivity
         multivalued: true
@@ -1858,6 +1906,7 @@ classes:
           requirements: C001 C002 PROV.RETRIEVAL.AGENT PROV.RETRIEVAL.SOURCE_SYSTEM PROV.RETRIEVAL.DATE
           decisions: D-030 D-031
           sepio_derivation_type: extension
+        status: Draft
       proposing_channel:
         range: ProposingChannelEnum
         description: The channel that proposed the claim. Together with the claim type it selects the
@@ -1866,6 +1915,7 @@ classes:
           requirements: PROV.RETRIEVAL.AGENT
           decisions: D-063
           sepio_derivation_type: extension
+        status: Draft
       own_log_odds:
         range: float
         description: The claim's log-odds L from its own evidence only, frozen at this packet version.
@@ -1874,12 +1924,14 @@ classes:
           requirements: EINT.CONTRADICTION
           decisions: D-069
           sepio_derivation_type: extension
+        status: Draft
       log_odds_basis:
         range: LogOddsBasisEnum
         description: Where own_log_odds comes from. Required with it (profile check).
         annotations:
           decisions: D-069
           sepio_derivation_type: extension
+        status: Draft
       log_odds_source_packet:
         range: string
         description: '"packet-id@version" own_log_odds was taken from. Provenance text only, not a reference;
@@ -1887,6 +1939,7 @@ classes:
         annotations:
           decisions: D-069 D-051
           sepio_derivation_type: extension
+        status: Draft
     annotations:
       tier: foundation
       requirements: CS.REIFIED_OBJECT RCS.STRUCTURED_STATEMENT RCS.STRUCTURED_PROPOSITION EINT.REQUIRED
@@ -2015,6 +2068,8 @@ classes:
     annotations:
       sepio_derivation_type: reused
       sepio_omitted_slots: study_group
+    implements:
+    - sepio-model:StudyResult
   EvidenceLine:
     description: An independent, evidence-based argument that may support or refute the validity of a
       specific proposition. The strength and direction of this argument are based on an interpretation
@@ -2089,8 +2144,10 @@ classes:
         - Use evidence_item_sources for sources from which relevant evidence items were obtained when
           individual items are not represented.
         - 'SIEVE: Nested in full: prior claims, records, passages, computed scores, other lines, and the
-          ClaimResolutionResult of a claim or passage in the same line. An item that several lines use
-          is copied into each under the same id. No maximum: granularity is parked (D-046).'
+          ClaimResolutionResult of a claim, passage or record in the same line. A line needs an item other
+          than a resolution result, or a source; only a person''s own judgement or a line flagged NO_SOURCE_CITED
+          may have neither (profile check). An item that several lines use is copied into each under the
+          same id. No maximum: granularity is parked (D-046).'
         status: Draft
         range: EvidenceItem
         required: false
@@ -2187,6 +2244,7 @@ classes:
           requirements: PROV.INTERP.AGENT EINT.REQUIRED
           decisions: D-044 D-046
           sepio_derivation_type: extension
+        status: Draft
       computed_by_rule:
         range: AggregationRuleMethod
         description: The per-claim-type rule (and version) that assigned the strength. Required for rule-based
@@ -2195,6 +2253,7 @@ classes:
           requirements: PROV.INTERP.METHODS EINT.DISTINCT_MODELS
           decisions: D-048 D-054
           sepio_derivation_type: extension
+        status: Draft
       validity:
         range: LineValidityEnum
         ifabsent: string(VALID)
@@ -2203,15 +2262,18 @@ classes:
           requirements: EINT.FLAT_COLLAPSE
           decisions: D-052
           sepio_derivation_type: extension
+        status: Draft
       status_changes:
         range: LineStatusChangeActivity
         multivalued: true
         inlined_as_list: true
-        description: Invalidations and supersessions, with who, when and why.
+        description: Invalidations and supersessions, with who, when and why. Required on an invalidated
+          line (profile check).
         annotations:
           requirements: EINT.FLAT_COLLAPSE
           decisions: D-050 D-052
           sepio_derivation_type: extension
+        status: Draft
       supersedes:
         range: EvidenceLine
         multivalued: true
@@ -2220,6 +2282,7 @@ classes:
         annotations:
           decisions: D-052
           sepio_derivation_type: extension
+        status: Draft
       confidence:
         range: float
         minimum_value: 0
@@ -2231,6 +2294,7 @@ classes:
           requirements: PROV.SA.CONFIDENCE_SCORE
           decisions: D-050 D-062 D-063
           sepio_derivation_type: extension
+        status: Draft
       confidence_basis:
         range: ConfidenceBasisEnum
         description: Required whenever confidence is given.
@@ -2238,6 +2302,7 @@ classes:
           requirements: PROV.SA.CONFIDENCE_SCORE
           decisions: D-062
           sepio_derivation_type: extension
+        status: Draft
       data_quality_flags:
         range: DataQualityFlagEnum
         multivalued: true
@@ -2245,6 +2310,7 @@ classes:
         annotations:
           decisions: D-050 D-062 D-063
           sepio_derivation_type: extension
+        status: Draft
       independence_cluster:
         range: string
         description: The independence cluster the aggregation rule assigned the line to. Only the strongest
@@ -2253,6 +2319,7 @@ classes:
           requirements: EINT.GROUPING
           decisions: D-046 D-063
           sepio_derivation_type: extension
+        status: Draft
       date_attached:
         range: date
         description: When the evidence was first attached to the claim.
@@ -2260,6 +2327,7 @@ classes:
           requirements: PROV.RETRIEVAL.DATE
           decisions: D-030 D-067
           sepio_derivation_type: extension
+        status: Draft
       last_confirmed:
         range: date
         description: When the evidence was last confirmed against a source release.
@@ -2267,6 +2335,7 @@ classes:
           requirements: PROV.RETRIEVAL.DATE
           decisions: D-031 D-067
           sepio_derivation_type: extension
+        status: Draft
       last_confirmed_against:
         range: DataSet
         description: The release the evidence was last confirmed against.
@@ -2274,6 +2343,7 @@ classes:
           requirements: PROV.RETRIEVAL.DATE PROV.RETRIEVAL.SOURCE_SYSTEM
           decisions: D-031
           sepio_derivation_type: extension
+        status: Draft
     mixins:
     - EvidenceItem
     annotations:
@@ -2310,6 +2380,8 @@ classes:
     definition_uri: sieve:Utility
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:Utility
   Coding:
     description: A structured representation of a code for a defined concept in a terminology or code
       system.
@@ -2361,6 +2433,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:Coding
     definition_uri: sieve:Coding
+    implements:
+    - sepio-model:Coding
   Extension:
     description: A data structure that allows custom attributes to be defined for an Entity, to capture
       information unique to a given content provider, or not currently supported by the core specification.
@@ -2402,6 +2476,8 @@ classes:
     definition_uri: sieve:Extension
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:Extension
   TextLocation:
     description: A structure specifying the position or location of a passage of text within a source.
     title: Text Location
@@ -2504,6 +2580,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:TextLocation
     definition_uri: sieve:TextLocation
+    implements:
+    - sepio-model:TextLocation
   Assessment:
     description: A reusable structure that captures the outcome of an evaluation of an entity with respect
       to a particular characteristic, criterion, or dimension of assessment, along with optional information
@@ -2675,6 +2753,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:Assessment
     definition_uri: sieve:Assessment
+    implements:
+    - sepio-model:Assessment
   RecordMetadata:
     description: A reusable structure that encapsulates provenance, technical, and administrative metadata
       about a particular concrete record of information, as encoded in a specific form and location on
@@ -2968,6 +3048,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:RecordMetadata
     definition_uri: sieve:RecordMetadata
+    implements:
+    - sepio-model:RecordMetadata
   RecordStatus:
     description: A reusable structure describing the administrative or technical status of a particular
       concrete record in its home system at a point in time or over an interval.
@@ -3118,6 +3200,8 @@ classes:
     definition_uri: sieve:RecordStatus
     annotations:
       sepio_derivation_type: reused
+    implements:
+    - sepio-model:RecordStatus
   RetrievalSource:
     description: A reusable structure describing a particular InformationResource's role in providing
       information used in producing a concrete record, together with details of the relevant retrieval
@@ -3362,6 +3446,8 @@ classes:
       sepio_derivation_type: refined
     class_uri: sepio-model:RetrievalSource
     definition_uri: sieve:RetrievalSource
+    implements:
+    - sepio-model:RetrievalSource
   Any:
     description: A LinkML special class that permits arbitrary value types, optionally constrained by
       expressions such as any_of.
@@ -3389,17 +3475,23 @@ classes:
         annotations:
           requirements: PROV.ENCODING.VERSION
           decisions: D-051
+          sepio_derivation_type: refined
     attributes:
       statement:
         range: Statement
         inlined: true
         required: true
         description: The claim this packet is about.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       previous_version:
         range: string
         description: The packet version this snapshot supersedes.
         annotations:
           decisions: D-051
+          sepio_derivation_type: extension
+        status: Draft
       reference_snapshot:
         range: SieveRegistry
         inlined: true
@@ -3413,6 +3505,9 @@ classes:
         annotations:
           requirements: PROV.ASSERTION.METHODS PROV.INTERP.AGENT PROV.EI.QUALITY
           decisions: D-049 D-051 D-060
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   EvidencePacketCollection:
     is_a: DataSet
     description: A released artefact holding many packets, e.g. a statement-view dump. Encoding provenance
@@ -3429,22 +3524,29 @@ classes:
           record_serialized_by = the pipeline that serialised it.'
         annotations:
           requirements: PROV.ENCODING.AGENT PROV.ENCODING.SYSTEM
+          sepio_derivation_type: refined
       supporting_method_types:
         description: Kinds of encoding used (LinkML-Map, SSSOM export, OWL serialisation).
         annotations:
           requirements: PROV.ENCODING.METHOD_TYPES
+          sepio_derivation_type: refined
       release_date:
         annotations:
           requirements: PROV.ENCODING.DATE
+          sepio_derivation_type: refined
       version:
         required: true
         annotations:
           requirements: PROV.ENCODING.VERSION
+          sepio_derivation_type: refined
     attributes:
       packets:
         range: EvidencePacket
         multivalued: true
         inlined_as_list: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       encoding_specifications:
         range: Method
         multivalued: true
@@ -3455,6 +3557,9 @@ classes:
         annotations:
           requirements: PROV.ENCODING.METHODS
           decisions: D-065 D-012 D-013 D-042
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   SieveRegistry:
     is_a: DataSet
     description: 'Shared reference data, maintained once and referenced by id from packets: information
@@ -3469,38 +3574,63 @@ classes:
         range: InformationResource
         multivalued: true
         inlined_as_list: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       datasets:
         range: DataSet
         multivalued: true
         inlined_as_list: true
         description: Source releases and mapping-set versions.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       documents:
         range: Document
         multivalued: true
         inlined_as_list: true
         description: Documents that are only cited (evidence_item_sources, evidence_sources). A document
           a passage is taken from is nested under the passage instead.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       agents:
         range: Agent
         multivalued: true
         inlined_as_list: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       methods:
         range: Method
         multivalued: true
         inlined_as_list: true
         description: Guidelines, workflows, export rule sets.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       aggregation_rules:
         range: AggregationRuleMethod
         multivalued: true
         inlined_as_list: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       policies:
         range: DecisionPolicyMethod
         multivalued: true
         inlined_as_list: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       batches:
         range: BatchSignOffActivity
         multivalued: true
         inlined_as_list: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   TermExistenceStatement:
     is_a: Statement
     description: 'C001: the term exists as a Mondo disease concept, is obsolete, is replaced by, or should
@@ -3518,20 +3648,30 @@ classes:
         range: TermExistencePredicateCoding
         annotations:
           requirements: C001
+          sepio_derivation_type: refined
       object:
         description: 'rdf:type: the Coding MONDO:0000001. owl:deprecated: the literal "true". Replaced
           by / consider: the Coding of the replacement term (profile check).'
+        annotations:
+          sepio_derivation_type: refined
     attributes:
       obsolescence_reason:
         range: uriorcurie
         description: Reason for obsoletion (OMO term, e.g. OMO:0001000 out of scope).
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C001 RCS.QUALIFIERS
+          sepio_derivation_type: derived
+        status: Draft
       scheduled_obsoletion_date:
         range: date
         description: Announced date of a scheduled obsoletion.
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C001 RCS.QUALIFIERS
+          sepio_derivation_type: derived
+        status: Draft
+    status: Draft
   DefinitionStatement:
     is_a: Statement
     description: 'C002: the term has this textual definition. Definition dbxrefs are origin with derivation
@@ -3549,10 +3689,14 @@ classes:
         range: DefinitionPredicateCoding
         annotations:
           requirements: C002
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: string
         description: The text, as a literal.
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   SynonymStatement:
     is_a: Statement
     description: 'C003: the term has this synonym; scope (exact / related / narrow / broad) is the predicate.
@@ -3571,10 +3715,14 @@ classes:
         range: SynonymPredicateCoding
         annotations:
           requirements: C003
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: string
         description: The text, as a literal.
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   SubclassStatement:
     is_a: Statement
     description: 'C004: subclass placement (is_a) of a term under a named class. Reasoning status (redundant
@@ -3593,10 +3741,14 @@ classes:
         range: SubclassPredicateCoding
         annotations:
           requirements: C004
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: Coding
         inlined: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   NegativeSubclassStatement:
     is_a: SubclassStatement
     description: 'C005 (excluded_subClassOf): a claim in its own right that the subject is NOT a subclass
@@ -3616,6 +3768,8 @@ classes:
         annotations:
           requirements: C005
           decisions: D-032
+          sepio_derivation_type: refined
+    status: Draft
   MappingStatement:
     is_a: Statement
     description: 'C006: a cross-reference with a SKOS predicate taken from the curated precision code.
@@ -3634,25 +3788,34 @@ classes:
         annotations:
           requirements: C006
           decisions: D-006 D-008 D-014
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: Coding
         inlined: true
+        annotations:
+          sepio_derivation_type: refined
     attributes:
       object_obsolete_in_source_version:
         range: string
         description: The source release in which the object term is obsolete. Kept for legacy-ID resolution
           (formerly MONDO:equivalentObsolete).
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C006 RCS.QUALIFIERS
           decisions: D-010
+          sepio_derivation_type: derived
+        status: Draft
       preferred:
         range: boolean
         description: Preferred among this term's exact matches into the same source (formerly MONDO:preferredExternal).
           Only valid on skos:exactMatch (profile check).
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C006 RCS.QUALIFIERS
           decisions: D-012
+          sepio_derivation_type: derived
+        status: Draft
       valid_direction:
         range: MappingDirectionEnum
         ifabsent: string(BOTH)
@@ -3660,8 +3823,12 @@ classes:
           sibling is EXTERNAL_TO_MONDO only: every external duplicate resolves to Mondo, but Mondo translates
           only to the preferred term.'
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C006 RCS.QUALIFIERS
           decisions: D-012
+          sepio_derivation_type: derived
+        status: Draft
+    status: Draft
   DiseaseAttributeStatement:
     is_a: Statement
     abstract: true
@@ -3682,6 +3849,9 @@ classes:
         any_of:
         - range: Coding
         inlined: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   GeneticBasisStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the disease has material basis in a germline mutation in the gene.'
@@ -3693,6 +3863,9 @@ classes:
     slot_usage:
       predicate:
         range: GeneticBasisPredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseCharacteristicStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the disease has the characteristic (e.g. an inheritance mode or an onset).'
@@ -3704,6 +3877,9 @@ classes:
     slot_usage:
       predicate:
         range: DiseaseCharacteristicPredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseFeatureStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the disease has the phenotype or disease as a feature.'
@@ -3715,6 +3891,9 @@ classes:
     slot_usage:
       predicate:
         range: DiseaseFeaturePredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseLocationStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the disease is located in the anatomical structure.'
@@ -3726,6 +3905,9 @@ classes:
     slot_usage:
       predicate:
         range: DiseaseLocationPredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   InfectiousAgentStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the disease has the organism as its infectious agent.'
@@ -3737,6 +3919,9 @@ classes:
     slot_usage:
       predicate:
         range: InfectiousAgentPredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseTaxonStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the disease occurs in the taxon.'
@@ -3748,6 +3933,9 @@ classes:
     slot_usage:
       predicate:
         range: DiseaseTaxonPredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   PredispositionStatement:
     is_a: DiseaseAttributeStatement
     description: 'C007: the susceptibility predisposes towards the disease or phenotype.'
@@ -3759,6 +3947,9 @@ classes:
     slot_usage:
       predicate:
         range: PredispositionPredicateCoding
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   SubsetMembershipStatement:
     is_a: Statement
     description: 'C008: the term is in a Mondo subset. Usually asserted by a provider (GARD, NORD, Orphanet)
@@ -3776,14 +3967,18 @@ classes:
         range: SubsetPredicateCoding
         annotations:
           requirements: C008
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: Coding
         inlined: true
         description: The subset (e.g. MONDO:gard_rare).
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   MetaclassStatement:
     is_a: Statement
-    status: candidate
+    status: Exploratory
     description: 'C009 (candidate): the kind of class this term is (grouping, disorder, subtype, susceptibility),
       as a claim with its own evidence and asserter.'
     annotations:
@@ -3798,15 +3993,17 @@ classes:
         range: MetaclassPredicateCoding
         annotations:
           requirements: C009
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: DiseaseKindCoding
         inlined: true
         annotations:
           requirements: C009
+          sepio_derivation_type: refined
   ValueSetMembershipStatement:
     is_a: Statement
-    status: candidate
+    status: Exploratory
     description: 'C010 (candidate): the term is a member of what an external record covers (e.g. an OMIM
       included title). This is a membership relation, not a SKOS mapping. The interim skos:relatedMatch
       rendering is an export rule, not this claim''s predicate.'
@@ -3822,11 +4019,14 @@ classes:
         range: ValueSetPredicateCoding
         annotations:
           requirements: C010
+          sepio_derivation_type: refined
       object:
         any_of:
         - range: Coding
         inlined: true
         description: The external record acting as a set (e.g. OMIM:174800).
+        annotations:
+          sepio_derivation_type: refined
   ComputationalScoreDataItem:
     is_a: DataItem
     description: 'A computed score used as machine evidence: lexical match, Boomer probability, AI agent
@@ -3842,14 +4042,25 @@ classes:
         any_of:
         - range: float
         description: The score.
+        annotations:
+          sepio_derivation_type: refined
       specified_by:
         description: The method / tool that computed the score.
+        annotations:
+          sepio_derivation_type: refined
     attributes:
       software_version:
         range: string
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       parameters:
         range: string
         description: Method parameters (key=value or JSON).
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   ResolutionDetails:
     mixin: true
     description: 'How one value was resolved to another: the kind of step, the method, the mapping used
@@ -3862,60 +4073,99 @@ classes:
       decisions: D-061 D-062
       sepio_derivation_type: specialized
     attributes:
+      resolution_outcome:
+        range: ResolutionOutcomeEnum
+        ifabsent: string(RESOLVED)
+        description: Whether the value could be resolved. Absent means RESOLVED. Any other outcome has
+          no resolved or output value, and the line that rests on it is flagged (profile check).
+        annotations:
+          requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: extension
+        status: Draft
       resolution_type:
         range: ResolutionTypeEnum
         annotations:
           requirements: PROV.SA.METHOD_TYPES
+          sepio_derivation_type: extension
+        status: Draft
       resolution_method:
         range: ResolutionMethodEnum
         annotations:
           requirements: PROV.SA.METHOD_TYPES
+          sepio_derivation_type: extension
+        status: Draft
       mapping_predicate:
         range: uriorcurie
         description: Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping
           set, with its version, is the result's source_data_set.
+        annotations:
+          sepio_source_slot: StudyResult.data_items
+          sepio_derivation_type: derived
+        status: Draft
       mapping_justification:
         range: uriorcurie
         description: SSSOM / semapv mapping justification.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       applied_rules:
         range: AppliedRule
         multivalued: true
         inlined_as_list: true
         annotations:
           requirements: PROV.SA.METHODS
+          sepio_derivation_type: extension
+        status: Draft
       text_location:
         range: TextLocation
         inlined: true
         description: Span anchoring for text sources.
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: extension
+        status: Draft
       span_role:
         range: string
         description: Role of the span (MeDIC TextSpanRoleEnum, e.g. SECTION_TEXT).
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: extension
+        status: Draft
       trigger_cue:
         range: string
         description: The verbatim words that establish a relation (assertion layer).
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: extension
+        status: Draft
       quality_category:
         range: ResolutionQualityEnum
+        description: Its prefix is the kind of step (profile check).
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.CONFIDENCE_CATEGORY
           decisions: D-062
+          sepio_derivation_type: derived
+        status: Draft
       confidence:
         range: float
         minimum_value: 0
         maximum_value: 1
-        description: Of a concept result with steps, the product of the step confidences.
+        description: Of a concept result with steps, the product of the step confidences. Absent if one
+          of them is unknown (profile check).
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.CONFIDENCE_SCORE
           decisions: D-062
+          sepio_derivation_type: derived
+        status: Draft
       confidence_basis:
         range: ConfidenceBasisEnum
         annotations:
           requirements: PROV.SA.CONFIDENCE_SCORE
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   ClaimResolutionResult:
     is_a: StudyResult
     description: 'How the terms of a source''s claim, or the mentions in a passage, were mapped to the
@@ -3933,9 +4183,11 @@ classes:
         - range: EvidenceItem
         inlined: false
         required: true
-        description: Id of the prior claim or passage this result resolves, an item of the same line.
+        description: Id of the prior claim, passage or record this result resolves, an item of the same
+          line.
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: refined
       component_result:
         range: ConceptResolutionResult
         required: true
@@ -3943,14 +4195,18 @@ classes:
         description: One result per resolved element of the claim.
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: refined
       specified_by:
         description: The resolution workflow (and version).
         annotations:
           requirements: PROV.SA.METHODS
+          sepio_derivation_type: refined
       date_authored:
         description: Timestamp of the run that computed the result.
         annotations:
           requirements: PROV.SA.DATE
+          sepio_derivation_type: refined
+    status: Draft
   ConceptResolutionResult:
     is_a: StudyResult
     mixins:
@@ -3970,39 +4226,57 @@ classes:
         description: Ordered steps; step n's output is step n+1's input (profile check).
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: refined
       contributions:
         inlined_as_list: true
         description: The agent (with version) that performed the resolution, and when.
         annotations:
           requirements: PROV.SA.AGENT PROV.SA.DATE
+          sepio_derivation_type: refined
       source_data_set:
         description: The mapping set used, as a versioned DataSet. A newer version triggers revision of
           the line (invalidate + recompute).
         annotations:
           requirements: PROV.SA.EXECUTION PROV.SA.DATE
           decisions: D-061
+          sepio_derivation_type: refined
       assessments:
         description: 'Reviews (resolution_review): did the machine read and link correctly? Separate from
           reviewing the claim. None means not reviewed.'
         annotations:
           requirements: PROV.SA.REVIEW
+          sepio_derivation_type: refined
     attributes:
       claim_element:
         range: ClaimElementEnum
         required: true
-        description: Which element of the claim this result resolves.
+        description: Which element of the claim this result resolves. An element with several mentions
+          has one result each.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      qualifier_name:
+        range: string
+        description: Which qualifier, when claim_element is qualifier (profile check).
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       source_value:
         range: string
         required: true
         description: The mention or id in the source.
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: extension
+        status: Draft
       resolved_value:
         range: string
-        required: true
-        description: The id (or literal) it was resolved to.
+        description: The id (or literal) it was resolved to. Absent if it was not resolved.
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: derived
+        status: Draft
     rules:
     - description: A confidence value must state its basis (D-062).
       preconditions:
@@ -4013,6 +4287,7 @@ classes:
         slot_conditions:
           confidence_basis:
             required: true
+    status: Draft
   ResolutionStepResult:
     is_a: StudyResult
     mixins:
@@ -4032,40 +4307,56 @@ classes:
         description: The agent (with version) that performed the resolution, and when.
         annotations:
           requirements: PROV.SA.AGENT PROV.SA.DATE
+          sepio_derivation_type: refined
       source_data_set:
         description: The mapping set used, as a versioned DataSet. A newer version triggers revision of
           the line (invalidate + recompute).
         annotations:
           requirements: PROV.SA.EXECUTION PROV.SA.DATE
           decisions: D-061
+          sepio_derivation_type: refined
       assessments:
         description: 'Reviews (resolution_review): did the machine read and link correctly? Separate from
           reviewing the claim. None means not reviewed.'
         annotations:
           requirements: PROV.SA.REVIEW
+          sepio_derivation_type: refined
       resolution_type:
         required: true
+        annotations:
+          sepio_derivation_type: refined
       resolution_method:
         required: true
+        annotations:
+          sepio_derivation_type: refined
       date_authored:
         description: Per-step time, where steps ran at different times (e.g. a cached translation).
         annotations:
           requirements: PROV.SA.DATE
+          sepio_derivation_type: refined
     attributes:
       step_number:
         range: integer
         minimum_value: 1
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       input_value:
         range: string
         required: true
         annotations:
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: extension
+        status: Draft
       output_value:
         range: string
-        required: true
+        description: What the step produced. Absent if it did not succeed; no step follows then.
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.EXECUTION
+          sepio_derivation_type: derived
+        status: Draft
     rules:
     - description: A confidence value must state its basis (D-062).
       preconditions:
@@ -4076,6 +4367,7 @@ classes:
         slot_conditions:
           confidence_basis:
             required: true
+    status: Draft
   CurationContext:
     mixin: true
     description: Who took part in an act, with their standing at the time, and where it happened. A collective
@@ -4093,12 +4385,16 @@ classes:
         annotations:
           requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
           decisions: D-046
+          sepio_derivation_type: extension
+        status: Draft
       agent_role_at_time:
         range: string
         description: The acting agent's role / expertise level as of the act.
         annotations:
           requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
           decisions: D-049 D-051
+          sepio_derivation_type: extension
+        status: Draft
       agent_trust_at_time:
         range: float
         minimum_value: 0
@@ -4107,6 +4403,8 @@ classes:
         annotations:
           requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
           decisions: D-049 D-052
+          sepio_derivation_type: extension
+        status: Draft
       context:
         range: uriorcurie
         multivalued: true
@@ -4115,18 +4413,25 @@ classes:
         annotations:
           requirements: PROV.INTERP.LOCATION PROV.ASSERTION.LOCATION
           decisions: D-036
+          sepio_derivation_type: extension
+        status: Draft
       run_id:
         range: string
         description: Identifier of the automated run that performed the act.
         annotations:
           requirements: PROV.ASSERTION.LOCATION PROV.EI.EXECUTION
           decisions: D-050 D-064
+          sepio_derivation_type: extension
+        status: Draft
       perspective:
         range: string
         description: Perspective / use context of a human (clinical, research, a community).
         annotations:
           requirements: PROV.INTERP.LOCATION
           decisions: D-051
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   EvidenceInterpretationActivity:
     is_a: Activity
     mixins:
@@ -4146,58 +4451,78 @@ classes:
         description: The one responsible agent. A panel acts as one agent; its members go in participants.
         annotations:
           requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+          sepio_derivation_type: refined
       date:
         required: true
         annotations:
           requirements: PROV.INTERP.DATE
           decisions: D-049 D-051 D-060
+          sepio_derivation_type: refined
       specified_by:
         description: Guideline, workflow or prompt version followed.
         annotations:
           requirements: PROV.INTERP.METHODS
           decisions: D-050 D-051
+          sepio_derivation_type: refined
     attributes:
       method_type:
         range: InterpretationMethodEnum
         required: true
         annotations:
           requirements: PROV.INTERP.METHOD_TYPES
+          sepio_derivation_type: extension
+        status: Draft
       read_coverage:
         range: ReadCoverageEnum
         description: How much of the document was looked at. Mandatory for document-based lines (profile
           check).
         annotations:
           decisions: D-050 D-059
+          sepio_derivation_type: extension
+        status: Draft
       access_status:
         range: AccessStatusEnum
         description: Access status of the document. Mandatory for document-based lines (profile check).
         annotations:
           decisions: D-059
+          sepio_derivation_type: extension
+        status: Draft
       identifier_verified:
         range: VerificationOutcomeEnum
         description: The cited identifier resolves and is about the topic (AI acts).
         annotations:
           decisions: D-050
+          sepio_derivation_type: extension
+        status: Draft
       grounding_checked:
         range: VerificationOutcomeEnum
         description: The entities in the evidence map to the claim's actual terms (AI acts).
         annotations:
           decisions: D-050
+          sepio_derivation_type: extension
+        status: Draft
       sought_disputing_evidence:
         range: boolean
         description: Search scope included disputing evidence (experimental).
         annotations:
           decisions: D-050
+          sepio_derivation_type: extension
+        status: Draft
       reasoning_trace:
         range: uriorcurie
         description: Link to an external reasoning trace. The trace itself is not stored.
         annotations:
           decisions: D-050
+          sepio_derivation_type: extension
+        status: Draft
       rationale:
         range: string
         description: Optional free-text rationale (1-2 sentences).
         annotations:
           decisions: D-051
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   LineStatusChangeActivity:
     is_a: Activity
     mixins:
@@ -4216,18 +4541,31 @@ classes:
         description: The one responsible agent. A panel acts as one agent; its members go in participants.
         annotations:
           requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+          sepio_derivation_type: refined
       date:
         required: true
+        annotations:
+          sepio_derivation_type: refined
     attributes:
       action:
         range: LineActionEnum
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       reason:
         range: string
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       replacement_line:
         range: EvidenceLine
         inlined: false
         description: Id of the new line that corrects this one (action SUPERSEDED).
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   AssertionDecisionActivity:
     is_a: Activity
     mixins:
@@ -4250,10 +4588,12 @@ classes:
           as one agent; its members go in participants.
         annotations:
           requirements: PROV.INTERP.AGENT PROV.ASSERTION.AGENT
+          sepio_derivation_type: refined
       date:
         required: true
         annotations:
           requirements: PROV.ASSERTION.DATE
+          sepio_derivation_type: refined
     attributes:
       outcome:
         range: DecisionOutcomeEnum
@@ -4261,12 +4601,16 @@ classes:
         annotations:
           requirements: EINT.CONTRADICTION
           decisions: D-053
+          sepio_derivation_type: extension
+        status: Draft
       route:
         range: AssertionRouteEnum
         required: true
         annotations:
           requirements: PROV.ASSERTION.METHOD_TYPES PROV.RETRIEVAL.TARGET_ROLE
           decisions: D-046 D-048 D-064 D-066 D-067
+          sepio_derivation_type: extension
+        status: Draft
       inclusion_score:
         range: float
         minimum_value: -1
@@ -4275,56 +4619,77 @@ classes:
         annotations:
           requirements: PROV.ASSERTION.CONFIDENCE_SCORE
           decisions: D-063
+          sepio_derivation_type: extension
+        status: Draft
       score_band:
         range: string
         description: Band of S at decision time, from the rule's strength_bands.
         annotations:
           requirements: PROV.ASSERTION.CONFIDENCE_CATEGORY
           decisions: D-063
+          sepio_derivation_type: extension
+        status: Draft
       aggregation_rule:
         range: AggregationRuleMethod
         description: The rule version that computed S.
         annotations:
           requirements: PROV.ASSERTION.METHODS
           decisions: D-048 D-054
+          sepio_derivation_type: extension
+        status: Draft
       signed_packet_version:
         range: string
-        description: The packet version the decision was given on. A later version re-queues the claim.
+        description: The packet version the decision was given on (profile check). A later version re-queues
+          the claim.
         annotations:
           requirements: PROV.ASSERTION.METHODS
           decisions: D-051
+          sepio_derivation_type: extension
+        status: Draft
       policy:
         range: DecisionPolicyMethod
         description: The policy (and version) under which an automated decision was taken.
         annotations:
           requirements: PROV.ASSERTION.METHODS
           decisions: D-064
+          sepio_derivation_type: extension
+        status: Draft
       threshold_passed:
         range: float
         description: The policy threshold S passed.
         annotations:
           requirements: PROV.ASSERTION.CONFIDENCE_SCORE
           decisions: D-064
+          sepio_derivation_type: extension
+        status: Draft
       batch:
         range: BatchSignOffActivity
         annotations:
           requirements: PROV.ASSERTION.METHODS
           decisions: D-066
+          sepio_derivation_type: extension
+        status: Draft
       review_depth:
         range: ReviewDepthEnum
         description: How closely this claim was looked at. A no-look approval adds no evidence.
         annotations:
           decisions: D-066
+          sepio_derivation_type: extension
+        status: Draft
       evidence_line:
         range: EvidenceLine
         description: The expert line this decision contributed, if any (provisional). The line is scored
           on the packet as signed, excluding itself.
         annotations:
           decisions: D-049
+          sepio_derivation_type: extension
+        status: Draft
       rationale:
         range: string
         annotations:
           decisions: D-051 D-053
+          sepio_derivation_type: extension
+        status: Draft
     rules:
     - description: Policies never auto-reject (D-064).
       preconditions:
@@ -4359,6 +4724,7 @@ classes:
             required: true
           review_depth:
             required: true
+    status: Draft
   OriginActivity:
     is_a: Activity
     description: 'The event by which a claim (or term) entered Mondo from an upstream item: which item,
@@ -4375,20 +4741,25 @@ classes:
           or curator.
         annotations:
           requirements: PROV.RETRIEVAL.AGENT
+          sepio_derivation_type: refined
       specified_by:
         description: Pipeline version.
         annotations:
           requirements: PROV.RETRIEVAL.AGENT
+          sepio_derivation_type: refined
       date:
         description: First-attached date.
         annotations:
           requirements: PROV.RETRIEVAL.DATE
+          sepio_derivation_type: refined
     attributes:
       derivation_type:
         range: DerivationTypeEnum
         required: true
         annotations:
           decisions: D-030 D-031
+          sepio_derivation_type: extension
+        status: Draft
       source_item:
         range: DataSource
         required: true
@@ -4396,17 +4767,24 @@ classes:
         description: The DataRecord or Document the claim came from, nested in full.
         annotations:
           requirements: PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+          sepio_derivation_type: extension
+        status: Draft
       source_label:
         range: string
         description: The source's own label at attachment time.
         annotations:
           requirements: PROV.RETRIEVAL.ORIGINAL_NAMES_IDS
+          sepio_derivation_type: extension
+        status: Draft
       source_release:
         range: DataSet
         description: The release the claim was copied from.
         annotations:
           requirements: PROV.RETRIEVAL.SOURCE_SYSTEM
           decisions: D-030
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   AggregationRuleMethod:
     is_a: Method
     description: 'The versioned rule that turns a claim type''s evidence lines into strengths and the
@@ -4422,13 +4800,20 @@ classes:
       claim_type:
         range: ClaimTypeEnum
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       strength_bands:
-        range: string
+        range: StrengthBand
         multivalued: true
-        description: Ordered categorical bands with their cut-offs, e.g. "strong >= 0.8".
+        inlined_as_list: true
+        description: Categorical bands of the score, highest first. Together they cover the whole range
+          without gaps or overlaps (profile check).
         annotations:
           requirements: EINT.CATEGORICAL_STRENGTH PROV.ASSERTION.CONFIDENCE_CATEGORY
           decisions: D-047 D-063
+          sepio_derivation_type: extension
+        status: Draft
       confidence_floor:
         range: float
         minimum_value: 0
@@ -4436,6 +4821,8 @@ classes:
         description: Lines with confidence below the floor are excluded outright.
         annotations:
           decisions: D-063
+          sepio_derivation_type: extension
+        status: Draft
       claim_priors:
         range: ClaimPrior
         multivalued: true
@@ -4444,12 +4831,16 @@ classes:
         annotations:
           requirements: EINT.DISTINCT_MODELS
           decisions: D-063
+          sepio_derivation_type: extension
+        status: Draft
       scaling_factor:
         range: float
         description: k in L = L0 + k * sum(w). Absent means 1.
         annotations:
           requirements: EINT.NUMERICAL_STRENGTH
           decisions: D-063
+          sepio_derivation_type: extension
+        status: Draft
       default_quality:
         range: float
         minimum_value: 0
@@ -4458,13 +4849,17 @@ classes:
           level (e.g. an unknown human). Absent means 0.5.
         annotations:
           decisions: D-060 D-049 D-063
+          sepio_derivation_type: extension
+        status: Draft
       stacked_lines:
         range: StackingPolicyEnum
-        ifabsent: string(CAP_AND_ADD)
-        description: How a higher-order line and the lines it rests on count together.
+        description: How a higher-order line and the lines it rests on count together. Required when a
+          packet has such a line (profile check); there is no default.
         annotations:
           requirements: EINT.STACKING
           decisions: D-046 D-063
+          sepio_derivation_type: extension
+        status: Draft
       exclusive:
         range: boolean
         ifabsent: 'false'
@@ -4474,11 +4869,16 @@ classes:
         annotations:
           requirements: EINT.CONTRADICTION
           decisions: D-069
+          sepio_derivation_type: extension
+        status: Draft
       exclusivity_rule:
         range: string
         description: The exclusivity criterion in words, versioned with the rule (D-069).
         annotations:
           decisions: D-069
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   DecisionPolicyMethod:
     is_a: Method
     description: 'A human-authored, human-approved decision procedure that an automated system applies
@@ -4495,28 +4895,55 @@ classes:
         required: true
         annotations:
           requirements: PROV.ASSERTION.AGENT
+          sepio_derivation_type: extension
+        status: Draft
       approval_date:
         range: date
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       scope_claim_types:
         range: ClaimTypeEnum
         multivalued: true
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       scope_channels:
         range: ProposingChannelEnum
         multivalued: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       acceptance_threshold:
         range: float
         minimum_value: -1
         maximum_value: 1
         description: Minimum inclusion score S for automatic acceptance.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       uses_rules:
         range: AggregationRuleMethod
         multivalued: true
         description: The rule versions the policy pins.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       revoked:
         range: boolean
         description: A revoked policy triggers re-evaluation of every claim it decided.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      revocation_date:
+        range: date
+        description: From this date on the policy accepts nothing (profile check).
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   BatchSignOffActivity:
     is_a: Activity
     description: A one-off curator approval of a filtered result set, with banded review depth. Distinct
@@ -4531,28 +4958,124 @@ classes:
       performed_by:
         range: Agent
         required: true
+        annotations:
+          sepio_derivation_type: refined
       date:
         required: true
+        annotations:
+          sepio_derivation_type: refined
     attributes:
       filter_query:
         range: string
         required: true
         description: Machine-readable, re-runnable query over packet contents.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      filter_language:
+        range: string
+        description: The language filter_query is written in, with its version.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       result_set:
         range: string
         multivalued: true
         required: true
+        pattern: ^\S+@\S+$
         description: Frozen result set as "packet-id@version" entries.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       review_bands:
-        range: string
+        range: ReviewBand
         multivalued: true
-        description: Score bands with their review depth, e.g. "0.90-0.95 EYEBALLED".
+        inlined_as_list: true
+        description: Score bands with the review depth each one got.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      spot_check_sample_size:
+        range: integer
+        minimum_value: 0
+        description: Number of claims in the spot-check sample.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       spot_check_errors:
         range: integer
-        description: Errors found in the spot-check sample (feeds calibration of S).
+        minimum_value: 0
+        description: Errors found in the spot-check sample, out of spot_check_sample_size (feeds calibration
+          of S).
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
+  StrengthBand:
+    is_a: Utility
+    description: One categorical band of a score. The minimum belongs to the band, the maximum to the
+      next one up. No minimum or maximum means the band is open on that side.
+    annotations:
+      tier: peripheral
+      requirements: EINT.CATEGORICAL_STRENGTH PROV.ASSERTION.CONFIDENCE_CATEGORY
+      decisions: D-047 D-063
+      sepio_derivation_type: specialized
+    attributes:
+      label:
+        range: string
+        required: true
+        description: The category, e.g. strong.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      minimum_score:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      maximum_score:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
+  ReviewBand:
+    is_a: Utility
+    description: The review depth given to the claims of a batch whose score is in a band.
+    annotations:
+      tier: peripheral
+      decisions: D-066
+      sepio_derivation_type: specialized
+    attributes:
+      minimum_score:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      maximum_score:
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      review_depth:
+        range: ReviewDepthEnum
+        required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   AppliedRule:
     is_a: Utility
-    description: A named preprocessing / alignment rule applied in a step, with its own certainty.
+    description: A preprocessing or alignment rule applied in a step, with its own certainty. Listed in
+      the order applied.
     annotations:
       tier: foundation
       requirements: PROV.SA.METHODS
@@ -4561,10 +5084,28 @@ classes:
       name:
         range: string
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      rule_id:
+        range: uriorcurie
+        description: Identifier of the rule.
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+      version:
+        range: string
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       certainty:
         range: float
         minimum_value: 0
         maximum_value: 1
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   ClaimPrior:
     is_a: Utility
     description: A claim prior L0 for one proposing channel (D-063 Q3).
@@ -4577,9 +5118,16 @@ classes:
       channel:
         range: ProposingChannelEnum
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
       log_odds:
         range: float
         required: true
+        annotations:
+          sepio_derivation_type: extension
+        status: Draft
+    status: Draft
   TermExistencePredicateCoding:
     is_a: Coding
     description: A predicate of the TermExistence claim type.
@@ -4590,6 +5138,9 @@ classes:
       code:
         range: TermExistencePredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DefinitionPredicateCoding:
     is_a: Coding
     description: A predicate of the Definition claim type.
@@ -4600,6 +5151,9 @@ classes:
       code:
         range: DefinitionPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   SynonymPredicateCoding:
     is_a: Coding
     description: A predicate of the Synonym claim type.
@@ -4610,6 +5164,9 @@ classes:
       code:
         range: SynonymPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   SubclassPredicateCoding:
     is_a: Coding
     description: A predicate of the Subclass claim type.
@@ -4620,6 +5177,9 @@ classes:
       code:
         range: SubclassPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   MappingPredicateCoding:
     is_a: Coding
     description: A predicate of the Mapping claim type.
@@ -4630,6 +5190,9 @@ classes:
       code:
         range: MappingPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   GeneticBasisPredicateCoding:
     is_a: Coding
     description: A predicate of the GeneticBasis claim type.
@@ -4640,6 +5203,9 @@ classes:
       code:
         range: GeneticBasisPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseCharacteristicPredicateCoding:
     is_a: Coding
     description: A predicate of the DiseaseCharacteristic claim type.
@@ -4650,6 +5216,9 @@ classes:
       code:
         range: DiseaseCharacteristicPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseFeaturePredicateCoding:
     is_a: Coding
     description: A predicate of the DiseaseFeature claim type.
@@ -4660,6 +5229,9 @@ classes:
       code:
         range: DiseaseFeaturePredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseLocationPredicateCoding:
     is_a: Coding
     description: A predicate of the DiseaseLocation claim type.
@@ -4670,6 +5242,9 @@ classes:
       code:
         range: DiseaseLocationPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   InfectiousAgentPredicateCoding:
     is_a: Coding
     description: A predicate of the InfectiousAgent claim type.
@@ -4680,6 +5255,9 @@ classes:
       code:
         range: InfectiousAgentPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseTaxonPredicateCoding:
     is_a: Coding
     description: A predicate of the DiseaseTaxon claim type.
@@ -4690,6 +5268,9 @@ classes:
       code:
         range: DiseaseTaxonPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   PredispositionPredicateCoding:
     is_a: Coding
     description: A predicate of the Predisposition claim type.
@@ -4700,6 +5281,9 @@ classes:
       code:
         range: PredispositionPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   SubsetPredicateCoding:
     is_a: Coding
     description: A predicate of the Subset claim type.
@@ -4710,6 +5294,9 @@ classes:
       code:
         range: SubsetPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   MetaclassPredicateCoding:
     is_a: Coding
     description: A predicate of the Metaclass claim type.
@@ -4720,6 +5307,9 @@ classes:
       code:
         range: MetaclassPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   ValueSetPredicateCoding:
     is_a: Coding
     description: A predicate of the ValueSet claim type.
@@ -4730,6 +5320,9 @@ classes:
       code:
         range: ValueSetPredicateEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DiseaseKindCoding:
     is_a: Coding
     description: A kind of disease class.
@@ -4740,6 +5333,9 @@ classes:
       code:
         range: DiseaseKindEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   DocumentTypeCoding:
     is_a: Coding
     description: A kind of document.
@@ -4750,6 +5346,9 @@ classes:
       code:
         range: DocumentTypeEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
   ContributionTypeCoding:
     is_a: Coding
     description: What an agent did, or the role it played, in a contribution.
@@ -4760,6 +5359,9 @@ classes:
       code:
         range: ContributionTypeEnum
         required: true
+        annotations:
+          sepio_derivation_type: refined
+    status: Draft
 enums:
   AgentTypeEnum:
     description: The high-level categories of autonomous actors represented in SEPIO.
@@ -4812,6 +5414,7 @@ enums:
         description: A resource that supplied data or other information used as an input in generating
           the information of interest, rather than supplying the resulting information itself.
   ClaimTypeEnum:
+    status: Draft
     description: The Mondo claim types, named by their profile class.
     permissible_values:
       TermExistenceStatement:
@@ -4863,6 +5466,7 @@ enums:
         annotations:
           requirements: C010
   TermExistencePredicateEnum:
+    status: Draft
     annotations:
       requirements: C001
     permissible_values:
@@ -4881,6 +5485,7 @@ enums:
         meaning: oboInOwl:consider
         title: consider
   DefinitionPredicateEnum:
+    status: Draft
     annotations:
       requirements: C002
     permissible_values:
@@ -4888,6 +5493,7 @@ enums:
         meaning: IAO:0000115
         title: definition
   SynonymPredicateEnum:
+    status: Draft
     annotations:
       requirements: C003
     permissible_values:
@@ -4904,6 +5510,7 @@ enums:
         meaning: oboInOwl:hasBroadSynonym
         title: hasBroadSynonym
   SubclassPredicateEnum:
+    status: Draft
     annotations:
       requirements: C004 C005
     permissible_values:
@@ -4911,6 +5518,7 @@ enums:
         meaning: rdfs:subClassOf
         title: subClassOf
   MappingPredicateEnum:
+    status: Draft
     annotations:
       requirements: C006
       decisions: D-006 D-007 D-008 D-009 D-010 D-014 D-015 D-017
@@ -4931,6 +5539,7 @@ enums:
         title: relatedMatch
         description: The target is a different kind of thing (otherHierarchy).
   GeneticBasisPredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4938,6 +5547,7 @@ enums:
         meaning: RO:0004003
         title: hasMaterialBasisInGermlineMutationIn
   DiseaseCharacteristicPredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4945,6 +5555,7 @@ enums:
         meaning: RO:0000053
         title: hasCharacteristic
   DiseaseFeaturePredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4952,6 +5563,7 @@ enums:
         meaning: RO:0004029
         title: diseaseHasFeature
   DiseaseLocationPredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4959,6 +5571,7 @@ enums:
         meaning: RO:0004026
         title: diseaseHasLocation
   InfectiousAgentPredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4966,6 +5579,7 @@ enums:
         meaning: RO:0014001
         title: diseaseHasInfectiousAgent
   DiseaseTaxonPredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4973,6 +5587,7 @@ enums:
         meaning: RO:0002162
         title: inTaxon
   PredispositionPredicateEnum:
+    status: Draft
     annotations:
       requirements: C007
     permissible_values:
@@ -4980,6 +5595,7 @@ enums:
         meaning: mondoRel:predisposes_towards
         title: predisposesTowards
   SubsetPredicateEnum:
+    status: Draft
     annotations:
       requirements: C008
     permissible_values:
@@ -4987,6 +5603,7 @@ enums:
         meaning: oboInOwl:inSubset
         title: inSubset
   MetaclassPredicateEnum:
+    status: Draft
     annotations:
       requirements: C009
     permissible_values:
@@ -4994,6 +5611,7 @@ enums:
         meaning: sieve:isKindOfClass
         title: isKindOfClass
   ValueSetPredicateEnum:
+    status: Draft
     annotations:
       requirements: C010
       decisions: D-013
@@ -5004,6 +5622,7 @@ enums:
         description: The subject is one of the concepts the object record covers (e.g. an OMIM included
           title).
   DiseaseKindEnum:
+    status: Draft
     annotations:
       requirements: C009
       decisions: D-040
@@ -5017,6 +5636,7 @@ enums:
       sieve:susceptibility:
         meaning: sieve:susceptibility
   DocumentTypeEnum:
+    status: Draft
     annotations:
       decisions: D-036 D-037
     permissible_values:
@@ -5037,6 +5657,7 @@ enums:
         annotations:
           requirements: EI.DOCUMENT.GUIDELINE
   ContributionTypeEnum:
+    status: Draft
     annotations:
       decisions: D-002 D-004 D-034
     permissible_values:
@@ -5062,6 +5683,7 @@ enums:
         meaning: sieve:resolver
         description: Performed a resolution step.
   AssessmentTypeEnum:
+    status: Draft
     permissible_values:
       source_quality:
         description: Quality of a resource, the q factor of its lines.
@@ -5086,6 +5708,7 @@ enums:
         annotations:
           requirements: PROV.SA.REVIEW
   MappingDirectionEnum:
+    status: Draft
     annotations:
       requirements: C006 RCS.QUALIFIERS
       decisions: D-012
@@ -5096,6 +5719,7 @@ enums:
       MONDO_TO_EXTERNAL:
         description: Valid only for translating Mondo to the external id.
   EvidenceLineDirectionEnum:
+    status: Draft
     annotations:
       requirements: EINT.DIRECTION
       decisions: D-033
@@ -5103,6 +5727,7 @@ enums:
       supports: null
       disputes: null
   ReviewStateEnum:
+    status: Draft
     annotations:
       requirements: C006
       decisions: D-011 D-017 D-024 D-029
@@ -5114,6 +5739,7 @@ enums:
       VERIFIED:
         description: A curator took responsibility.
   DecisionOutcomeEnum:
+    status: Draft
     annotations:
       requirements: EINT.CONTRADICTION
       decisions: D-053
@@ -5126,6 +5752,7 @@ enums:
       DEFERRED:
         description: Undecided; back in the curation queue.
   AssertionRouteEnum:
+    status: Draft
     annotations:
       requirements: PROV.ASSERTION.METHOD_TYPES
     permissible_values:
@@ -5148,6 +5775,7 @@ enums:
         annotations:
           decisions: D-066
   ReviewDepthEnum:
+    status: Draft
     annotations:
       decisions: D-066
     permissible_values:
@@ -5157,6 +5785,7 @@ enums:
       SPOT_CHECKED_NOT_SAMPLED: null
       FULL_REVIEW: null
   InterpretationMethodEnum:
+    status: Draft
     annotations:
       requirements: PROV.INTERP.METHOD_TYPES
     permissible_values:
@@ -5182,6 +5811,7 @@ enums:
           requirements: EINT.CONTRADICTION
           decisions: D-069
   ReadCoverageEnum:
+    status: Draft
     annotations:
       decisions: D-059
     permissible_values:
@@ -5194,6 +5824,7 @@ enums:
       NOT_RECORDED:
         description: Not recorded (legacy data only); flagged as a WARNING by profile checks.
   AccessStatusEnum:
+    status: Draft
     annotations:
       decisions: D-059
     permissible_values:
@@ -5203,6 +5834,7 @@ enums:
       NOT_RECORDED:
         description: Not recorded (legacy data only); flagged as a WARNING by profile checks.
   VerificationOutcomeEnum:
+    status: Draft
     annotations:
       decisions: D-050
     permissible_values:
@@ -5210,6 +5842,7 @@ enums:
       FAILED: null
       NOT_CHECKED: null
   LineValidityEnum:
+    status: Draft
     annotations:
       requirements: EINT.FLAT_COLLAPSE
       decisions: D-052
@@ -5217,6 +5850,7 @@ enums:
       VALID: null
       INVALIDATED: null
   LineActionEnum:
+    status: Draft
     annotations:
       requirements: EINT.FLAT_COLLAPSE
       decisions: D-050 D-052
@@ -5227,6 +5861,7 @@ enums:
       INVALIDATED:
         description: Not useful evidence; excluded from the score.
   DataQualityFlagEnum:
+    status: Draft
     annotations:
       decisions: D-050 D-062 D-063
     permissible_values:
@@ -5235,7 +5870,10 @@ enums:
       MISGROUNDED: null
       SUSPECTED_HALLUCINATION: null
       STALE_MAPPING: null
+      NO_SOURCE_CITED:
+        description: The line names none of the sources it rests on, e.g. an AI review without references.
   DerivationTypeEnum:
+    status: Draft
     annotations:
       decisions: D-030 D-031
     permissible_values:
@@ -5246,6 +5884,7 @@ enums:
       INSPIRED_BY:
         description: Text adapted from the source (definitions); not verbatim, not a confirmation.
   ProposingChannelEnum:
+    status: Draft
     annotations:
       requirements: PROV.RETRIEVAL.AGENT
       decisions: D-063
@@ -5259,6 +5898,7 @@ enums:
       LEGACY_MERGE:
         description: kBOOM merge.
   LogOddsBasisEnum:
+    status: Draft
     annotations:
       decisions: D-069
     permissible_values:
@@ -5269,6 +5909,7 @@ enums:
       SOURCE_CANDIDATE:
         description: A candidate claim created from the source record that uses the name.
   StackingPolicyEnum:
+    status: Draft
     annotations:
       requirements: EINT.STACKING
       decisions: D-046 D-063
@@ -5279,11 +5920,27 @@ enums:
       REPLACE_INPUTS:
         description: The higher-order line stands for the lines it rests on; they do not count separately.
   ClaimElementEnum:
+    status: Draft
     permissible_values:
       subject: null
       predicate: null
       object: null
+      qualifier:
+        description: A qualifier of the claim; qualifier_name says which.
+  ResolutionOutcomeEnum:
+    status: Draft
+    annotations:
+      requirements: PROV.SA.EXECUTION
+    permissible_values:
+      RESOLVED: null
+      AMBIGUOUS:
+        description: Several candidates and no basis to choose one.
+      INCOMPLETE:
+        description: Only part of the value could be resolved.
+      FAILED:
+        description: No result.
   ResolutionTypeEnum:
+    status: Draft
     description: MeDIC ResolutionTypeEnum (provisional).
     annotations:
       requirements: PROV.SA.METHOD_TYPES
@@ -5296,6 +5953,7 @@ enums:
       NORMALIZATION:
         description: Map an id to another id, e.g. a source CURIE to a Mondo CURIE through a mapping set.
   ResolutionMethodEnum:
+    status: Draft
     description: MeDIC ResolutionMethodEnum (provisional).
     annotations:
       requirements: PROV.SA.METHOD_TYPES
@@ -5309,6 +5967,7 @@ enums:
       SOURCE_ASSERTED: null
       HUMAN: null
   ResolutionReviewStatusEnum:
+    status: Draft
     annotations:
       requirements: PROV.SA.REVIEW
     permissible_values:
@@ -5318,6 +5977,7 @@ enums:
       CONFIRMED: null
       REJECTED: null
   ConfidenceBasisEnum:
+    status: Draft
     annotations:
       requirements: PROV.SA.CONFIDENCE_SCORE
       decisions: D-062
@@ -5329,6 +5989,7 @@ enums:
       PRIOR:
         description: Assumed constant for the pinned model / tool version.
   ResolutionQualityEnum:
+    status: Draft
     description: MeDIC per-step quality categories (grounding, extraction, normalisation).
     annotations:
       requirements: PROV.SA.CONFIDENCE_CATEGORY

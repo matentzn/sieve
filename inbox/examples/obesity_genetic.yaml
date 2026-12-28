@@ -160,6 +160,7 @@ statement:
           context: ["https://github.com/monarch-initiative/mondo/issues/10234"]
     - id: sieve:el/obesity-ai-analysis
       type: EvidenceLine
+      data_quality_flags: [NO_SOURCE_CITED]
       direction_of_evidence_provided: disputes
       score_of_evidence_provided: 0.75
       confidence: 0.85

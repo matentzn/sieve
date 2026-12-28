@@ -124,7 +124,11 @@ linkml_meta = LinkMLMeta({'annotations': {'sepio_core_commit': {'tag': 'sepio_co
                     '\n'
                     '`annotations.sepio_derivation_type` says how each element '
                     'relates to the core: reused,\n'
-                    'refined, specialized, extension or deviation.',
+                    'refined, specialized, derived, extension or deviation. '
+                    '`status` is the maturity in the\n'
+                    "SEPIO framework's terms (Exploratory, Draft, ...), and "
+                    '`implements` names the core class\n'
+                    'a class conforms to.',
      'id': 'https://w3id.org/sieve',
      'imports': ['linkml:types'],
      'license': 'Apache Software License 2.0',
@@ -545,6 +549,10 @@ class DataQualityFlagEnum(str, Enum):
     MISGROUNDED = "MISGROUNDED"
     SUSPECTED_HALLUCINATION = "SUSPECTED_HALLUCINATION"
     STALE_MAPPING = "STALE_MAPPING"
+    NO_SOURCE_CITED = "NO_SOURCE_CITED"
+    """
+    The line names none of the sources it rests on, e.g. an AI review without references.
+    """
 
 
 class DerivationTypeEnum(str, Enum):
@@ -605,6 +613,26 @@ class ClaimElementEnum(str, Enum):
     subject = "subject"
     predicate = "predicate"
     object = "object"
+    qualifier = "qualifier"
+    """
+    A qualifier of the claim; qualifier_name says which.
+    """
+
+
+class ResolutionOutcomeEnum(str, Enum):
+    RESOLVED = "RESOLVED"
+    AMBIGUOUS = "AMBIGUOUS"
+    """
+    Several candidates and no basis to choose one.
+    """
+    INCOMPLETE = "INCOMPLETE"
+    """
+    Only part of the value could be resolved.
+    """
+    FAILED = "FAILED"
+    """
+    No result.
+    """
 
 
 class ResolutionTypeEnum(str, Enum):
@@ -694,6 +722,7 @@ class Entity(ConfiguredBaseModel):
                       'descend from this class and inherit its attributes.'],
          'definition_uri': 'sieve:Entity',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Entity'],
          'status': 'Draft',
          'title': 'Entity'})
 
@@ -725,7 +754,7 @@ class Entity(ConfiguredBaseModel):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -781,6 +810,7 @@ class EvidenceItem(Entity):
                       'items of information that can be evaluated as evidence.'],
          'definition_uri': 'sieve:EvidenceItem',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:EvidenceItem'],
          'mixin': True,
          'status': 'Draft',
          'title': 'Evidence Item'})
@@ -813,7 +843,7 @@ class EvidenceItem(Entity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -866,6 +896,7 @@ class DataSource(Entity):
                       'Profiles may add other suitable member classes.'],
          'definition_uri': 'sieve:DataSource',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:DataSource'],
          'mixin': True,
          'status': 'Draft',
          'title': 'Data Source'})
@@ -898,7 +929,7 @@ class DataSource(Entity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -941,6 +972,7 @@ class InformationEntity(Entity):
                       'InformationEntity).'],
          'definition_uri': 'sieve:InformationEntity',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:InformationEntity'],
          'status': 'Draft',
          'title': 'Information Entity'})
 
@@ -1181,7 +1213,7 @@ class InformationEntity(Entity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -1229,6 +1261,7 @@ class Method(InformationEntity):
                       'rule set.'],
          'definition_uri': 'sieve:Method',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Method'],
          'title': 'Method'})
 
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of method that a Method instance represents (e.g. 'Variant Interpretation Guideline', or 'Experimental Protocol').""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
@@ -1251,7 +1284,8 @@ class Method(InformationEntity):
          'status': 'Draft'} })
     version: str = Field(default=..., description="""The version of the method.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Method', 'DataSet']} })
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -1489,7 +1523,7 @@ class Method(InformationEntity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -1541,6 +1575,7 @@ class Document(InformationEntity, DataSource):
                       'decision context, not documents.'],
          'definition_uri': 'sieve:Document',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Document'],
          'mixins': ['DataSource'],
          'slot_usage': {'date_authored': {'annotations': {'decisions': {'tag': 'decisions',
                                                                         'value': 'D-056'},
@@ -1637,13 +1672,15 @@ class Document(InformationEntity, DataSource):
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     reports_study: Optional[str] = Field(default=None, description="""Key of the underlying study, family or cohort. Publications that share a key report the same scenario and are not independent.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.GROUPING'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document']} })
+         'domain_of': ['Document'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -1837,7 +1874,7 @@ class Document(InformationEntity, DataSource):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -1933,6 +1970,7 @@ class TextPassage(InformationEntity, EvidenceItem):
                       'whether the quote was verified to occur in the source.'],
          'definition_uri': 'sieve:TextPassage',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:TextPassage'],
          'mixins': ['EvidenceItem'],
          'slot_usage': {'assessments': {'annotations': {'decisions': {'tag': 'decisions',
                                                                       'value': 'D-050'},
@@ -2257,7 +2295,7 @@ class TextPassage(InformationEntity, EvidenceItem):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -2304,6 +2342,7 @@ class DataItem(InformationEntity, EvidenceItem):
                       'such as p-values and z-scores.'],
          'definition_uri': 'sieve:DataItem',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:DataItem'],
          'mixins': ['EvidenceItem'],
          'status': 'Draft',
          'title': 'Data Item'})
@@ -2611,7 +2650,7 @@ class DataItem(InformationEntity, EvidenceItem):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -2691,6 +2730,7 @@ class DataRecord(InformationEntity, DataSource, EvidenceItem):
                       'from Statement.origin.'],
          'definition_uri': 'sieve:DataRecord',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:DataRecord'],
          'mixins': ['EvidenceItem', 'DataSource'],
          'slot_usage': {'date_authored': {'annotations': {'requirements': {'tag': 'requirements',
                                                                            'value': 'PROV.EI.DATE'},
@@ -2834,13 +2874,15 @@ class DataRecord(InformationEntity, DataSource, EvidenceItem):
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     obsolete_in_source: Optional[bool] = Field(default=None, description="""The record is obsolete in the release it was read from.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-010'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EI.COMPOSITE.EXTERNAL_RECORD'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['DataRecord']} })
+         'domain_of': ['DataRecord'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['Identify the entity or concept the record describes, such as a '
                       'gene, disease, variant, experimental sample, or other subject. '
@@ -3020,7 +3062,7 @@ class DataRecord(InformationEntity, DataSource, EvidenceItem):
                       'assigned to the record by its home system.',
                       "SIEVE: The record's label as read, so label drift can trigger "
                       're-review.'],
-         'domain_of': ['Entity', 'Coding'],
+         'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -3074,6 +3116,7 @@ class DataSet(InformationEntity, DataSource):
                       'current synonyms, dates) must be in that snapshot (D-058).'],
          'definition_uri': 'sieve:DataSet',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:DataSet'],
          'mixins': ['DataSource'],
          'status': 'Draft',
          'title': 'Data Set'})
@@ -3115,7 +3158,7 @@ class DataSet(InformationEntity, DataSource):
                       'identity of the resource. Use this attribute in cases where '
                       'version is not reflected in an identifier associated with the '
                       'data set'],
-         'domain_of': ['Method', 'DataSet'],
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
          'slot_uri': 'sepio-model:version',
          'status': 'Informative'} })
     license: Optional[str] = Field(default=None, description="""A specific license that dictates legal permissions for how a data set can be used (by whom, where, for what purposes, with what additional requirements, etc.).""", json_schema_extra = { "linkml_meta": {'comments': ['Where possible, provide a URL pointing to the license or a '
@@ -3130,7 +3173,8 @@ class DataSet(InformationEntity, DataSource):
                                           'value': 'PROV.RETRIEVAL.SOURCE_SYSTEM'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['DataSet']} })
+         'domain_of': ['DataSet'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -3368,7 +3412,7 @@ class DataSet(InformationEntity, DataSource):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -3427,6 +3471,7 @@ class InformationResource(DataSource, Entity):
                       'content from.'],
          'definition_uri': 'sieve:InformationResource',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:InformationResource'],
          'mixins': ['DataSource'],
          'slot_usage': {'alternative_labels': {'description': 'Alternative '
                                                               'version-independent '
@@ -3551,13 +3596,15 @@ class InformationResource(DataSource, Entity):
          'status': 'Draft'} })
     curie_prefixes: Optional[list[str]] = Field(default=[], description="""CURIE prefixes whose records belong to this resource.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['InformationResource']} })
+         'domain_of': ['InformationResource'],
+         'status': 'Draft'} })
     default_role: ResourceRoleEnum = Field(default=..., description="""The resource's usual role. The role it played for one record is RetrievalSource.resource_roles. Echoes from aggregators of the same primary source fall into one independence cluster.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063 D-067'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.SOURCE_ROLE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['InformationResource']} })
+         'domain_of': ['InformationResource'],
+         'status': 'Draft'} })
     id: str = Field(default=..., description="""The logical identifier of the InformationResource object within the implementing system.""", json_schema_extra = { "linkml_meta": {'comments': ['This slot identifies the local object, rather than the '
                       'underlying resource as identified by an external authority. Use '
                       "resource_id to capture the resource's version-independent "
@@ -3586,7 +3633,7 @@ class InformationResource(DataSource, Entity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: str = Field(default=..., description="""The preferred version-independent name of the InformationResource, typically the name by which it is commonly known in its community of use.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: str = Field(default=..., description="""The preferred version-independent name of the InformationResource, typically the name by which it is commonly known in its community of use.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative version-independent names, shorter names, abbreviations, or acronyms used to refer to the InformationResource.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -3635,6 +3682,7 @@ class Activity(Entity):
                       'generation and use of such artifacts.'],
          'definition_uri': 'sieve:Activity',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Activity'],
          'status': 'Informative',
          'title': 'Activity'})
 
@@ -3708,7 +3756,7 @@ class Activity(Entity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -3764,6 +3812,7 @@ class Agent(Entity):
                       'Activities snapshot its role and trust as of the act.'],
          'definition_uri': 'sieve:Agent',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Agent'],
          'slot_usage': {'assessments': {'annotations': {'decisions': {'tag': 'decisions',
                                                                       'value': 'D-049 '
                                                                                'D-052'},
@@ -3811,24 +3860,28 @@ class Agent(Entity):
                                           'value': 'PROV.SA.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Agent', 'ComputationalScoreDataItem']} })
+         'domain_of': ['Agent', 'ComputationalScoreDataItem'],
+         'status': 'Draft'} })
     model_name: Optional[str] = Field(default=None, description="""LLM model identifier (AI agents).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Agent']} })
+         'domain_of': ['Agent'],
+         'status': 'Draft'} })
     members: Optional[list[str]] = Field(default=[], description="""Members of a group agent (expert panel).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Agent']} })
+         'domain_of': ['Agent'],
+         'status': 'Draft'} })
     identity_known: Optional[bool] = Field(default=True, description="""False for an unknown human interpreter: a person whose identity was not recorded (typical of legacy data). Must be subtype person. Lines by an unknown human get the rule's default prior; a sign-off by one is flagged.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-051'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
          'domain_of': ['Agent'],
-         'ifabsent': 'true'} })
+         'ifabsent': 'true',
+         'status': 'Draft'} })
     id: str = Field(default=..., description="""The 'logical' identifier of the entity in the system of record, e.g. a UUID.  This 'id' is unique within a given system, but may or may not be globally unique outside the system. It is used within a system to reference one object from another.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: ORCID for persons (handles are not accepted, D-026), '
@@ -3852,7 +3905,7 @@ class Agent(Entity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -4185,7 +4238,8 @@ class Statement(InformationEntity, EvidenceItem):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -4215,19 +4269,22 @@ class Statement(InformationEntity, EvidenceItem):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -4235,7 +4292,8 @@ class Statement(InformationEntity, EvidenceItem):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -4243,27 +4301,32 @@ class Statement(InformationEntity, EvidenceItem):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -4493,7 +4556,7 @@ class Statement(InformationEntity, EvidenceItem):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -4556,6 +4619,7 @@ class StudyResult(InformationEntity, EvidenceItem):
                       'pertinent to a particular focus into an organized structure.'],
          'definition_uri': 'sieve:StudyResult',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:StudyResult'],
          'mixins': ['EvidenceItem'],
          'status': 'Draft',
          'title': 'Study Result'})
@@ -4864,7 +4928,7 @@ class StudyResult(InformationEntity, EvidenceItem):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -5021,9 +5085,12 @@ class EvidenceLine(InformationEntity, EvidenceItem):
                       'represented.',
                       'SIEVE: Nested in full: prior claims, records, passages, '
                       'computed scores, other lines, and the ClaimResolutionResult of '
-                      'a claim or passage in the same line. An item that several lines '
-                      'use is copied into each under the same id. No maximum: '
-                      'granularity is parked (D-046).'],
+                      'a claim, passage or record in the same line. A line needs an '
+                      'item other than a resolution result, or a source; only a '
+                      "person's own judgement or a line flagged NO_SOURCE_CITED may "
+                      'have neither (profile check). An item that several lines use is '
+                      'copied into each under the same id. No maximum: granularity is '
+                      'parked (D-046).'],
          'domain_of': ['EvidenceLine'],
          'slot_uri': 'sepio-model:has_evidence_items',
          'status': 'Draft'} })
@@ -5096,74 +5163,86 @@ class EvidenceLine(InformationEntity, EvidenceItem):
                                           'value': 'PROV.INTERP.AGENT EINT.REQUIRED'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     computed_by_rule: Optional[str] = Field(default=None, description="""The per-claim-type rule (and version) that assigned the strength. Required for rule-based lines (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-048 D-054'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.METHODS '
                                                    'EINT.DISTINCT_MODELS'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     validity: Optional[LineValidityEnum] = Field(default=LineValidityEnum.VALID, description="""Absent means VALID. INVALIDATED lines stay on record and are excluded from the score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.FLAT_COLLAPSE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
          'domain_of': ['EvidenceLine'],
-         'ifabsent': 'string(VALID)'} })
-    status_changes: Optional[list[LineStatusChangeActivity]] = Field(default=[], description="""Invalidations and supersessions, with who, when and why.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-052'},
+         'ifabsent': 'string(VALID)',
+         'status': 'Draft'} })
+    status_changes: Optional[list[LineStatusChangeActivity]] = Field(default=[], description="""Invalidations and supersessions, with who, when and why. Required on an invalidated line (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.FLAT_COLLAPSE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     supersedes: Optional[list[str]] = Field(default=[], description="""Ids of the lines this one corrects (they must be invalidated).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-052'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     confidence: Optional[float] = Field(default=None, description="""Data quality: the probability that the evidence was read and linked correctly, e.g. resolution confidence or an AI's calibrated self-confidence. It gates (below the floor) or discounts the line and never rewrites its strength.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-050 D-062 D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.SA.CONFIDENCE_SCORE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     confidence_basis: Optional[ConfidenceBasisEnum] = Field(default=None, description="""Required whenever confidence is given.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.SA.CONFIDENCE_SCORE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     data_quality_flags: Optional[list[DataQualityFlagEnum]] = Field(default=[], description="""Failure flags that gate the line (e.g. unverifiable quote).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-050 D-062 D-063'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     independence_cluster: Optional[str] = Field(default=None, description="""The independence cluster the aggregation rule assigned the line to. Only the strongest line per cluster counts.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046 D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.GROUPING'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     date_attached: Optional[_Date] = Field(default=None, description="""When the evidence was first attached to the claim.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-067'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     last_confirmed: Optional[_Date] = Field(default=None, description="""When the evidence was last confirmed against a source release.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-031 D-067'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     last_confirmed_against: Optional[str] = Field(default=None, description="""The release the evidence was last confirmed against.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.DATE '
                                                    'PROV.RETRIEVAL.SOURCE_SYSTEM'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['EvidenceLine']} })
+         'domain_of': ['EvidenceLine'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -5401,7 +5480,7 @@ class EvidenceLine(InformationEntity, EvidenceItem):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -5442,6 +5521,7 @@ class Utility(ConfiguredBaseModel):
                       'Expression, Extension).'],
          'definition_uri': 'sieve:Utility',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Utility'],
          'status': 'Draft',
          'title': 'Utility'})
 
@@ -5467,6 +5547,7 @@ class Coding(Utility):
                       'schema itself.'],
          'definition_uri': 'sieve:Coding',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Coding'],
          'title': 'Coding'})
 
     code: str = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
@@ -5474,7 +5555,8 @@ class Coding(Utility):
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -5493,6 +5575,7 @@ class Extension(Utility):
                       'https://build.fhir.org/extensibility.html'],
          'definition_uri': 'sieve:Extension',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Extension'],
          'title': 'Extension'})
 
     extension_description: Optional[str] = Field(default=None, description="""A free text description of the intended meaning and use of the extension element, which may include the types of values it takes, and how to interpret these values in the context of the parent Class.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Extension'], 'slot_uri': 'sepio-model:extension_description'} })
@@ -5529,6 +5612,7 @@ class TextLocation(Utility):
                       'properties.'],
          'definition_uri': 'sieve:TextLocation',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:TextLocation'],
          'status': 'Draft',
          'title': 'Text Location'})
 
@@ -5625,6 +5709,7 @@ class Assessment(Utility):
                       'agent_role and agent_trust need valid_from (profile check).'],
          'definition_uri': 'sieve:Assessment',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Assessment'],
          'status': 'Draft',
          'title': 'Assessment'})
 
@@ -5776,6 +5861,7 @@ class RecordMetadata(Utility):
                       'a source record.'],
          'definition_uri': 'sieve:RecordMetadata',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:RecordMetadata'],
          'status': 'Draft',
          'title': 'Record Metadata'})
 
@@ -5987,6 +6073,7 @@ class RecordStatus(Utility):
                       'transitions for their workflows.'],
          'definition_uri': 'sieve:RecordStatus',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:RecordStatus'],
          'status': 'Draft',
          'title': 'Record Status'})
 
@@ -6119,6 +6206,7 @@ class RetrievalSource(Utility):
                       'id>@<resource id>" by convention.'],
          'definition_uri': 'sieve:RetrievalSource',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:RetrievalSource'],
          'status': 'Draft',
          'title': 'Retrieval Source'})
 
@@ -6318,7 +6406,9 @@ class EvidencePacket(DataSet):
          'slot_usage': {'version': {'annotations': {'decisions': {'tag': 'decisions',
                                                                   'value': 'D-051'},
                                                     'requirements': {'tag': 'requirements',
-                                                                     'value': 'PROV.ENCODING.VERSION'}},
+                                                                     'value': 'PROV.ENCODING.VERSION'},
+                                                    'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                              'value': 'refined'}},
                                     'description': 'Version of this packet snapshot. A '
                                                    'change to its lines, items or '
                                                    'score creates a new version, so a '
@@ -6326,18 +6416,27 @@ class EvidencePacket(DataSet):
                                                    'be told apart.',
                                     'name': 'version',
                                     'required': True}},
+         'status': 'Draft',
          'tree_root': True})
 
-    statement: Union[Statement,TermExistenceStatement,DefinitionStatement,SynonymStatement,SubclassStatement,MappingStatement,DiseaseAttributeStatement,SubsetMembershipStatement,MetaclassStatement,ValueSetMembershipStatement,GeneticBasisStatement,DiseaseCharacteristicStatement,DiseaseFeatureStatement,DiseaseLocationStatement,InfectiousAgentStatement,DiseaseTaxonStatement,PredispositionStatement,NegativeSubclassStatement] = Field(default=..., description="""The claim this packet is about.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidencePacket']} })
-    previous_version: Optional[str] = Field(default=None, description="""The packet version this snapshot supersedes.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'}},
-         'domain_of': ['EvidencePacket']} })
+    statement: Union[Statement,TermExistenceStatement,DefinitionStatement,SynonymStatement,SubclassStatement,MappingStatement,DiseaseAttributeStatement,SubsetMembershipStatement,MetaclassStatement,ValueSetMembershipStatement,GeneticBasisStatement,DiseaseCharacteristicStatement,DiseaseFeatureStatement,DiseaseLocationStatement,InfectiousAgentStatement,DiseaseTaxonStatement,PredispositionStatement,NegativeSubclassStatement] = Field(default=..., description="""The claim this packet is about.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidencePacket'],
+         'status': 'Draft'} })
+    previous_version: Optional[str] = Field(default=None, description="""The packet version this snapshot supersedes.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidencePacket'],
+         'status': 'Draft'} })
     reference_snapshot: SieveRegistry = Field(default=..., description="""A frozen copy, as of this packet version, of every registry entry the packet references: agents, methods, rules, policies, batches, resources, datasets and cited documents. A packet MUST be self-contained. Every reference resolves inside the packet (checked by sieve.profile_checks, UNRESOLVED_REFERENCE), so re-rating a resource, re-levelling an agent or revising a policy in the registry never changes how an existing packet version reads. The SieveRegistry stays where reference data is maintained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-049 D-051 D-060'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.METHODS '
-                                                   'PROV.INTERP.AGENT '
-                                                   'PROV.EI.QUALITY'}},
-         'domain_of': ['EvidencePacket']} })
+                                                   'PROV.INTERP.AGENT PROV.EI.QUALITY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidencePacket'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of data set the DataSet instance represents (e.g. a 'clinical data set', a 'sequencing data set', a 'gene expression data set', a 'genome annotation data set').""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'DataSet, in cases where a model does not define DataSet '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -6368,7 +6467,9 @@ class EvidencePacket(DataSet):
          'status': 'Draft'} })
     version: str = Field(default=..., description="""Version of this packet snapshot. A change to its lines, items or score creates a new version, so a sign-off on an older version can be told apart.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ENCODING.VERSION'}},
+                                          'value': 'PROV.ENCODING.VERSION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This property can capture version information for resources '
                       'such as data sets and documents that get published and released '
                       'as a unit for community use. These may go through rounds of '
@@ -6376,7 +6477,7 @@ class EvidencePacket(DataSet):
                       'identity of the resource. Use this attribute in cases where '
                       'version is not reflected in an identifier associated with the '
                       'data set'],
-         'domain_of': ['Method', 'DataSet'],
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
          'slot_uri': 'sepio-model:version',
          'status': 'Informative'} })
     license: Optional[str] = Field(default=None, description="""A specific license that dictates legal permissions for how a data set can be used (by whom, where, for what purposes, with what additional requirements, etc.).""", json_schema_extra = { "linkml_meta": {'comments': ['Where possible, provide a URL pointing to the license or a '
@@ -6391,7 +6492,8 @@ class EvidencePacket(DataSet):
                                           'value': 'PROV.RETRIEVAL.SOURCE_SYSTEM'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['DataSet']} })
+         'domain_of': ['DataSet'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -6629,7 +6731,7 @@ class EvidencePacket(DataSet):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -6673,7 +6775,9 @@ class EvidencePacketCollection(DataSet):
          'from_schema': 'https://w3id.org/sieve',
          'slot_usage': {'record_metadata': {'annotations': {'requirements': {'tag': 'requirements',
                                                                              'value': 'PROV.ENCODING.AGENT '
-                                                                                      'PROV.ENCODING.SYSTEM'}},
+                                                                                      'PROV.ENCODING.SYSTEM'},
+                                                            'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                      'value': 'refined'}},
                                             'description': 'Artefact-level encoding '
                                                            'provenance: '
                                                            'record_identifier = where '
@@ -6683,26 +6787,39 @@ class EvidencePacketCollection(DataSet):
                                                            'it.',
                                             'name': 'record_metadata'},
                         'release_date': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                          'value': 'PROV.ENCODING.DATE'}},
+                                                                          'value': 'PROV.ENCODING.DATE'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'name': 'release_date'},
                         'supporting_method_types': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                                     'value': 'PROV.ENCODING.METHOD_TYPES'}},
+                                                                                     'value': 'PROV.ENCODING.METHOD_TYPES'},
+                                                                    'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                              'value': 'refined'}},
                                                     'description': 'Kinds of encoding '
                                                                    'used (LinkML-Map, '
                                                                    'SSSOM export, OWL '
                                                                    'serialisation).',
                                                     'name': 'supporting_method_types'},
                         'version': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                     'value': 'PROV.ENCODING.VERSION'}},
+                                                                     'value': 'PROV.ENCODING.VERSION'},
+                                                    'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                              'value': 'refined'}},
                                     'name': 'version',
-                                    'required': True}}})
+                                    'required': True}},
+         'status': 'Draft'})
 
-    packets: Optional[list[EvidencePacket]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['EvidencePacketCollection']} })
+    packets: Optional[list[EvidencePacket]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidencePacketCollection'],
+         'status': 'Draft'} })
     encoding_specifications: list[str] = Field(default=..., description="""The meaning-changing transforms this artefact was produced with (SKOS/SSSOM export rules, the LinkML-Map statement view), each a versioned Method. \"Why is this an exactMatch?\" resolves to \"claim X, translated by rule set R vN\".""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-065 D-012 D-013 D-042'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ENCODING.METHODS'}},
-         'domain_of': ['EvidencePacketCollection']} })
+                                          'value': 'PROV.ENCODING.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidencePacketCollection'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of data set the DataSet instance represents (e.g. a 'clinical data set', a 'sequencing data set', a 'gene expression data set', a 'genome annotation data set').""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'DataSet, in cases where a model does not define DataSet '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -6719,7 +6836,9 @@ class EvidencePacketCollection(DataSet):
          'slot_uri': 'sepio-model:subtype',
          'status': 'Informative'} })
     release_date: Optional[_Date] = Field(default=None, description="""Indicates when a version of a DataSet was formally released.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ENCODING.DATE'}},
+                                          'value': 'PROV.ENCODING.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This attribute may apply to version and distribution-level '
                       'DataSet representations. It refers to when the data set was '
                       'released, which may be different than when the data set was '
@@ -6732,7 +6851,9 @@ class EvidencePacketCollection(DataSet):
          'slot_uri': 'sepio-model:release_date',
          'status': 'Draft'} })
     version: str = Field(default=..., description="""The version of the DataSet, as assigned by its creator.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ENCODING.VERSION'}},
+                                          'value': 'PROV.ENCODING.VERSION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This property can capture version information for resources '
                       'such as data sets and documents that get published and released '
                       'as a unit for community use. These may go through rounds of '
@@ -6740,7 +6861,7 @@ class EvidencePacketCollection(DataSet):
                       'identity of the resource. Use this attribute in cases where '
                       'version is not reflected in an identifier associated with the '
                       'data set'],
-         'domain_of': ['Method', 'DataSet'],
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
          'slot_uri': 'sepio-model:version',
          'status': 'Informative'} })
     license: Optional[str] = Field(default=None, description="""A specific license that dictates legal permissions for how a data set can be used (by whom, where, for what purposes, with what additional requirements, etc.).""", json_schema_extra = { "linkml_meta": {'comments': ['Where possible, provide a URL pointing to the license or a '
@@ -6755,7 +6876,8 @@ class EvidencePacketCollection(DataSet):
                                           'value': 'PROV.RETRIEVAL.SOURCE_SYSTEM'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['DataSet']} })
+         'domain_of': ['DataSet'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -6824,7 +6946,9 @@ class EvidencePacketCollection(DataSet):
          'slot_uri': 'sepio-model:supporting_methods',
          'status': 'Draft'} })
     supporting_method_types: Optional[list[Coding]] = Field(default=[], description="""Kinds of encoding used (LinkML-Map, SSSOM export, OWL serialisation).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ENCODING.METHOD_TYPES'}},
+                                          'value': 'PROV.ENCODING.METHOD_TYPES'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This field captures terms representing TYPES of methods '
                       'applied, vs the specified_by or supporting_methods attributes '
                       'which reference specific Method objects. These may include '
@@ -6918,7 +7042,9 @@ class EvidencePacketCollection(DataSet):
          'status': 'Draft'} })
     record_metadata: Optional[RecordMetadata] = Field(default=None, description="""Artefact-level encoding provenance: record_identifier = where the artefact lives; record_serialized_by = the pipeline that serialised it.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ENCODING.AGENT '
-                                                   'PROV.ENCODING.SYSTEM'}},
+                                                   'PROV.ENCODING.SYSTEM'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This attribute describes the local serialization (the anchor '
                       'record), rather than the abstract information content it '
                       'conveys. It can capture how, when, and by whom the record was '
@@ -6998,7 +7124,7 @@ class EvidencePacketCollection(DataSet):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -7033,16 +7159,41 @@ class SieveRegistry(DataSet):
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
-         'from_schema': 'https://w3id.org/sieve'})
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
 
-    resources: Optional[list[InformationResource]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    datasets: Optional[list[Union[DataSet,EvidencePacket,EvidencePacketCollection,SieveRegistry]]] = Field(default=[], description="""Source releases and mapping-set versions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    documents: Optional[list[Document]] = Field(default=[], description="""Documents that are only cited (evidence_item_sources, evidence_sources). A document a passage is taken from is nested under the passage instead.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    agents: Optional[list[Agent]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    methods: Optional[list[Union[Method,AggregationRuleMethod,DecisionPolicyMethod]]] = Field(default=[], description="""Guidelines, workflows, export rule sets.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    aggregation_rules: Optional[list[AggregationRuleMethod]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    policies: Optional[list[DecisionPolicyMethod]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
-    batches: Optional[list[BatchSignOffActivity]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['SieveRegistry']} })
+    resources: Optional[list[InformationResource]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    datasets: Optional[list[Union[DataSet,EvidencePacket,EvidencePacketCollection,SieveRegistry]]] = Field(default=[], description="""Source releases and mapping-set versions.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    documents: Optional[list[Document]] = Field(default=[], description="""Documents that are only cited (evidence_item_sources, evidence_sources). A document a passage is taken from is nested under the passage instead.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    agents: Optional[list[Agent]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    methods: Optional[list[Union[Method,AggregationRuleMethod,DecisionPolicyMethod]]] = Field(default=[], description="""Guidelines, workflows, export rule sets.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    aggregation_rules: Optional[list[AggregationRuleMethod]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    policies: Optional[list[DecisionPolicyMethod]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
+    batches: Optional[list[BatchSignOffActivity]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['SieveRegistry'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of data set the DataSet instance represents (e.g. a 'clinical data set', a 'sequencing data set', a 'gene expression data set', a 'genome annotation data set').""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'DataSet, in cases where a model does not define DataSet '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -7080,7 +7231,7 @@ class SieveRegistry(DataSet):
                       'identity of the resource. Use this attribute in cases where '
                       'version is not reflected in an identifier associated with the '
                       'data set'],
-         'domain_of': ['Method', 'DataSet'],
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
          'slot_uri': 'sepio-model:version',
          'status': 'Informative'} })
     license: Optional[str] = Field(default=None, description="""A specific license that dictates legal permissions for how a data set can be used (by whom, where, for what purposes, with what additional requirements, etc.).""", json_schema_extra = { "linkml_meta": {'comments': ['Where possible, provide a URL pointing to the license or a '
@@ -7095,7 +7246,8 @@ class SieveRegistry(DataSet):
                                           'value': 'PROV.RETRIEVAL.SOURCE_SYSTEM'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['DataSet']} })
+         'domain_of': ['DataSet'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -7333,7 +7485,7 @@ class SieveRegistry(DataSet):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -7375,23 +7527,38 @@ class TermExistenceStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'description': 'rdf:type: the Coding MONDO:0000001. '
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'description': 'rdf:type: the Coding MONDO:0000001. '
                                                   'owl:deprecated: the literal "true". '
                                                   'Replaced by / consider: the Coding '
                                                   'of the replacement term (profile '
                                                   'check).',
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C001'}},
+                                                                       'value': 'C001'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
-                                      'range': 'TermExistencePredicateCoding'}}})
+                                      'range': 'TermExistencePredicateCoding'}},
+         'status': 'Draft'})
 
     obsolescence_reason: Optional[str] = Field(default=None, description="""Reason for obsoletion (OMO term, e.g. OMO:0001000 out of scope).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'C001 RCS.QUALIFIERS'}},
-         'domain_of': ['TermExistenceStatement']} })
+                                          'value': 'C001 RCS.QUALIFIERS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'Statement.qualifier'}},
+         'domain_of': ['TermExistenceStatement'],
+         'status': 'Draft'} })
     scheduled_obsoletion_date: Optional[_Date] = Field(default=None, description="""Announced date of a scheduled obsoletion.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'C001 RCS.QUALIFIERS'}},
-         'domain_of': ['TermExistenceStatement']} })
+                                          'value': 'C001 RCS.QUALIFIERS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'Statement.qualifier'}},
+         'domain_of': ['TermExistenceStatement'],
+         'status': 'Draft'} })
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
@@ -7420,7 +7587,9 @@ class TermExistenceStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: TermExistencePredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C001'}},
+    predicate: TermExistencePredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C001'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -7435,17 +7604,8 @@ class TermExistenceStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Union[Coding, str] = Field(default=..., description="""rdf:type: the Coding MONDO:0000001. owl:deprecated: the literal \"true\". Replaced by / consider: the Coding of the replacement term (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Union[Coding, str] = Field(default=..., description="""rdf:type: the Coding MONDO:0000001. owl:deprecated: the literal \"true\". Replaced by / consider: the Coding of the replacement term (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}, {'range': 'string'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -7575,7 +7735,8 @@ class TermExistenceStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -7605,19 +7766,22 @@ class TermExistenceStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -7625,7 +7789,8 @@ class TermExistenceStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -7633,27 +7798,32 @@ class TermExistenceStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -7883,7 +8053,7 @@ class TermExistenceStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -7925,13 +8095,18 @@ class DefinitionStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'string'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'string'}],
                                    'description': 'The text, as a literal.',
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C002'}},
+                                                                       'value': 'C002'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
-                                      'range': 'DefinitionPredicateCoding'}}})
+                                      'range': 'DefinitionPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -7961,7 +8136,9 @@ class DefinitionStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: DefinitionPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C002'}},
+    predicate: DefinitionPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C002'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -7976,17 +8153,8 @@ class DefinitionStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: str = Field(default=..., description="""The text, as a literal.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: str = Field(default=..., description="""The text, as a literal.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'string'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -8116,7 +8284,8 @@ class DefinitionStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -8146,19 +8315,22 @@ class DefinitionStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -8166,7 +8338,8 @@ class DefinitionStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -8174,27 +8347,32 @@ class DefinitionStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -8424,7 +8602,7 @@ class DefinitionStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -8468,13 +8646,18 @@ class SynonymStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'string'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'string'}],
                                    'description': 'The text, as a literal.',
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C003'}},
+                                                                       'value': 'C003'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
-                                      'range': 'SynonymPredicateCoding'}}})
+                                      'range': 'SynonymPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -8504,7 +8687,9 @@ class SynonymStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: SynonymPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C003'}},
+    predicate: SynonymPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C003'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -8519,17 +8704,8 @@ class SynonymStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: str = Field(default=..., description="""The text, as a literal.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: str = Field(default=..., description="""The text, as a literal.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'string'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -8659,7 +8835,8 @@ class SynonymStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -8689,19 +8866,22 @@ class SynonymStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -8709,7 +8889,8 @@ class SynonymStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -8717,27 +8898,32 @@ class SynonymStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -8967,7 +9153,7 @@ class SynonymStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -9011,13 +9197,18 @@ class SubclassStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'Coding'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'Coding'}],
                                    'inlined': True,
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C004'}},
+                                                                       'value': 'C004'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
-                                      'range': 'SubclassPredicateCoding'}}})
+                                      'range': 'SubclassPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -9047,7 +9238,9 @@ class SubclassStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: SubclassPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C004'}},
+    predicate: SubclassPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C004'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -9062,17 +9255,8 @@ class SubclassStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -9202,7 +9386,8 @@ class SubclassStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -9232,19 +9417,22 @@ class SubclassStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -9252,7 +9440,8 @@ class SubclassStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -9260,27 +9449,32 @@ class SubclassStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -9510,7 +9704,7 @@ class SubclassStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -9553,11 +9747,14 @@ class NegativeSubclassStatement(SubclassStatement):
          'slot_usage': {'negated': {'annotations': {'decisions': {'tag': 'decisions',
                                                                   'value': 'D-032'},
                                                     'requirements': {'tag': 'requirements',
-                                                                     'value': 'C005'}},
+                                                                     'value': 'C005'},
+                                                    'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                              'value': 'refined'}},
                                     'description': 'Must be true (checked by '
                                                    'sieve.profile_checks).',
                                     'name': 'negated',
-                                    'required': True}}})
+                                    'required': True}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -9587,7 +9784,9 @@ class NegativeSubclassStatement(SubclassStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: SubclassPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C004'}},
+    predicate: SubclassPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C004'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -9602,17 +9801,8 @@ class NegativeSubclassStatement(SubclassStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -9627,7 +9817,9 @@ class NegativeSubclassStatement(SubclassStatement):
          'slot_uri': 'sepio-model:object',
          'status': 'Draft'} })
     negated: bool = Field(default=False, description="""Must be true (checked by sieve.profile_checks).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-032'},
-                         'requirements': {'tag': 'requirements', 'value': 'C005'}},
+                         'requirements': {'tag': 'requirements', 'value': 'C005'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ["Along with the 'subject', 'predicate', 'object', and "
                       "'qualifier' attributes, the 'negated' element contributes to "
                       'the semantics of the possible fact that a Statement assesses or '
@@ -9739,7 +9931,8 @@ class NegativeSubclassStatement(SubclassStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -9769,19 +9962,22 @@ class NegativeSubclassStatement(SubclassStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -9789,7 +9985,8 @@ class NegativeSubclassStatement(SubclassStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -9797,27 +9994,32 @@ class NegativeSubclassStatement(SubclassStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -10047,7 +10249,7 @@ class NegativeSubclassStatement(SubclassStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -10088,7 +10290,9 @@ class MappingStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'Coding'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'Coding'}],
                                    'inlined': True,
                                    'name': 'object'},
                         'predicate': {'annotations': {'decisions': {'tag': 'decisions',
@@ -10096,23 +10300,41 @@ class MappingStatement(Statement):
                                                                              'D-008 '
                                                                              'D-014'},
                                                       'requirements': {'tag': 'requirements',
-                                                                       'value': 'C006'}},
+                                                                       'value': 'C006'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
-                                      'range': 'MappingPredicateCoding'}}})
+                                      'range': 'MappingPredicateCoding'}},
+         'status': 'Draft'})
 
     object_obsolete_in_source_version: Optional[str] = Field(default=None, description="""The source release in which the object term is obsolete. Kept for legacy-ID resolution (formerly MONDO:equivalentObsolete).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-010'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'C006 RCS.QUALIFIERS'}},
-         'domain_of': ['MappingStatement']} })
+                                          'value': 'C006 RCS.QUALIFIERS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'Statement.qualifier'}},
+         'domain_of': ['MappingStatement'],
+         'status': 'Draft'} })
     preferred: Optional[bool] = Field(default=None, description="""Preferred among this term's exact matches into the same source (formerly MONDO:preferredExternal). Only valid on skos:exactMatch (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-012'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'C006 RCS.QUALIFIERS'}},
-         'domain_of': ['MappingStatement']} })
+                                          'value': 'C006 RCS.QUALIFIERS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'Statement.qualifier'}},
+         'domain_of': ['MappingStatement'],
+         'status': 'Draft'} })
     valid_direction: Optional[MappingDirectionEnum] = Field(default=MappingDirectionEnum.BOTH, description="""The direction(s) in which the mapping may be used for translation. A non-preferred sibling is EXTERNAL_TO_MONDO only: every external duplicate resolves to Mondo, but Mondo translates only to the preferred term.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-012'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'C006 RCS.QUALIFIERS'}},
+                                          'value': 'C006 RCS.QUALIFIERS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'Statement.qualifier'}},
          'domain_of': ['MappingStatement'],
-         'ifabsent': 'string(BOTH)'} })
+         'ifabsent': 'string(BOTH)',
+         'status': 'Draft'} })
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
@@ -10143,7 +10365,9 @@ class MappingStatement(Statement):
          'status': 'Draft'} })
     predicate: MappingPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-006 D-008 D-014'},
-                         'requirements': {'tag': 'requirements', 'value': 'C006'}},
+                         'requirements': {'tag': 'requirements', 'value': 'C006'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -10158,17 +10382,8 @@ class MappingStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -10298,7 +10513,8 @@ class MappingStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -10328,19 +10544,22 @@ class MappingStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -10348,7 +10567,8 @@ class MappingStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -10356,27 +10576,32 @@ class MappingStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -10606,7 +10831,7 @@ class MappingStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -10650,9 +10875,12 @@ class DiseaseAttributeStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'Coding'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'Coding'}],
                                    'inlined': True,
-                                   'name': 'object'}}})
+                                   'name': 'object'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -10701,17 +10929,8 @@ class DiseaseAttributeStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -10841,7 +11060,8 @@ class DiseaseAttributeStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -10871,19 +11091,22 @@ class DiseaseAttributeStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -10891,7 +11114,8 @@ class DiseaseAttributeStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -10899,27 +11123,32 @@ class DiseaseAttributeStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -11149,7 +11378,7 @@ class DiseaseAttributeStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -11185,8 +11414,11 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'GeneticBasisPredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'GeneticBasisPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -11216,10 +11448,7 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: GeneticBasisPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: GeneticBasisPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -11235,17 +11464,8 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -11375,7 +11595,8 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -11405,19 +11626,22 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -11425,7 +11649,8 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -11433,27 +11658,32 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -11683,7 +11913,7 @@ class GeneticBasisStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -11719,8 +11949,11 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'DiseaseCharacteristicPredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'DiseaseCharacteristicPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -11750,10 +11983,7 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: DiseaseCharacteristicPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: DiseaseCharacteristicPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -11769,17 +11999,8 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -11909,7 +12130,8 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -11939,19 +12161,22 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -11959,7 +12184,8 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -11967,27 +12193,32 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -12217,7 +12448,7 @@ class DiseaseCharacteristicStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -12253,8 +12484,11 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'DiseaseFeaturePredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'DiseaseFeaturePredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -12284,10 +12518,7 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: DiseaseFeaturePredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: DiseaseFeaturePredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -12303,17 +12534,8 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -12443,7 +12665,8 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -12473,19 +12696,22 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -12493,7 +12719,8 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -12501,27 +12728,32 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -12751,7 +12983,7 @@ class DiseaseFeatureStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -12787,8 +13019,11 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'DiseaseLocationPredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'DiseaseLocationPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -12818,10 +13053,7 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: DiseaseLocationPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: DiseaseLocationPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -12837,17 +13069,8 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -12977,7 +13200,8 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -13007,19 +13231,22 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -13027,7 +13254,8 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -13035,27 +13263,32 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -13285,7 +13518,7 @@ class DiseaseLocationStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -13321,8 +13554,11 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'InfectiousAgentPredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'InfectiousAgentPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -13352,10 +13588,7 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: InfectiousAgentPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: InfectiousAgentPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -13371,17 +13604,8 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -13511,7 +13735,8 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -13541,19 +13766,22 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -13561,7 +13789,8 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -13569,27 +13798,32 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -13819,7 +14053,7 @@ class InfectiousAgentStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -13855,8 +14089,11 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'DiseaseTaxonPredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'DiseaseTaxonPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -13886,10 +14123,7 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: DiseaseTaxonPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: DiseaseTaxonPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -13905,17 +14139,8 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -14045,7 +14270,8 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -14075,19 +14301,22 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -14095,7 +14324,8 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -14103,27 +14333,32 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -14353,7 +14588,7 @@ class DiseaseTaxonStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -14389,8 +14624,11 @@ class PredispositionStatement(DiseaseAttributeStatement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'predicate': {'name': 'predicate',
-                                      'range': 'PredispositionPredicateCoding'}}})
+         'slot_usage': {'predicate': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
+                                      'name': 'predicate',
+                                      'range': 'PredispositionPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -14420,10 +14658,7 @@ class PredispositionStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: PredispositionPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-006 D-042'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+    predicate: PredispositionPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
@@ -14439,17 +14674,8 @@ class PredispositionStatement(DiseaseAttributeStatement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -14579,7 +14805,8 @@ class PredispositionStatement(DiseaseAttributeStatement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -14609,19 +14836,22 @@ class PredispositionStatement(DiseaseAttributeStatement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -14629,7 +14859,8 @@ class PredispositionStatement(DiseaseAttributeStatement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -14637,27 +14868,32 @@ class PredispositionStatement(DiseaseAttributeStatement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -14887,7 +15123,7 @@ class PredispositionStatement(DiseaseAttributeStatement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -14926,14 +15162,19 @@ class SubsetMembershipStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'Coding'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'Coding'}],
                                    'description': 'The subset (e.g. MONDO:gard_rare).',
                                    'inlined': True,
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C008'}},
+                                                                       'value': 'C008'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
-                                      'range': 'SubsetPredicateCoding'}}})
+                                      'range': 'SubsetPredicateCoding'}},
+         'status': 'Draft'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -14963,7 +15204,9 @@ class SubsetMembershipStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: SubsetPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C008'}},
+    predicate: SubsetPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C008'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -14978,17 +15221,8 @@ class SubsetMembershipStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""The subset (e.g. MONDO:gard_rare).""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""The subset (e.g. MONDO:gard_rare).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -15118,7 +15352,8 @@ class SubsetMembershipStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -15148,19 +15383,22 @@ class SubsetMembershipStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -15168,7 +15406,8 @@ class SubsetMembershipStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -15176,27 +15415,32 @@ class SubsetMembershipStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -15426,7 +15670,7 @@ class SubsetMembershipStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -15466,15 +15710,19 @@ class MetaclassStatement(Statement):
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
          'slot_usage': {'object': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                    'value': 'C009'}},
+                                                                    'value': 'C009'},
+                                                   'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
                                    'any_of': [{'range': 'DiseaseKindCoding'}],
                                    'inlined': True,
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C009'}},
+                                                                       'value': 'C009'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
                                       'range': 'MetaclassPredicateCoding'}},
-         'status': 'candidate'})
+         'status': 'Exploratory'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -15504,7 +15752,9 @@ class MetaclassStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: MetaclassPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C009'}},
+    predicate: MetaclassPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C009'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -15519,7 +15769,9 @@ class MetaclassStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: DiseaseKindCoding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C009'}},
+    object: DiseaseKindCoding = Field(default=..., description="""An Entity or concept that is related to the 'subject' of a Statement via its 'predicate'.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C009'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'DiseaseKindCoding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -15649,7 +15901,8 @@ class MetaclassStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -15679,19 +15932,22 @@ class MetaclassStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -15699,7 +15955,8 @@ class MetaclassStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -15707,27 +15964,32 @@ class MetaclassStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -15957,7 +16219,7 @@ class MetaclassStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -15996,16 +16258,20 @@ class ValueSetMembershipStatement(Statement):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'object': {'any_of': [{'range': 'Coding'}],
+         'slot_usage': {'object': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                             'value': 'refined'}},
+                                   'any_of': [{'range': 'Coding'}],
                                    'description': 'The external record acting as a set '
                                                   '(e.g. OMIM:174800).',
                                    'inlined': True,
                                    'name': 'object'},
                         'predicate': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                       'value': 'C010'}},
+                                                                       'value': 'C010'},
+                                                      'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                'value': 'refined'}},
                                       'name': 'predicate',
                                       'range': 'ValueSetPredicateCoding'}},
-         'status': 'candidate'})
+         'status': 'Exploratory'})
 
     statement_text: Optional[str] = Field(default=None, description="""A natural-language expression of what a Statement asserts to be true.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'RCS.FREE_TEXT'},
@@ -16035,7 +16301,9 @@ class ValueSetMembershipStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:subject',
          'status': 'Draft'} })
-    predicate: ValueSetPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C010'}},
+    predicate: ValueSetPredicateCoding = Field(default=..., description="""The relationship declared to hold between the 'subject' and the 'object' of the Statement.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements', 'value': 'C010'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['When applied to represent a particular type of Statement (via '
                       "'Profiling'), implementers can define a value set of predicates "
                       'for the relationships relevant in the domain - ideally using '
@@ -16050,17 +16318,8 @@ class ValueSetMembershipStatement(Statement):
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:predicate',
          'status': 'Draft'} })
-    object: Coding = Field(default=..., description="""The external record acting as a set (e.g. OMIM:174800).""", json_schema_extra = { "linkml_meta": {'annotations': {'deviation_reason': {'tag': 'deviation_reason',
-                                              'value': 'The core allows only an Entity '
-                                                       'or a Coding. Definitions and '
-                                                       'synonyms claim a text, and '
-                                                       'owl:deprecated claims "true". '
-                                                       'OWL stores all three as '
-                                                       'literals.'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'RCS.STRUCTURED_STATEMENT'},
-                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
-                                                   'value': 'deviation'}},
+    object: Coding = Field(default=..., description="""The external record acting as a set (e.g. OMIM:174800).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'Coding'}],
          'comments': ["The 'object' of a Statement can be any Entity or concept that "
                       "is related to the 'subject', e.g. for Genetic Variation "
@@ -16190,7 +16449,8 @@ class ValueSetMembershipStatement(Statement):
                       'evidence was obtained are known or represented, use '
                       'evidence_sources instead.',
                       'SIEVE: Direct claim-to-item links with no interpretation. Items '
-                      'are nested in full, as in a line.'],
+                      'are nested in full, as in a line, and held to the same '
+                      'claim-evidence matrix. They never enter the score.'],
          'domain_of': ['Statement'],
          'slot_uri': 'sepio-model:has_evidence',
          'status': 'Draft'} })
@@ -16220,19 +16480,22 @@ class ValueSetMembershipStatement(Statement):
                                                    'EINT.NUMERICAL_STRENGTH'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     generation_context: Optional[list[Coding]] = Field(default=[], description="""What kind of study, observation or curation basis produced the information (PubMed publication type, Orphanet validation status, OMIM mapping key). If the source does not expose its basis, record the code sieve:basis_unknown. Never assume a strong basis.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-056 D-058'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.EI.GENERATION_CONTEXT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Document', 'DataRecord', 'Statement']} })
+         'domain_of': ['Document', 'DataRecord', 'Statement'],
+         'status': 'Draft'} })
     review_state: Optional[ReviewStateEnum] = Field(default=None, description="""Where the claim is in the curation workflow (distinct from the decision outcome). Required on the packet's own claim (profile check), absent on prior claims.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-011 D-017 D-024 D-053'},
                          'requirements': {'tag': 'requirements', 'value': 'C006'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     assertion_decisions: Optional[list[AssertionDecisionActivity]] = Field(default=[], description="""The decision history: every sign-off, policy-based acceptance, batch approval or rejection, oldest first. Claims are re-evaluated when rules, policies or evidence change, so this is a list, not a single value.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-045 D-053 D-064'},
                          'requirements': {'tag': 'requirements',
@@ -16240,7 +16503,8 @@ class ValueSetMembershipStatement(Statement):
                                                    'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     origin: Optional[list[OriginActivity]] = Field(default=[], description="""Where the claim (or term) was copied, cloned or adapted from, and when. Kept apart from evidence, which is corroboration.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'C001 C002 PROV.RETRIEVAL.AGENT '
@@ -16248,27 +16512,32 @@ class ValueSetMembershipStatement(Statement):
                                                    'PROV.RETRIEVAL.DATE'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     proposing_channel: Optional[ProposingChannelEnum] = Field(default=None, description="""The channel that proposed the claim. Together with the claim type it selects the claim prior L0 of the inclusion score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.RETRIEVAL.AGENT'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     own_log_odds: Optional[float] = Field(default=None, description="""The claim's log-odds L from its own evidence only, frozen at this packet version. Set on a prior claim that a competing-claim line cites (D-069); never its contested score.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CONTRADICTION'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_basis: Optional[LogOddsBasisEnum] = Field(default=None, description="""Where own_log_odds comes from. Required with it (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     log_odds_source_packet: Optional[str] = Field(default=None, description="""\"packet-id@version\" own_log_odds was taken from. Provenance text only, not a reference; the packet stays self-contained.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069 D-051'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Statement']} })
+         'domain_of': ['Statement'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -16498,7 +16767,7 @@ class ValueSetMembershipStatement(Statement):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -16534,15 +16803,26 @@ class ComputationalScoreDataItem(DataItem):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'specified_by': {'description': 'The method / tool that '
+         'slot_usage': {'specified_by': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
+                                         'description': 'The method / tool that '
                                                         'computed the score.',
                                          'name': 'specified_by'},
-                        'value': {'any_of': [{'range': 'float'}],
+                        'value': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                            'value': 'refined'}},
+                                  'any_of': [{'range': 'float'}],
                                   'description': 'The score.',
-                                  'name': 'value'}}})
+                                  'name': 'value'}},
+         'status': 'Draft'})
 
-    software_version: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Agent', 'ComputationalScoreDataItem']} })
-    parameters: Optional[str] = Field(default=None, description="""Method parameters (key=value or JSON).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ComputationalScoreDataItem']} })
+    software_version: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['Agent', 'ComputationalScoreDataItem'],
+         'status': 'Draft'} })
+    parameters: Optional[str] = Field(default=None, description="""Method parameters (key=value or JSON).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ComputationalScoreDataItem'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of data the DataItem instance represents (e.g. a 'specimen count', a 'patient weight', an 'allele frequency', a 'p-value')""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'DataItem, in cases where a model does not define DataItem '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -16558,7 +16838,9 @@ class ComputationalScoreDataItem(DataItem):
                        'EvidenceLine'],
          'slot_uri': 'sepio-model:subtype',
          'status': 'Informative'} })
-    value: float = Field(default=..., description="""The score.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'float'}],
+    value: float = Field(default=..., description="""The score.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
+         'any_of': [{'range': 'float'}],
          'comments': ['Use numeric values for quantitative Data, boolean values for '
                       'true/false observations, Coding for coded categories, date or '
                       'datetime for temporal values, and strings for textual values. '
@@ -16643,7 +16925,9 @@ class ComputationalScoreDataItem(DataItem):
          'domain_of': ['InformationEntity'],
          'slot_uri': 'sepio-model:date_authored',
          'status': 'Draft'} })
-    specified_by: Optional[list[str]] = Field(default=[], description="""The method / tool that computed the score.""", json_schema_extra = { "linkml_meta": {'comments': ['Examples - an experimental protocol or data analysis '
+    specified_by: Optional[list[str]] = Field(default=[], description="""The method / tool that computed the score.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
+         'comments': ['Examples - an experimental protocol or data analysis '
                       'specification that describe how data were generated, or an '
                       'evidence interpretation guideline that describes steps taken to '
                       'interpret data in making a variant pathogenicity '
@@ -16839,7 +17123,7 @@ class ComputationalScoreDataItem(DataItem):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -16879,39 +17163,86 @@ class ResolutionDetails(ConfiguredBaseModel):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'mixin': True})
+         'mixin': True,
+         'status': 'Draft'})
 
+    resolution_outcome: Optional[ResolutionOutcomeEnum] = Field(default=ResolutionOutcomeEnum.RESOLVED, description="""Whether the value could be resolved. Absent means RESOLVED. Any other outcome has no resolved or output value, and the line that rests on it is flagged (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'ifabsent': 'string(RESOLVED)',
+         'status': 'Draft'} })
     resolution_type: Optional[ResolutionTypeEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHOD_TYPES'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHOD_TYPES'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     resolution_method: Optional[ResolutionMethodEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHOD_TYPES'}},
-         'domain_of': ['ResolutionDetails']} })
-    mapping_predicate: Optional[str] = Field(default=None, description="""Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping set, with its version, is the result's source_data_set.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionDetails']} })
-    mapping_justification: Optional[str] = Field(default=None, description="""SSSOM / semapv mapping justification.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHOD_TYPES'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    mapping_predicate: Optional[str] = Field(default=None, description="""Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping set, with its version, is the result's source_data_set.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    mapping_justification: Optional[str] = Field(default=None, description="""SSSOM / semapv mapping justification.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     applied_rules: Optional[list[AppliedRule]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHODS'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     text_location: Optional[TextLocation] = Field(default=None, description="""Span anchoring for text sources.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['TextPassage', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['TextPassage', 'ResolutionDetails'],
+         'status': 'Draft'} })
     span_role: Optional[str] = Field(default=None, description="""Role of the span (MeDIC TextSpanRoleEnum, e.g. SECTION_TEXT).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     trigger_cue: Optional[str] = Field(default=None, description="""The verbatim words that establish a relation (assertion layer).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionDetails']} })
-    quality_category: Optional[ResolutionQualityEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    quality_category: Optional[ResolutionQualityEnum] = Field(default=None, description="""Its prefix is the kind of step (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_CATEGORY'}},
-         'domain_of': ['ResolutionDetails']} })
-    confidence: Optional[float] = Field(default=None, description="""Of a concept result with steps, the product of the step confidences.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
+                                          'value': 'PROV.SA.CONFIDENCE_CATEGORY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    confidence: Optional[float] = Field(default=None, description="""Of a concept result with steps, the product of the step confidences. Absent if one of them is unknown (profile check).""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_SCORE'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     confidence_basis: Optional[ConfidenceBasisEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_SCORE'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
 
 
 class ClaimResolutionResult(StudyResult):
@@ -16928,7 +17259,9 @@ class ClaimResolutionResult(StudyResult):
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
          'slot_usage': {'component_result': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                              'value': 'PROV.SA.EXECUTION'}},
+                                                                              'value': 'PROV.SA.EXECUTION'},
+                                                             'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                       'value': 'refined'}},
                                              'description': 'One result per resolved '
                                                             'element of the claim.',
                                              'inlined_as_list': True,
@@ -16936,27 +17269,36 @@ class ClaimResolutionResult(StudyResult):
                                              'range': 'ConceptResolutionResult',
                                              'required': True},
                         'date_authored': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                           'value': 'PROV.SA.DATE'}},
+                                                                           'value': 'PROV.SA.DATE'},
+                                                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                    'value': 'refined'}},
                                           'description': 'Timestamp of the run that '
                                                          'computed the result.',
                                           'name': 'date_authored'},
                         'focus': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                   'value': 'PROV.SA.EXECUTION'}},
+                                                                   'value': 'PROV.SA.EXECUTION'},
+                                                  'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                            'value': 'refined'}},
                                   'any_of': [{'range': 'EvidenceItem'}],
-                                  'description': 'Id of the prior claim or passage '
-                                                 'this result resolves, an item of the '
-                                                 'same line.',
+                                  'description': 'Id of the prior claim, passage or '
+                                                 'record this result resolves, an item '
+                                                 'of the same line.',
                                   'inlined': False,
                                   'name': 'focus',
                                   'required': True},
                         'specified_by': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                          'value': 'PROV.SA.METHODS'}},
+                                                                          'value': 'PROV.SA.METHODS'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'The resolution workflow (and '
                                                         'version).',
-                                         'name': 'specified_by'}}})
+                                         'name': 'specified_by'}},
+         'status': 'Draft'})
 
-    focus: str = Field(default=..., description="""Id of the prior claim or passage this result resolves, an item of the same line.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
+    focus: str = Field(default=..., description="""Id of the prior claim, passage or record this result resolves, an item of the same line.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'EvidenceItem'}],
          'comments': ["The 'focus' of a StudyResult is what anchors selection of all "
                       'data items and provenance information that it contains. This '
@@ -17014,7 +17356,9 @@ class ClaimResolutionResult(StudyResult):
          'slot_uri': 'sepio-model:source_data_set',
          'status': 'Draft'} })
     component_result: list[ConceptResolutionResult] = Field(default=..., description="""One result per resolved element of the claim.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This attribute allows data creators to break down a StudyResult '
                       'into finer-grained StudyResult instances with a narrower scope. '
                       'For example, a StudyResult about the frequency of an allele in '
@@ -17050,7 +17394,9 @@ class ClaimResolutionResult(StudyResult):
          'slot_uri': 'sepio-model:contributions',
          'status': 'Draft'} })
     date_authored: Optional[Union[date, datetime , str]] = Field(default=None, description="""Timestamp of the run that computed the result.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.DATE'}},
+                                          'value': 'PROV.SA.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'datetime'}, {'range': 'date'}, {'range': 'PartialDate'}],
          'comments': ["The term 'authored' as used in the model refers to the "
                       "generation of 'information content' in the abstract  sense, as "
@@ -17070,7 +17416,9 @@ class ClaimResolutionResult(StudyResult):
          'slot_uri': 'sepio-model:date_authored',
          'status': 'Draft'} })
     specified_by: Optional[list[str]] = Field(default=[], description="""The resolution workflow (and version).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHODS'}},
+                                          'value': 'PROV.SA.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['Examples - an experimental protocol or data analysis '
                       'specification that describe how data were generated, or an '
                       'evidence interpretation guideline that describes steps taken to '
@@ -17267,7 +17615,7 @@ class ClaimResolutionResult(StudyResult):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -17312,7 +17660,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
                     'preconditions': {'slot_conditions': {'confidence': {'name': 'confidence',
                                                                          'value_presence': 'PRESENT'}}}}],
          'slot_usage': {'assessments': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                         'value': 'PROV.SA.REVIEW'}},
+                                                                         'value': 'PROV.SA.REVIEW'},
+                                                        'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                  'value': 'refined'}},
                                         'description': 'Reviews (resolution_review): '
                                                        'did the machine read and link '
                                                        'correctly? Separate from '
@@ -17320,7 +17670,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
                                                        'means not reviewed.',
                                         'name': 'assessments'},
                         'component_result': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                              'value': 'PROV.SA.EXECUTION'}},
+                                                                              'value': 'PROV.SA.EXECUTION'},
+                                                             'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                       'value': 'refined'}},
                                              'description': "Ordered steps; step n's "
                                                             "output is step n+1's "
                                                             'input (profile check).',
@@ -17329,7 +17681,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
                                              'range': 'ResolutionStepResult'},
                         'contributions': {'annotations': {'requirements': {'tag': 'requirements',
                                                                            'value': 'PROV.SA.AGENT '
-                                                                                    'PROV.SA.DATE'}},
+                                                                                    'PROV.SA.DATE'},
+                                                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                    'value': 'refined'}},
                                           'description': 'The agent (with version) '
                                                          'that performed the '
                                                          'resolution, and when.',
@@ -17339,52 +17693,116 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
                                                                           'value': 'D-061'},
                                                             'requirements': {'tag': 'requirements',
                                                                              'value': 'PROV.SA.EXECUTION '
-                                                                                      'PROV.SA.DATE'}},
+                                                                                      'PROV.SA.DATE'},
+                                                            'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                      'value': 'refined'}},
                                             'description': 'The mapping set used, as a '
                                                            'versioned DataSet. A newer '
                                                            'version triggers revision '
                                                            'of the line (invalidate + '
                                                            'recompute).',
-                                            'name': 'source_data_set'}}})
+                                            'name': 'source_data_set'}},
+         'status': 'Draft'})
 
-    claim_element: ClaimElementEnum = Field(default=..., description="""Which element of the claim this result resolves.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ConceptResolutionResult']} })
+    claim_element: ClaimElementEnum = Field(default=..., description="""Which element of the claim this result resolves. An element with several mentions has one result each.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ConceptResolutionResult'],
+         'status': 'Draft'} })
+    qualifier_name: Optional[str] = Field(default=None, description="""Which qualifier, when claim_element is qualifier (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ConceptResolutionResult'],
+         'status': 'Draft'} })
     source_value: str = Field(default=..., description="""The mention or id in the source.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ConceptResolutionResult']} })
-    resolved_value: str = Field(default=..., description="""The id (or literal) it was resolved to.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ConceptResolutionResult']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ConceptResolutionResult'],
+         'status': 'Draft'} })
+    resolved_value: Optional[str] = Field(default=None, description="""The id (or literal) it was resolved to. Absent if it was not resolved.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ConceptResolutionResult'],
+         'status': 'Draft'} })
+    resolution_outcome: Optional[ResolutionOutcomeEnum] = Field(default=ResolutionOutcomeEnum.RESOLVED, description="""Whether the value could be resolved. Absent means RESOLVED. Any other outcome has no resolved or output value, and the line that rests on it is flagged (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'ifabsent': 'string(RESOLVED)',
+         'status': 'Draft'} })
     resolution_type: Optional[ResolutionTypeEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHOD_TYPES'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHOD_TYPES'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     resolution_method: Optional[ResolutionMethodEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHOD_TYPES'}},
-         'domain_of': ['ResolutionDetails']} })
-    mapping_predicate: Optional[str] = Field(default=None, description="""Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping set, with its version, is the result's source_data_set.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionDetails']} })
-    mapping_justification: Optional[str] = Field(default=None, description="""SSSOM / semapv mapping justification.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHOD_TYPES'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    mapping_predicate: Optional[str] = Field(default=None, description="""Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping set, with its version, is the result's source_data_set.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    mapping_justification: Optional[str] = Field(default=None, description="""SSSOM / semapv mapping justification.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     applied_rules: Optional[list[AppliedRule]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHODS'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     text_location: Optional[TextLocation] = Field(default=None, description="""Span anchoring for text sources.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['TextPassage', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['TextPassage', 'ResolutionDetails'],
+         'status': 'Draft'} })
     span_role: Optional[str] = Field(default=None, description="""Role of the span (MeDIC TextSpanRoleEnum, e.g. SECTION_TEXT).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     trigger_cue: Optional[str] = Field(default=None, description="""The verbatim words that establish a relation (assertion layer).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionDetails']} })
-    quality_category: Optional[ResolutionQualityEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    quality_category: Optional[ResolutionQualityEnum] = Field(default=None, description="""Its prefix is the kind of step (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_CATEGORY'}},
-         'domain_of': ['ResolutionDetails']} })
-    confidence: Optional[float] = Field(default=None, description="""Of a concept result with steps, the product of the step confidences.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
+                                          'value': 'PROV.SA.CONFIDENCE_CATEGORY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    confidence: Optional[float] = Field(default=None, description="""Of a concept result with steps, the product of the step confidences. Absent if one of them is unknown (profile check).""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_SCORE'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     confidence_basis: Optional[ConfidenceBasisEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_SCORE'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     focus: Optional[Union[Coding, str]] = Field(default=None, description="""A specific subject or experimental unit in a Study, that data in the StudyResult object is about - e.g. a particular variant in a population allele frequency dataset like ExAC or gnomAD.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ["The 'focus' of a StudyResult is what anchors selection of all "
                       'data items and provenance information that it contains. This '
@@ -17436,7 +17854,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
          'status': 'Informative'} })
     source_data_set: Optional[list[str]] = Field(default=[], description="""The mapping set used, as a versioned DataSet. A newer version triggers revision of the line (invalidate + recompute).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-061'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION PROV.SA.DATE'}},
+                                          'value': 'PROV.SA.EXECUTION PROV.SA.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['In most cases, a StudyResult will be generated using data from '
                       'one source dataset - but it is possible multiple datasets '
                       'related to a single study contain data about a particular focus '
@@ -17445,7 +17865,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
          'slot_uri': 'sepio-model:source_data_set',
          'status': 'Draft'} })
     component_result: Optional[list[ResolutionStepResult]] = Field(default=[], description="""Ordered steps; step n's output is step n+1's input (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This attribute allows data creators to break down a StudyResult '
                       'into finer-grained StudyResult instances with a narrower scope. '
                       'For example, a StudyResult about the frequency of an allele in '
@@ -17473,7 +17895,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
          'slot_uri': 'sepio-model:is_about',
          'status': 'Draft'} })
     contributions: Optional[list[Contribution]] = Field(default=[], description="""The agent (with version) that performed the resolution, and when.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.AGENT PROV.SA.DATE'}},
+                                          'value': 'PROV.SA.AGENT PROV.SA.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This attribute holds one or more Contribution objects, which '
                       'provide structured descriptions of a contribution made to the '
                       'InformationEntity by a particular agent.'],
@@ -17694,7 +18118,7 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -17711,7 +18135,9 @@ class ConceptResolutionResult(ResolutionDetails, StudyResult):
          'slot_uri': 'sepio-model:extensions',
          'status': 'Draft'} })
     assessments: Optional[list[Assessment]] = Field(default=[], description="""Reviews (resolution_review): did the machine read and link correctly? Separate from reviewing the claim. None means not reviewed.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.REVIEW'}},
+                                          'value': 'PROV.SA.REVIEW'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['Use this attribute to capture additional evaluations of the '
                       'Entity, including multiple assessments of the same '
                       'characteristic by different agents, methods, or over time. The '
@@ -17742,7 +18168,9 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
                     'preconditions': {'slot_conditions': {'confidence': {'name': 'confidence',
                                                                          'value_presence': 'PRESENT'}}}}],
          'slot_usage': {'assessments': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                         'value': 'PROV.SA.REVIEW'}},
+                                                                         'value': 'PROV.SA.REVIEW'},
+                                                        'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                  'value': 'refined'}},
                                         'description': 'Reviews (resolution_review): '
                                                        'did the machine read and link '
                                                        'correctly? Separate from '
@@ -17751,72 +18179,136 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
                                         'name': 'assessments'},
                         'contributions': {'annotations': {'requirements': {'tag': 'requirements',
                                                                            'value': 'PROV.SA.AGENT '
-                                                                                    'PROV.SA.DATE'}},
+                                                                                    'PROV.SA.DATE'},
+                                                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                    'value': 'refined'}},
                                           'description': 'The agent (with version) '
                                                          'that performed the '
                                                          'resolution, and when.',
                                           'inlined_as_list': True,
                                           'name': 'contributions'},
                         'date_authored': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                           'value': 'PROV.SA.DATE'}},
+                                                                           'value': 'PROV.SA.DATE'},
+                                                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                    'value': 'refined'}},
                                           'description': 'Per-step time, where steps '
                                                          'ran at different times (e.g. '
                                                          'a cached translation).',
                                           'name': 'date_authored'},
-                        'resolution_method': {'name': 'resolution_method',
+                        'resolution_method': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                        'value': 'refined'}},
+                                              'name': 'resolution_method',
                                               'required': True},
-                        'resolution_type': {'name': 'resolution_type',
+                        'resolution_type': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                      'value': 'refined'}},
+                                            'name': 'resolution_type',
                                             'required': True},
                         'source_data_set': {'annotations': {'decisions': {'tag': 'decisions',
                                                                           'value': 'D-061'},
                                                             'requirements': {'tag': 'requirements',
                                                                              'value': 'PROV.SA.EXECUTION '
-                                                                                      'PROV.SA.DATE'}},
+                                                                                      'PROV.SA.DATE'},
+                                                            'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                      'value': 'refined'}},
                                             'description': 'The mapping set used, as a '
                                                            'versioned DataSet. A newer '
                                                            'version triggers revision '
                                                            'of the line (invalidate + '
                                                            'recompute).',
-                                            'name': 'source_data_set'}}})
+                                            'name': 'source_data_set'}},
+         'status': 'Draft'})
 
-    step_number: int = Field(default=..., ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionStepResult']} })
+    step_number: int = Field(default=..., ge=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionStepResult'],
+         'status': 'Draft'} })
     input_value: str = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionStepResult']} })
-    output_value: str = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionStepResult']} })
-    resolution_type: ResolutionTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHOD_TYPES'}},
-         'domain_of': ['ResolutionDetails']} })
-    resolution_method: ResolutionMethodEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHOD_TYPES'}},
-         'domain_of': ['ResolutionDetails']} })
-    mapping_predicate: Optional[str] = Field(default=None, description="""Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping set, with its version, is the result's source_data_set.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionDetails']} })
-    mapping_justification: Optional[str] = Field(default=None, description="""SSSOM / semapv mapping justification.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionStepResult'],
+         'status': 'Draft'} })
+    output_value: Optional[str] = Field(default=None, description="""What the step produced. Absent if it did not succeed; no step follows then.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionStepResult'],
+         'status': 'Draft'} })
+    resolution_outcome: Optional[ResolutionOutcomeEnum] = Field(default=ResolutionOutcomeEnum.RESOLVED, description="""Whether the value could be resolved. Absent means RESOLVED. Any other outcome has no resolved or output value, and the line that rests on it is flagged (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'ifabsent': 'string(RESOLVED)',
+         'status': 'Draft'} })
+    resolution_type: ResolutionTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    resolution_method: ResolutionMethodEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    mapping_predicate: Optional[str] = Field(default=None, description="""Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The mapping set, with its version, is the result's source_data_set.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    mapping_justification: Optional[str] = Field(default=None, description="""SSSOM / semapv mapping justification.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     applied_rules: Optional[list[AppliedRule]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.METHODS'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     text_location: Optional[TextLocation] = Field(default=None, description="""Span anchoring for text sources.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['TextPassage', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['TextPassage', 'ResolutionDetails'],
+         'status': 'Draft'} })
     span_role: Optional[str] = Field(default=None, description="""Role of the span (MeDIC TextSpanRoleEnum, e.g. SECTION_TEXT).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionDetails']} })
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
     trigger_cue: Optional[str] = Field(default=None, description="""The verbatim words that establish a relation (assertion layer).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION'}},
-         'domain_of': ['ResolutionDetails']} })
-    quality_category: Optional[ResolutionQualityEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
+                                          'value': 'PROV.SA.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    quality_category: Optional[ResolutionQualityEnum] = Field(default=None, description="""Its prefix is the kind of step (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_CATEGORY'}},
-         'domain_of': ['ResolutionDetails']} })
-    confidence: Optional[float] = Field(default=None, description="""Of a concept result with steps, the product of the step confidences.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
+                                          'value': 'PROV.SA.CONFIDENCE_CATEGORY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['ResolutionDetails'],
+         'status': 'Draft'} })
+    confidence: Optional[float] = Field(default=None, description="""Of a concept result with steps, the product of the step confidences. Absent if one of them is unknown (profile check).""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-062'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_SCORE'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'derived'},
+                         'sepio_source_slot': {'tag': 'sepio_source_slot',
+                                               'value': 'StudyResult.data_items'}},
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     confidence_basis: Optional[ConfidenceBasisEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.CONFIDENCE_SCORE'}},
-         'domain_of': ['EvidenceLine', 'ResolutionDetails']} })
+                                          'value': 'PROV.SA.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceLine', 'ResolutionDetails'],
+         'status': 'Draft'} })
     focus: Optional[Union[Coding, str]] = Field(default=None, description="""A specific subject or experimental unit in a Study, that data in the StudyResult object is about - e.g. a particular variant in a population allele frequency dataset like ExAC or gnomAD.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ["The 'focus' of a StudyResult is what anchors selection of all "
                       'data items and provenance information that it contains. This '
@@ -17868,7 +18360,9 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
          'status': 'Informative'} })
     source_data_set: Optional[list[str]] = Field(default=[], description="""The mapping set used, as a versioned DataSet. A newer version triggers revision of the line (invalidate + recompute).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-061'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.EXECUTION PROV.SA.DATE'}},
+                                          'value': 'PROV.SA.EXECUTION PROV.SA.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['In most cases, a StudyResult will be generated using data from '
                       'one source dataset - but it is possible multiple datasets '
                       'related to a single study contain data about a particular focus '
@@ -17903,7 +18397,9 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
          'slot_uri': 'sepio-model:is_about',
          'status': 'Draft'} })
     contributions: Optional[list[Contribution]] = Field(default=[], description="""The agent (with version) that performed the resolution, and when.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.AGENT PROV.SA.DATE'}},
+                                          'value': 'PROV.SA.AGENT PROV.SA.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['This attribute holds one or more Contribution objects, which '
                       'provide structured descriptions of a contribution made to the '
                       'InformationEntity by a particular agent.'],
@@ -17911,7 +18407,9 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
          'slot_uri': 'sepio-model:contributions',
          'status': 'Draft'} })
     date_authored: Optional[Union[date, datetime , str]] = Field(default=None, description="""Per-step time, where steps ran at different times (e.g. a cached translation).""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.DATE'}},
+                                          'value': 'PROV.SA.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'any_of': [{'range': 'datetime'}, {'range': 'date'}, {'range': 'PartialDate'}],
          'comments': ["The term 'authored' as used in the model refers to the "
                       "generation of 'information content' in the abstract  sense, as "
@@ -18126,7 +18624,7 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -18143,7 +18641,9 @@ class ResolutionStepResult(ResolutionDetails, StudyResult):
          'slot_uri': 'sepio-model:extensions',
          'status': 'Draft'} })
     assessments: Optional[list[Assessment]] = Field(default=[], description="""Reviews (resolution_review): did the machine read and link correctly? Separate from reviewing the claim. None means not reviewed.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.SA.REVIEW'}},
+                                          'value': 'PROV.SA.REVIEW'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['Use this attribute to capture additional evaluations of the '
                       'Entity, including multiple assessments of the same '
                       'characteristic by different agents, methods, or over time. The '
@@ -18169,37 +18669,56 @@ class CurationContext(ConfiguredBaseModel):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'mixin': True})
+         'mixin': True,
+         'status': 'Draft'})
 
     participants: Optional[list[str]] = Field(default=[], description="""The people who took part when the acting agent is a group.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_role_at_time: Optional[str] = Field(default=None, description="""The acting agent's role / expertise level as of the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-051'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_trust_at_time: Optional[float] = Field(default=None, description="""The acting agent's trust level as of the act. Later re-rating does not change it.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     context: Optional[list[str]] = Field(default=[], description="""Where the act happened: the GitHub issue / PR, the curation call or panel meeting. Axiom-level GitHub sources migrate here.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-036'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.LOCATION '
-                                                   'PROV.ASSERTION.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     run_id: Optional[str] = Field(default=None, description="""Identifier of the automated run that performed the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-064'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.LOCATION '
-                                                   'PROV.EI.EXECUTION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.EI.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     perspective: Optional[str] = Field(default=None, description="""Perspective / use context of a human (clinical, research, a community).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                          'value': 'PROV.INTERP.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
 
 
 class Contribution(CurationContext, Activity):
@@ -18229,6 +18748,7 @@ class Contribution(CurationContext, Activity):
                       'Activity subclasses, because they have outcomes of their own.'],
          'definition_uri': 'sieve:Contribution',
          'from_schema': 'https://w3id.org/sieve',
+         'implements': ['sepio-model:Contribution'],
          'mixins': ['CurationContext'],
          'slot_usage': {'specified_by': {'annotations': {'decisions': {'tag': 'decisions',
                                                                        'value': 'D-050 '
@@ -18276,32 +18796,50 @@ class Contribution(CurationContext, Activity):
     participants: Optional[list[str]] = Field(default=[], description="""The people who took part when the acting agent is a group.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_role_at_time: Optional[str] = Field(default=None, description="""The acting agent's role / expertise level as of the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-051'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_trust_at_time: Optional[float] = Field(default=None, description="""The acting agent's trust level as of the act. Later re-rating does not change it.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     context: Optional[list[str]] = Field(default=[], description="""Where the act happened: the GitHub issue / PR, the curation call or panel meeting. Axiom-level GitHub sources migrate here.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-036'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.LOCATION '
-                                                   'PROV.ASSERTION.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     run_id: Optional[str] = Field(default=None, description="""Identifier of the automated run that performed the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-064'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.LOCATION '
-                                                   'PROV.EI.EXECUTION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.EI.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     perspective: Optional[str] = Field(default=None, description="""Perspective / use context of a human (clinical, research, a community).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                          'value': 'PROV.INTERP.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of activity the Activity instance represents.""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Activity, in cases where a model does not define Activity '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -18379,7 +18917,7 @@ class Contribution(CurationContext, Activity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -18425,12 +18963,16 @@ class EvidenceInterpretationActivity(CurationContext, Activity):
                                                                'value': 'D-049 D-051 '
                                                                         'D-060'},
                                                  'requirements': {'tag': 'requirements',
-                                                                  'value': 'PROV.INTERP.DATE'}},
+                                                                  'value': 'PROV.INTERP.DATE'},
+                                                 'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
                                  'name': 'date',
                                  'required': True},
                         'performed_by': {'annotations': {'requirements': {'tag': 'requirements',
                                                                           'value': 'PROV.INTERP.AGENT '
-                                                                                   'PROV.ASSERTION.AGENT'}},
+                                                                                   'PROV.ASSERTION.AGENT'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'The one responsible agent. A '
                                                         'panel acts as one agent; its '
                                                         'members go in participants.',
@@ -18441,57 +18983,102 @@ class EvidenceInterpretationActivity(CurationContext, Activity):
                                                                        'value': 'D-050 '
                                                                                 'D-051'},
                                                          'requirements': {'tag': 'requirements',
-                                                                          'value': 'PROV.INTERP.METHODS'}},
+                                                                          'value': 'PROV.INTERP.METHODS'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'Guideline, workflow or prompt '
                                                         'version followed.',
-                                         'name': 'specified_by'}}})
+                                         'name': 'specified_by'}},
+         'status': 'Draft'})
 
     method_type: InterpretationMethodEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.METHOD_TYPES'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    read_coverage: Optional[ReadCoverageEnum] = Field(default=None, description="""How much of the document was looked at. Mandatory for document-based lines (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-059'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    access_status: Optional[AccessStatusEnum] = Field(default=None, description="""Access status of the document. Mandatory for document-based lines (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-059'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    identifier_verified: Optional[VerificationOutcomeEnum] = Field(default=None, description="""The cited identifier resolves and is about the topic (AI acts).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    grounding_checked: Optional[VerificationOutcomeEnum] = Field(default=None, description="""The entities in the evidence map to the claim's actual terms (AI acts).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    sought_disputing_evidence: Optional[bool] = Field(default=None, description="""Search scope included disputing evidence (experimental).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    reasoning_trace: Optional[str] = Field(default=None, description="""Link to an external reasoning trace. The trace itself is not stored.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'}},
-         'domain_of': ['EvidenceInterpretationActivity']} })
-    rationale: Optional[str] = Field(default=None, description="""Optional free-text rationale (1-2 sentences).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'}},
-         'domain_of': ['EvidenceInterpretationActivity', 'AssertionDecisionActivity']} })
+                                          'value': 'PROV.INTERP.METHOD_TYPES'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    read_coverage: Optional[ReadCoverageEnum] = Field(default=None, description="""How much of the document was looked at. Mandatory for document-based lines (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-059'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    access_status: Optional[AccessStatusEnum] = Field(default=None, description="""Access status of the document. Mandatory for document-based lines (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-059'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    identifier_verified: Optional[VerificationOutcomeEnum] = Field(default=None, description="""The cited identifier resolves and is about the topic (AI acts).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    grounding_checked: Optional[VerificationOutcomeEnum] = Field(default=None, description="""The entities in the evidence map to the claim's actual terms (AI acts).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    sought_disputing_evidence: Optional[bool] = Field(default=None, description="""Search scope included disputing evidence (experimental).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    reasoning_trace: Optional[str] = Field(default=None, description="""Link to an external reasoning trace. The trace itself is not stored.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity'],
+         'status': 'Draft'} })
+    rationale: Optional[str] = Field(default=None, description="""Optional free-text rationale (1-2 sentences).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     participants: Optional[list[str]] = Field(default=[], description="""The people who took part when the acting agent is a group.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_role_at_time: Optional[str] = Field(default=None, description="""The acting agent's role / expertise level as of the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-051'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_trust_at_time: Optional[float] = Field(default=None, description="""The acting agent's trust level as of the act. Later re-rating does not change it.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     context: Optional[list[str]] = Field(default=[], description="""Where the act happened: the GitHub issue / PR, the curation call or panel meeting. Axiom-level GitHub sources migrate here.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-036'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.LOCATION '
-                                                   'PROV.ASSERTION.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     run_id: Optional[str] = Field(default=None, description="""Identifier of the automated run that performed the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-064'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.LOCATION '
-                                                   'PROV.EI.EXECUTION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.EI.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     perspective: Optional[str] = Field(default=None, description="""Perspective / use context of a human (clinical, research, a community).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                          'value': 'PROV.INTERP.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of activity the Activity instance represents.""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Activity, in cases where a model does not define Activity '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -18510,7 +19097,9 @@ class EvidenceInterpretationActivity(CurationContext, Activity):
     date: _Date = Field(default=..., description="""The date or date and time at which the Activity was completed.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-049 D-051 D-060'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.DATE'}},
+                                          'value': 'PROV.INTERP.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['By convention, populate this attribute with the date or date '
                       'and time at which the Activity was completed (e.g. in cases '
                       'where the activity spans multiple days).',
@@ -18523,13 +19112,17 @@ class EvidenceInterpretationActivity(CurationContext, Activity):
          'status': 'Draft'} })
     performed_by: list[str] = Field(default=..., description="""The one responsible agent. A panel acts as one agent; its members go in participants.""", max_length=1, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'domain_of': ['Activity'],
          'slot_uri': 'sepio-model:performed_by',
          'status': 'Draft'} })
     specified_by: Optional[list[str]] = Field(default=[], description="""Guideline, workflow or prompt version followed.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.METHODS'}},
+                                          'value': 'PROV.INTERP.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'domain_of': ['InformationEntity',
                        'Activity',
                        'Assessment',
@@ -18570,7 +19163,7 @@ class EvidenceInterpretationActivity(CurationContext, Activity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -18608,49 +19201,82 @@ class LineStatusChangeActivity(CurationContext, Activity):
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
          'mixins': ['CurationContext'],
-         'slot_usage': {'date': {'name': 'date', 'required': True},
+         'slot_usage': {'date': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'date',
+                                 'required': True},
                         'performed_by': {'annotations': {'requirements': {'tag': 'requirements',
                                                                           'value': 'PROV.INTERP.AGENT '
-                                                                                   'PROV.ASSERTION.AGENT'}},
+                                                                                   'PROV.ASSERTION.AGENT'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'The one responsible agent. A '
                                                         'panel acts as one agent; its '
                                                         'members go in participants.',
                                          'maximum_cardinality': 1,
                                          'name': 'performed_by',
-                                         'required': True}}})
+                                         'required': True}},
+         'status': 'Draft'})
 
-    action: LineActionEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['LineStatusChangeActivity']} })
-    reason: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['LineStatusChangeActivity']} })
-    replacement_line: Optional[str] = Field(default=None, description="""Id of the new line that corrects this one (action SUPERSEDED).""", json_schema_extra = { "linkml_meta": {'domain_of': ['LineStatusChangeActivity']} })
+    action: LineActionEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['LineStatusChangeActivity'],
+         'status': 'Draft'} })
+    reason: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['LineStatusChangeActivity'],
+         'status': 'Draft'} })
+    replacement_line: Optional[str] = Field(default=None, description="""Id of the new line that corrects this one (action SUPERSEDED).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['LineStatusChangeActivity'],
+         'status': 'Draft'} })
     participants: Optional[list[str]] = Field(default=[], description="""The people who took part when the acting agent is a group.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_role_at_time: Optional[str] = Field(default=None, description="""The acting agent's role / expertise level as of the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-051'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_trust_at_time: Optional[float] = Field(default=None, description="""The acting agent's trust level as of the act. Later re-rating does not change it.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     context: Optional[list[str]] = Field(default=[], description="""Where the act happened: the GitHub issue / PR, the curation call or panel meeting. Axiom-level GitHub sources migrate here.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-036'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.LOCATION '
-                                                   'PROV.ASSERTION.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     run_id: Optional[str] = Field(default=None, description="""Identifier of the automated run that performed the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-064'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.LOCATION '
-                                                   'PROV.EI.EXECUTION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.EI.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     perspective: Optional[str] = Field(default=None, description="""Perspective / use context of a human (clinical, research, a community).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                          'value': 'PROV.INTERP.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of activity the Activity instance represents.""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Activity, in cases where a model does not define Activity '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -18680,7 +19306,9 @@ class LineStatusChangeActivity(CurationContext, Activity):
          'status': 'Draft'} })
     performed_by: list[str] = Field(default=..., description="""The one responsible agent. A panel acts as one agent; its members go in participants.""", max_length=1, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'domain_of': ['Activity'],
          'slot_uri': 'sepio-model:performed_by',
          'status': 'Draft'} })
@@ -18724,7 +19352,7 @@ class LineStatusChangeActivity(CurationContext, Activity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -18791,12 +19419,16 @@ class AssertionDecisionActivity(CurationContext, Activity):
                     'preconditions': {'slot_conditions': {'route': {'equals_string': 'BATCH_SIGN_OFF',
                                                                     'name': 'route'}}}}],
          'slot_usage': {'date': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                  'value': 'PROV.ASSERTION.DATE'}},
+                                                                  'value': 'PROV.ASSERTION.DATE'},
+                                                 'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
                                  'name': 'date',
                                  'required': True},
                         'performed_by': {'annotations': {'requirements': {'tag': 'requirements',
                                                                           'value': 'PROV.INTERP.AGENT '
-                                                                                   'PROV.ASSERTION.AGENT'}},
+                                                                                   'PROV.ASSERTION.AGENT'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'The one signer, or the '
                                                         'automated system that acted '
                                                         'under a policy. A panel signs '
@@ -18804,81 +19436,136 @@ class AssertionDecisionActivity(CurationContext, Activity):
                                                         'in participants.',
                                          'maximum_cardinality': 1,
                                          'name': 'performed_by',
-                                         'required': True}}})
+                                         'required': True}},
+         'status': 'Draft'})
 
     outcome: DecisionOutcomeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-053'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'EINT.CONTRADICTION'}},
-         'domain_of': ['AssertionDecisionActivity']} })
+                                          'value': 'EINT.CONTRADICTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
     route: AssertionRouteEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
                                        'value': 'D-046 D-048 D-064 D-066 D-067'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.METHOD_TYPES '
-                                                   'PROV.RETRIEVAL.TARGET_ROLE'}},
-         'domain_of': ['AssertionDecisionActivity']} })
+                                                   'PROV.RETRIEVAL.TARGET_ROLE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
     inclusion_score: Optional[float] = Field(default=None, description="""S at decision time.""", ge=-1, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.CONFIDENCE_SCORE'}},
-         'domain_of': ['Statement', 'AssertionDecisionActivity']} })
+                                          'value': 'PROV.ASSERTION.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['Statement', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     score_band: Optional[str] = Field(default=None, description="""Band of S at decision time, from the rule's strength_bands.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.CONFIDENCE_CATEGORY'}},
-         'domain_of': ['AssertionDecisionActivity']} })
+                                          'value': 'PROV.ASSERTION.CONFIDENCE_CATEGORY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
     aggregation_rule: Optional[str] = Field(default=None, description="""The rule version that computed S.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-048 D-054'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.METHODS'}},
-         'domain_of': ['AssertionDecisionActivity']} })
-    signed_packet_version: Optional[str] = Field(default=None, description="""The packet version the decision was given on. A later version re-queues the claim.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
+                                          'value': 'PROV.ASSERTION.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
+    signed_packet_version: Optional[str] = Field(default=None, description="""The packet version the decision was given on (profile check). A later version re-queues the claim.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.METHODS'}},
-         'domain_of': ['AssertionDecisionActivity']} })
+                                          'value': 'PROV.ASSERTION.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
     policy: Optional[str] = Field(default=None, description="""The policy (and version) under which an automated decision was taken.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-064'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.METHODS'}},
-         'domain_of': ['AssertionDecisionActivity']} })
+                                          'value': 'PROV.ASSERTION.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
     threshold_passed: Optional[float] = Field(default=None, description="""The policy threshold S passed.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-064'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.CONFIDENCE_SCORE'}},
-         'domain_of': ['AssertionDecisionActivity']} })
+                                          'value': 'PROV.ASSERTION.CONFIDENCE_SCORE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
     batch: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-066'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.METHODS'}},
-         'domain_of': ['AssertionDecisionActivity']} })
-    review_depth: Optional[ReviewDepthEnum] = Field(default=None, description="""How closely this claim was looked at. A no-look approval adds no evidence.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-066'}},
-         'domain_of': ['AssertionDecisionActivity']} })
-    evidence_line: Optional[str] = Field(default=None, description="""The expert line this decision contributed, if any (provisional). The line is scored on the packet as signed, excluding itself.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049'}},
-         'domain_of': ['AssertionDecisionActivity']} })
-    rationale: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051 D-053'}},
-         'domain_of': ['EvidenceInterpretationActivity', 'AssertionDecisionActivity']} })
+                                          'value': 'PROV.ASSERTION.METHODS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
+    review_depth: Optional[ReviewDepthEnum] = Field(default=None, description="""How closely this claim was looked at. A no-look approval adds no evidence.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-066'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity', 'ReviewBand'],
+         'status': 'Draft'} })
+    evidence_line: Optional[str] = Field(default=None, description="""The expert line this decision contributed, if any (provisional). The line is scored on the packet as signed, excluding itself.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity'],
+         'status': 'Draft'} })
+    rationale: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051 D-053'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['EvidenceInterpretationActivity', 'AssertionDecisionActivity'],
+         'status': 'Draft'} })
     participants: Optional[list[str]] = Field(default=[], description="""The people who took part when the acting agent is a group.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_role_at_time: Optional[str] = Field(default=None, description="""The acting agent's role / expertise level as of the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-051'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     agent_trust_at_time: Optional[float] = Field(default=None, description="""The acting agent's trust level as of the act. Later re-rating does not change it.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-049 D-052'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     context: Optional[list[str]] = Field(default=[], description="""Where the act happened: the GitHub issue / PR, the curation call or panel meeting. Axiom-level GitHub sources migrate here.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-036'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.LOCATION '
-                                                   'PROV.ASSERTION.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.ASSERTION.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     run_id: Optional[str] = Field(default=None, description="""Identifier of the automated run that performed the act.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-050 D-064'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'PROV.ASSERTION.LOCATION '
-                                                   'PROV.EI.EXECUTION'}},
-         'domain_of': ['CurationContext']} })
+                                                   'PROV.EI.EXECUTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     perspective: Optional[str] = Field(default=None, description="""Perspective / use context of a human (clinical, research, a community).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-051'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.INTERP.LOCATION'}},
-         'domain_of': ['CurationContext']} })
+                                          'value': 'PROV.INTERP.LOCATION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['CurationContext'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of activity the Activity instance represents.""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Activity, in cases where a model does not define Activity '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -18895,7 +19582,9 @@ class AssertionDecisionActivity(CurationContext, Activity):
          'slot_uri': 'sepio-model:subtype',
          'status': 'Informative'} })
     date: _Date = Field(default=..., description="""The date or date and time at which the Activity was completed.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.DATE'}},
+                                          'value': 'PROV.ASSERTION.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['By convention, populate this attribute with the date or date '
                       'and time at which the Activity was completed (e.g. in cases '
                       'where the activity spans multiple days).',
@@ -18908,7 +19597,9 @@ class AssertionDecisionActivity(CurationContext, Activity):
          'status': 'Draft'} })
     performed_by: list[str] = Field(default=..., description="""The one signer, or the automated system that acted under a policy. A panel signs as one agent; its members go in participants.""", max_length=1, json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'PROV.INTERP.AGENT '
-                                                   'PROV.ASSERTION.AGENT'}},
+                                                   'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'domain_of': ['Activity'],
          'slot_uri': 'sepio-model:performed_by',
          'status': 'Draft'} })
@@ -18952,7 +19643,7 @@ class AssertionDecisionActivity(CurationContext, Activity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -18994,33 +19685,52 @@ class OriginActivity(Activity):
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
          'slot_usage': {'date': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                  'value': 'PROV.RETRIEVAL.DATE'}},
+                                                                  'value': 'PROV.RETRIEVAL.DATE'},
+                                                 'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
                                  'description': 'First-attached date.',
                                  'name': 'date'},
                         'performed_by': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                          'value': 'PROV.RETRIEVAL.AGENT'}},
+                                                                          'value': 'PROV.RETRIEVAL.AGENT'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'The pipeline (kBOOM merge, '
                                                         'mondo-ingest slurp, provider '
                                                         'sync, mondo-ai harvesting) or '
                                                         'curator.',
                                          'name': 'performed_by'},
                         'specified_by': {'annotations': {'requirements': {'tag': 'requirements',
-                                                                          'value': 'PROV.RETRIEVAL.AGENT'}},
+                                                                          'value': 'PROV.RETRIEVAL.AGENT'},
+                                                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
                                          'description': 'Pipeline version.',
-                                         'name': 'specified_by'}}})
+                                         'name': 'specified_by'}},
+         'status': 'Draft'})
 
-    derivation_type: DerivationTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'}},
-         'domain_of': ['OriginActivity']} })
+    derivation_type: DerivationTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030 D-031'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['OriginActivity'],
+         'status': 'Draft'} })
     source_item: Union[DataSource,Document,DataRecord,DataSet,InformationResource,EvidencePacket,EvidencePacketCollection,SieveRegistry] = Field(default=..., description="""The DataRecord or Document the claim came from, nested in full.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.RETRIEVAL.ORIGINAL_NAMES_IDS'}},
-         'domain_of': ['OriginActivity']} })
+                                          'value': 'PROV.RETRIEVAL.ORIGINAL_NAMES_IDS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['OriginActivity'],
+         'status': 'Draft'} })
     source_label: Optional[str] = Field(default=None, description="""The source's own label at attachment time.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.RETRIEVAL.ORIGINAL_NAMES_IDS'}},
-         'domain_of': ['OriginActivity']} })
+                                          'value': 'PROV.RETRIEVAL.ORIGINAL_NAMES_IDS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['OriginActivity'],
+         'status': 'Draft'} })
     source_release: Optional[str] = Field(default=None, description="""The release the claim was copied from.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-030'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.RETRIEVAL.SOURCE_SYSTEM'}},
-         'domain_of': ['OriginActivity']} })
+                                          'value': 'PROV.RETRIEVAL.SOURCE_SYSTEM'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['OriginActivity'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of activity the Activity instance represents.""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Activity, in cases where a model does not define Activity '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -19037,7 +19747,9 @@ class OriginActivity(Activity):
          'slot_uri': 'sepio-model:subtype',
          'status': 'Informative'} })
     date: Optional[_Date] = Field(default=None, description="""First-attached date.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.RETRIEVAL.DATE'}},
+                                          'value': 'PROV.RETRIEVAL.DATE'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'comments': ['By convention, populate this attribute with the date or date '
                       'and time at which the Activity was completed (e.g. in cases '
                       'where the activity spans multiple days).',
@@ -19049,12 +19761,16 @@ class OriginActivity(Activity):
          'slot_uri': 'sepio-model:date',
          'status': 'Draft'} })
     performed_by: Optional[list[str]] = Field(default=[], description="""The pipeline (kBOOM merge, mondo-ingest slurp, provider sync, mondo-ai harvesting) or curator.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.RETRIEVAL.AGENT'}},
+                                          'value': 'PROV.RETRIEVAL.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'domain_of': ['Activity'],
          'slot_uri': 'sepio-model:performed_by',
          'status': 'Draft'} })
     specified_by: Optional[list[str]] = Field(default=[], description="""Pipeline version.""", json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.RETRIEVAL.AGENT'}},
+                                          'value': 'PROV.RETRIEVAL.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
          'domain_of': ['InformationEntity',
                        'Activity',
                        'Assessment',
@@ -19095,7 +19811,7 @@ class OriginActivity(Activity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -19134,39 +19850,66 @@ class AggregationRuleMethod(Method):
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
-         'from_schema': 'https://w3id.org/sieve'})
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
 
-    claim_type: ClaimTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['AggregationRuleMethod']} })
-    strength_bands: Optional[list[str]] = Field(default=[], description="""Ordered categorical bands with their cut-offs, e.g. \"strong >= 0.8\".""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-047 D-063'},
+    claim_type: ClaimTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
+    strength_bands: Optional[list[StrengthBand]] = Field(default=[], description="""Categorical bands of the score, highest first. Together they cover the whole range without gaps or overlaps (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-047 D-063'},
                          'requirements': {'tag': 'requirements',
                                           'value': 'EINT.CATEGORICAL_STRENGTH '
-                                                   'PROV.ASSERTION.CONFIDENCE_CATEGORY'}},
-         'domain_of': ['AggregationRuleMethod']} })
-    confidence_floor: Optional[float] = Field(default=None, description="""Lines with confidence below the floor are excluded outright.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'}},
-         'domain_of': ['AggregationRuleMethod']} })
+                                                   'PROV.ASSERTION.CONFIDENCE_CATEGORY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
+    confidence_floor: Optional[float] = Field(default=None, description="""Lines with confidence below the floor are excluded outright.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
     claim_priors: Optional[list[ClaimPrior]] = Field(default=[], description="""L0 per proposing channel for this claim type (D-063 Q3). Unlisted channels get 0.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'EINT.DISTINCT_MODELS'}},
-         'domain_of': ['AggregationRuleMethod']} })
+                                          'value': 'EINT.DISTINCT_MODELS'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
     scaling_factor: Optional[float] = Field(default=None, description="""k in L = L0 + k * sum(w). Absent means 1.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-063'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'EINT.NUMERICAL_STRENGTH'}},
-         'domain_of': ['AggregationRuleMethod']} })
-    default_quality: Optional[float] = Field(default=None, description="""q for a line whose sources carry no quality rating, or whose interpreter has no trust level (e.g. an unknown human). Absent means 0.5.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
-                                       'value': 'D-060 D-049 D-063'}},
-         'domain_of': ['AggregationRuleMethod']} })
-    stacked_lines: Optional[StackingPolicyEnum] = Field(default=StackingPolicyEnum.CAP_AND_ADD, description="""How a higher-order line and the lines it rests on count together.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046 D-063'},
-                         'requirements': {'tag': 'requirements',
-                                          'value': 'EINT.STACKING'}},
+                                          'value': 'EINT.NUMERICAL_STRENGTH'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
          'domain_of': ['AggregationRuleMethod'],
-         'ifabsent': 'string(CAP_AND_ADD)'} })
+         'status': 'Draft'} })
+    default_quality: Optional[float] = Field(default=None, description="""q for a line whose sources carry no quality rating, or whose interpreter has no trust level (e.g. an unknown human). Absent means 0.5.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions',
+                                       'value': 'D-060 D-049 D-063'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
+    stacked_lines: Optional[StackingPolicyEnum] = Field(default=None, description="""How a higher-order line and the lines it rests on count together. Required when a packet has such a line (profile check); there is no default.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-046 D-063'},
+                         'requirements': {'tag': 'requirements',
+                                          'value': 'EINT.STACKING'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
     exclusive: Optional[bool] = Field(default=False, description="""Whether claims of this type are mutually exclusive, so a competing-claim line applies (D-069): exact synonyms and labels within a branch (abbreviations exempt), exact mappings where 1:1 is expected. Never subclass or disease features.""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
                          'requirements': {'tag': 'requirements',
-                                          'value': 'EINT.CONTRADICTION'}},
+                                          'value': 'EINT.CONTRADICTION'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
          'domain_of': ['AggregationRuleMethod'],
-         'ifabsent': 'false'} })
-    exclusivity_rule: Optional[str] = Field(default=None, description="""The exclusivity criterion in words, versioned with the rule (D-069).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'}},
-         'domain_of': ['AggregationRuleMethod']} })
+         'ifabsent': 'false',
+         'status': 'Draft'} })
+    exclusivity_rule: Optional[str] = Field(default=None, description="""The exclusivity criterion in words, versioned with the rule (D-069).""", json_schema_extra = { "linkml_meta": {'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-069'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AggregationRuleMethod'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of method that a Method instance represents (e.g. 'Variant Interpretation Guideline', or 'Experimental Protocol').""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Method, in cases where a model does not define Method '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -19187,7 +19930,8 @@ class AggregationRuleMethod(Method):
          'status': 'Draft'} })
     version: str = Field(default=..., description="""The version of the method.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Method', 'DataSet']} })
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -19425,7 +20169,7 @@ class AggregationRuleMethod(Method):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -19462,17 +20206,43 @@ class DecisionPolicyMethod(Method):
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
-         'from_schema': 'https://w3id.org/sieve'})
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
 
     approved_by: str = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'requirements': {'tag': 'requirements',
-                                          'value': 'PROV.ASSERTION.AGENT'}},
-         'domain_of': ['DecisionPolicyMethod']} })
-    approval_date: _Date = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DecisionPolicyMethod']} })
-    scope_claim_types: list[ClaimTypeEnum] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DecisionPolicyMethod']} })
-    scope_channels: Optional[list[ProposingChannelEnum]] = Field(default=[], json_schema_extra = { "linkml_meta": {'domain_of': ['DecisionPolicyMethod']} })
-    acceptance_threshold: Optional[float] = Field(default=None, description="""Minimum inclusion score S for automatic acceptance.""", ge=-1, le=1, json_schema_extra = { "linkml_meta": {'domain_of': ['DecisionPolicyMethod']} })
-    uses_rules: Optional[list[str]] = Field(default=[], description="""The rule versions the policy pins.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DecisionPolicyMethod']} })
-    revoked: Optional[bool] = Field(default=None, description="""A revoked policy triggers re-evaluation of every claim it decided.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DecisionPolicyMethod']} })
+                                          'value': 'PROV.ASSERTION.AGENT'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    approval_date: _Date = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    scope_claim_types: list[ClaimTypeEnum] = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    scope_channels: Optional[list[ProposingChannelEnum]] = Field(default=[], json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    acceptance_threshold: Optional[float] = Field(default=None, description="""Minimum inclusion score S for automatic acceptance.""", ge=-1, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    uses_rules: Optional[list[str]] = Field(default=[], description="""The rule versions the policy pins.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    revoked: Optional[bool] = Field(default=None, description="""A revoked policy triggers re-evaluation of every claim it decided.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
+    revocation_date: Optional[_Date] = Field(default=None, description="""From this date on the policy accepts nothing (profile check).""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['DecisionPolicyMethod'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of method that a Method instance represents (e.g. 'Variant Interpretation Guideline', or 'Experimental Protocol').""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Method, in cases where a model does not define Method '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -19493,7 +20263,8 @@ class DecisionPolicyMethod(Method):
          'status': 'Draft'} })
     version: str = Field(default=..., description="""The version of the method.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'extension'}},
-         'domain_of': ['Method', 'DataSet']} })
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
+         'status': 'Draft'} })
     is_about: Optional[list[Union[Coding, str]]] = Field(default=[], description="""An entity or concept in the world that the information entity describes/is about.""", json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Entity'}, {'range': 'Coding'}],
          'comments': ['e.g. In the context of a Statement object, this attribute may '
                       'be used to indicate entities/concepts it is about, in lieu of '
@@ -19731,7 +20502,7 @@ class DecisionPolicyMethod(Method):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -19769,15 +20540,41 @@ class BatchSignOffActivity(Activity):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'date': {'name': 'date', 'required': True},
-                        'performed_by': {'name': 'performed_by',
+         'slot_usage': {'date': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'date',
+                                 'required': True},
+                        'performed_by': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                                   'value': 'refined'}},
+                                         'name': 'performed_by',
                                          'range': 'Agent',
-                                         'required': True}}})
+                                         'required': True}},
+         'status': 'Draft'})
 
-    filter_query: str = Field(default=..., description="""Machine-readable, re-runnable query over packet contents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BatchSignOffActivity']} })
-    result_set: list[str] = Field(default=..., description="""Frozen result set as \"packet-id@version\" entries.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BatchSignOffActivity']} })
-    review_bands: Optional[list[str]] = Field(default=[], description="""Score bands with their review depth, e.g. \"0.90-0.95 EYEBALLED\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['BatchSignOffActivity']} })
-    spot_check_errors: Optional[int] = Field(default=None, description="""Errors found in the spot-check sample (feeds calibration of S).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BatchSignOffActivity']} })
+    filter_query: str = Field(default=..., description="""Machine-readable, re-runnable query over packet contents.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['BatchSignOffActivity'],
+         'status': 'Draft'} })
+    filter_language: Optional[str] = Field(default=None, description="""The language filter_query is written in, with its version.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['BatchSignOffActivity'],
+         'status': 'Draft'} })
+    result_set: list[str] = Field(default=..., description="""Frozen result set as \"packet-id@version\" entries.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['BatchSignOffActivity'],
+         'status': 'Draft'} })
+    review_bands: Optional[list[ReviewBand]] = Field(default=[], description="""Score bands with the review depth each one got.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['BatchSignOffActivity'],
+         'status': 'Draft'} })
+    spot_check_sample_size: Optional[int] = Field(default=None, description="""Number of claims in the spot-check sample.""", ge=0, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['BatchSignOffActivity'],
+         'status': 'Draft'} })
+    spot_check_errors: Optional[int] = Field(default=None, description="""Errors found in the spot-check sample, out of spot_check_sample_size (feeds calibration of S).""", ge=0, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['BatchSignOffActivity'],
+         'status': 'Draft'} })
     subtype: Optional[Coding] = Field(default=None, description="""A specific type of activity the Activity instance represents.""", json_schema_extra = { "linkml_meta": {'comments': ['This attribute can be used to report a specific type for the '
                       'Activity, in cases where a model does not define Activity '
                       'subclasses for this purpose.  Implementers can define their own '
@@ -19805,7 +20602,9 @@ class BatchSignOffActivity(Activity):
          'domain_of': ['Activity'],
          'slot_uri': 'sepio-model:date',
          'status': 'Draft'} })
-    performed_by: list[str] = Field(default=..., description="""An Agent who participated in executing the Activity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Activity'],
+    performed_by: list[str] = Field(default=..., description="""An Agent who participated in executing the Activity.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'refined'}},
+         'domain_of': ['Activity'],
          'slot_uri': 'sepio-model:performed_by',
          'status': 'Draft'} })
     specified_by: Optional[list[str]] = Field(default=[], description="""A method that was followed in performing an Activity, that describes how it was executed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['InformationEntity',
@@ -19848,7 +20647,7 @@ class BatchSignOffActivity(Activity):
          'domain_of': ['Entity'],
          'slot_uri': 'sepio-model:type',
          'status': 'Draft'} })
-    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'],
+    label: Optional[str] = Field(default=None, description="""A primary name for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
          'slot_uri': 'sepio-model:label',
          'status': 'Draft'} })
     alternative_labels: Optional[list[str]] = Field(default=[], description="""Alternative name(s) for the Entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity'],
@@ -19873,20 +20672,101 @@ class BatchSignOffActivity(Activity):
          'slot_uri': 'sepio-model:assessments',
          'status': 'Draft'} })
 
+    @field_validator('result_set')
+    def pattern_result_set(cls, v):
+        pattern=re.compile(r"^\S+@\S+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid result_set format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid result_set format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class StrengthBand(Utility):
+    """
+    One categorical band of a score. The minimum belongs to the band, the maximum to the next one up. No minimum or maximum means the band is open on that side.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-047 D-063'},
+                         'requirements': {'tag': 'requirements',
+                                          'value': 'EINT.CATEGORICAL_STRENGTH '
+                                                   'PROV.ASSERTION.CONFIDENCE_CATEGORY'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'specialized'},
+                         'tier': {'tag': 'tier', 'value': 'peripheral'}},
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
+
+    label: str = Field(default=..., description="""The category, e.g. strong.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'status': 'Draft'} })
+    minimum_score: Optional[float] = Field(default=None, ge=-1, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['StrengthBand', 'ReviewBand'],
+         'status': 'Draft'} })
+    maximum_score: Optional[float] = Field(default=None, ge=-1, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['StrengthBand', 'ReviewBand'],
+         'status': 'Draft'} })
+
+
+class ReviewBand(Utility):
+    """
+    The review depth given to the claims of a batch whose score is in a band.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'decisions': {'tag': 'decisions', 'value': 'D-066'},
+                         'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'specialized'},
+                         'tier': {'tag': 'tier', 'value': 'peripheral'}},
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
+
+    minimum_score: Optional[float] = Field(default=None, ge=-1, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['StrengthBand', 'ReviewBand'],
+         'status': 'Draft'} })
+    maximum_score: Optional[float] = Field(default=None, ge=-1, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['StrengthBand', 'ReviewBand'],
+         'status': 'Draft'} })
+    review_depth: ReviewDepthEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AssertionDecisionActivity', 'ReviewBand'],
+         'status': 'Draft'} })
+
 
 class AppliedRule(Utility):
     """
-    A named preprocessing / alignment rule applied in a step, with its own certainty.
+    A preprocessing or alignment rule applied in a step, with its own certainty. Listed in the order applied.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'requirements': {'tag': 'requirements',
                                           'value': 'PROV.SA.METHODS'},
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
-         'from_schema': 'https://w3id.org/sieve'})
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
 
-    name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Agent', 'Extension', 'AppliedRule']} })
-    certainty: Optional[float] = Field(default=None, ge=0, le=1, json_schema_extra = { "linkml_meta": {'domain_of': ['AppliedRule']} })
+    name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['Agent', 'Extension', 'AppliedRule'],
+         'status': 'Draft'} })
+    rule_id: Optional[str] = Field(default=None, description="""Identifier of the rule.""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AppliedRule'],
+         'status': 'Draft'} })
+    version: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['Method', 'DataSet', 'AppliedRule'],
+         'status': 'Draft'} })
+    certainty: Optional[float] = Field(default=None, ge=0, le=1, json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['AppliedRule'],
+         'status': 'Draft'} })
 
 
 class ClaimPrior(Utility):
@@ -19899,10 +20779,17 @@ class ClaimPrior(Utility):
                          'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
-         'from_schema': 'https://w3id.org/sieve'})
+         'from_schema': 'https://w3id.org/sieve',
+         'status': 'Draft'})
 
-    channel: ProposingChannelEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ClaimPrior']} })
-    log_odds: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ClaimPrior']} })
+    channel: ProposingChannelEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ClaimPrior'],
+         'status': 'Draft'} })
+    log_odds: float = Field(default=..., json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                   'value': 'extension'}},
+         'domain_of': ['ClaimPrior'],
+         'status': 'Draft'} })
 
 
 class TermExistencePredicateCoding(Coding):
@@ -19913,16 +20800,20 @@ class TermExistencePredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'TermExistencePredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: TermExistencePredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -19935,16 +20826,20 @@ class DefinitionPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DefinitionPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DefinitionPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -19957,16 +20852,20 @@ class SynonymPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'SynonymPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: SynonymPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -19979,16 +20878,20 @@ class SubclassPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'SubclassPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: SubclassPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20001,16 +20904,20 @@ class MappingPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'MappingPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: MappingPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20023,16 +20930,20 @@ class GeneticBasisPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'GeneticBasisPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: GeneticBasisPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20045,16 +20956,20 @@ class DiseaseCharacteristicPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DiseaseCharacteristicPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DiseaseCharacteristicPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20067,16 +20982,20 @@ class DiseaseFeaturePredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DiseaseFeaturePredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DiseaseFeaturePredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20089,16 +21008,20 @@ class DiseaseLocationPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DiseaseLocationPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DiseaseLocationPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20111,16 +21034,20 @@ class InfectiousAgentPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'InfectiousAgentPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: InfectiousAgentPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20133,16 +21060,20 @@ class DiseaseTaxonPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DiseaseTaxonPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DiseaseTaxonPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20155,16 +21086,20 @@ class PredispositionPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'PredispositionPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: PredispositionPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20177,16 +21112,20 @@ class SubsetPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'SubsetPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: SubsetPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20199,16 +21138,20 @@ class MetaclassPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'MetaclassPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: MetaclassPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20221,16 +21164,20 @@ class ValueSetPredicateCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'ValueSetPredicateEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: ValueSetPredicateEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20243,16 +21190,20 @@ class DiseaseKindCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'peripheral'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DiseaseKindEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DiseaseKindEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20265,16 +21216,20 @@ class DocumentTypeCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'DocumentTypeEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: DocumentTypeEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20287,16 +21242,20 @@ class ContributionTypeCoding(Coding):
                                                    'value': 'specialized'},
                          'tier': {'tag': 'tier', 'value': 'foundation'}},
          'from_schema': 'https://w3id.org/sieve',
-         'slot_usage': {'code': {'name': 'code',
+         'slot_usage': {'code': {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
+                                                                           'value': 'refined'}},
+                                 'name': 'code',
                                  'range': 'ContributionTypeEnum',
-                                 'required': True}}})
+                                 'required': True}},
+         'status': 'Draft'})
 
     code: ContributionTypeEnum = Field(default=..., description="""A symbol uniquely identifying the concept, as in a syntax defined by the code system.  CURIE format is preferred where possible (e.g. ‘SO:0000704’ is the CURIE form of the Sequence Ontology code for 'gene').""", json_schema_extra = { "linkml_meta": {'annotations': {'sepio_derivation_type': {'tag': 'sepio_derivation_type',
                                                    'value': 'refined'}},
          'comments': ['SIEVE: A CURIE.'],
          'domain_of': ['Coding'],
          'slot_uri': 'sepio-model:code'} })
-    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding'], 'slot_uri': 'sepio-model:label'} })
+    label: Optional[str] = Field(default=None, description="""The human-readable name for the coded concept, as defined by the code system.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Entity', 'Coding', 'StrengthBand'],
+         'slot_uri': 'sepio-model:label'} })
     system: Optional[str] = Field(default=None, description="""The terminology/code system that defined the code.  May be reported as a free-text name (e.g. ‘Sequence Ontology’), but it is preferable to provide  a uri/url for the system. When the 'code' is reported as a CURIE, the 'system' should be reported as the uri that the CURIE's prefix expands to (e.g. 'http://purl.obofoundry.org/so.owl/' for the Sequence Ontology).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system'} })
     system_version: Optional[str] = Field(default=None, description="""Version of the terminology or code system that provided the code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Coding'], 'slot_uri': 'sepio-model:system_version'} })
 
@@ -20361,6 +21320,8 @@ OriginActivity.model_rebuild()
 AggregationRuleMethod.model_rebuild()
 DecisionPolicyMethod.model_rebuild()
 BatchSignOffActivity.model_rebuild()
+StrengthBand.model_rebuild()
+ReviewBand.model_rebuild()
 AppliedRule.model_rebuild()
 ClaimPrior.model_rebuild()
 TermExistencePredicateCoding.model_rebuild()

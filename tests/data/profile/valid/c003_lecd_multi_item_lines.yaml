@@ -312,7 +312,10 @@ reference_snapshot:
       type: AggregationRuleMethod
       version: '1.1'
       claim_type: SynonymStatement
-      strength_bands: [strong >= 0.8, moderate >= 0.4, weak < 0.4]
+      strength_bands:
+        - {label: strong, minimum_score: 0.8}
+        - {label: moderate, minimum_score: 0.4, maximum_score: 0.8}
+        - {label: weak, maximum_score: 0.4}
       confidence_floor: 0.3
       scaling_factor: 2.0
       default_quality: 0.5

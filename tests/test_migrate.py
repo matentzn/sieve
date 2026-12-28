@@ -17,6 +17,9 @@ OLD = sorted((DATA / "migrate").glob("*.yaml"))
 OLD_SCORES = {
     "c003_mds_competing_claim": 0.66392007651123,
     "c003_spoan_nested_correction": 0.722449551154493,
+    "c003_synonym_05b667e04d79": 0.9802924889535375,
+    "c004_subclass_02b02f03c22c": 0.9549347210871054,
+    "c006_mapping_0008e99cabbb": 0.8075689165786143,
     "c007_cf_cftr_panel": 0.8261861339474802,
 }
 
@@ -112,6 +115,24 @@ def test_document_item_becomes_a_source(old):
             "record_metadata": {"record_resource": "infores:pubmed"},
         }
     ]
+
+
+def test_bands_are_structured(old):
+    old["reference_snapshot"]["batches"] = [{"id": "b", "type": "BatchSignOff", "review_bands": ["0.90-0.95 EYEBALLED"]}]
+    snapshot = migrate_packet(old)["reference_snapshot"]
+    assert snapshot["aggregation_rules"][0]["strength_bands"][0] == {"label": "definitive", "minimum_score": 0.9}
+    assert snapshot["batches"][0]["review_bands"] == [{"minimum_score": 0.9, "maximum_score": 0.95, "review_depth": "EYEBALLED"}]
+
+
+def test_disconnected_band_is_refused(old):
+    old["reference_snapshot"]["aggregation_rules"][0]["strength_bands"] = ["strong >= 0.8", "weak < 0.4"]
+    with pytest.raises(MigrationError, match="does not follow on"):
+        migrate_packet(old)
+
+
+def test_old_default_stacking_policy_is_stated(old):
+    del old["reference_snapshot"]["aggregation_rules"][0]["stacked_lines"]
+    assert migrate_packet(old)["reference_snapshot"]["aggregation_rules"][0]["stacked_lines"] == "CAP_AND_ADD"
 
 
 def test_logical_definition_element_has_no_target(old):

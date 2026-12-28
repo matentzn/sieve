@@ -12,7 +12,9 @@ What moves where:
 - a document used as an item becomes a source, kept in the snapshot's ``documents``;
 - decisions, interpretations and status changes become activities;
 - quality ratings, trust levels, quote checks and step reviews become assessments;
-- mapping sets and unregistered source versions become versioned datasets.
+- mapping sets and unregistered source versions become versioned datasets;
+- bands written as text become StrengthBands and ReviewBands, and a rule that relied on the
+  old default for ``stacked_lines`` states it.
 
 An act's ``role`` INTERPRETER is dropped, since the class says it. Any other role is kept
 as ``agent_role_at_time`` unless the act already states one.
@@ -77,6 +79,35 @@ def _renamed(old: dict, names: dict[str, str]) -> dict:
 def _private(old: dict) -> dict:
     """Corpus annotations (keys with a leading underscore) are carried along."""
     return {k: v for k, v in old.items() if str(k).startswith("_")}
+
+
+def strength_bands(old: list[str]) -> list[dict]:
+    """Text bands, highest first, as StrengthBands.
+
+    >>> strength_bands(["strong >= 0.8", "weak < 0.8"])
+    [{'label': 'strong', 'minimum_score': 0.8}, {'label': 'weak', 'maximum_score': 0.8}]
+    """
+    new: list[dict] = []
+    above = None
+    for text in old:
+        label, operator, limit = text.split()
+        if operator not in (">=", "<") or (operator == "<" and float(limit) != above):
+            raise MigrationError(f"strength band {text!r} does not follow on from the one above it")
+        lower = float(limit) if operator == ">=" else None
+        new.append(_clean({"label": label, "minimum_score": lower, "maximum_score": above}))
+        above = lower
+    return new
+
+
+def review_band(old: str) -> dict:
+    """A text review band as a ReviewBand.
+
+    >>> review_band("0.90-0.95 EYEBALLED")
+    {'minimum_score': 0.9, 'maximum_score': 0.95, 'review_depth': 'EYEBALLED'}
+    """
+    limits, depth = old.split()
+    lower, upper = limits.split("-")
+    return {"minimum_score": float(lower), "maximum_score": float(upper), "review_depth": depth}
 
 
 class PacketMigration:
@@ -414,7 +445,14 @@ class PacketMigration:
                 if claim_type not in ATTRIBUTE_TYPES.values():
                     raise MigrationError(f"{rule['id']}: a rule covers one claim type; name the disease attribute it is for")
                 target = str(claim_type)
-            rules.append({**rule, "type": "AggregationRuleMethod", "claim_type": target})
+            new = {"stacked_lines": "CAP_AND_ADD", **rule, "type": "AggregationRuleMethod", "claim_type": target}
+            if rule.get("strength_bands"):
+                new["strength_bands"] = strength_bands(rule["strength_bands"])
+            rules.append(new)
+        batches = [{**b, "type": "BatchSignOffActivity"} for b in old.get("batches") or []]
+        for batch in batches:
+            if batch.get("review_bands"):
+                batch["review_bands"] = [review_band(b) for b in batch["review_bands"]]
         policies = [
             {**p, "type": "DecisionPolicyMethod", "scope_claim_types": self._claim_types(p["scope_claim_types"])}
             for p in old.get("policies") or []
@@ -429,7 +467,7 @@ class PacketMigration:
                 "methods": [{**m, "type": "Method"} for m in old.get("methods") or []],
                 "aggregation_rules": rules,
                 "policies": policies,
-                "batches": [{**b, "type": "BatchSignOffActivity"} for b in old.get("batches") or []],
+                "batches": batches,
             }
         )
 

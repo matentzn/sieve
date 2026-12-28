@@ -466,7 +466,7 @@ requirements:
     disposition: modelled
     decisions: [D-061]
     rationale: >-
-      ClaimResolutionResult next to the source claim or passage, with one
+      ClaimResolutionResult next to the source claim, passage or record, with one
       ConceptResolutionResult per resolved element (source_value, resolved_value) and,
       where there are several steps, ordered ResolutionStepResults with input_value /
       output_value (contiguity is a profile check). Span anchoring (text_location,

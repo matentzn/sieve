@@ -21,7 +21,8 @@ Only the strongest line per independence cluster counts (D-046). Then::
     S  = tanh(L' / 2)
 
 How a higher-order line and its inputs count is the rule's ``stacked_lines`` policy:
-CAP_AND_ADD (both count, the higher-order line capped) or REPLACE_INPUTS.
+CAP_AND_ADD (both count, the higher-order line capped) or REPLACE_INPUTS. It has no
+default: a packet with a higher-order line and no policy is not scored.
 
 Only the statement's own lines are scored. A higher-order line nests full copies of
 the lines it reads; those copies are matched to the statement's lines by id, so the
@@ -90,18 +91,16 @@ def competition_weight(competitor_log_odds: list[float]) -> float:
     return math.log1p(sum(math.exp(lj) for lj in competitor_log_odds))
 
 
-def band_for(s: float, bands: list[str]) -> str | None:
-    """First band whose condition S satisfies, e.g. ``["strong >= 0.8", "weak < 0.4"]``.
+def band_for(s: float, bands: list[dict]) -> str | None:
+    """Label of the StrengthBand S falls in. A band's minimum is inclusive, its maximum is not.
 
-    >>> band_for(0.9, ["strong >= 0.8", "moderate >= 0.4", "weak < 0.4"])
-    'strong'
-    >>> band_for(0.1, ["strong >= 0.8", "moderate >= 0.4", "weak < 0.4"])
-    'weak'
+    >>> bands = [{"label": "strong", "minimum_score": 0.8}, {"label": "weak", "maximum_score": 0.8}]
+    >>> band_for(0.8, bands), band_for(0.1, bands)
+    ('strong', 'weak')
     """
     for band in bands:
-        name, op, cut = band.split()
-        if (op == ">=" and s >= float(cut)) or (op == "<" and s < float(cut)) or (op == ">" and s > float(cut)):
-            return name
+        if s >= band.get("minimum_score", -math.inf) and s < band.get("maximum_score", math.inf):
+            return str(band["label"])
     return None
 
 
@@ -164,7 +163,7 @@ def score_packet(packet: dict[str, Any]) -> ScoreBreakdown:
     rule = _rule_for(packet)
     default_q = float(rule.get("default_quality", 0.5))
     floor = float(rule.get("confidence_floor", 0.0))
-    policy = rule.get("stacked_lines", "CAP_AND_ADD")
+    policy = rule.get("stacked_lines")
     priors = {p["channel"]: float(p["log_odds"]) for p in rule.get("claim_priors") or []}
     out = ScoreBreakdown(
         rule_id=rule["id"],
@@ -202,6 +201,9 @@ def score_packet(packet: dict[str, Any]) -> ScoreBreakdown:
                 if level is not None:
                     ratings.append(level)
         return max(ratings) if ratings else default_q
+
+    if policy is None and any(input_lines(line) for line in lines.values()):
+        raise ValueError(f"{rule['id']} has no stacked_lines policy, but a line rests on other lines")
 
     competitors: list[float] = []
     replaced: set[str] = set()

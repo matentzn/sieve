@@ -5,12 +5,16 @@ and the class rules in ``schema/sieve.yaml``. This module adds the checks that f
 references between packet objects or depend on the claim type:
 
 - the claim-evidence matrix, declared as the ``permitted_evidence`` and
-  ``permitted_sources`` annotations;
+  ``permitted_sources`` annotations, for lines and for direct evidence;
 - nested evidence: copies of an item share its id and must be identical, and the
   links that stay ids (supersedes, derived_from, ...) resolve inside the packet;
 - read coverage on document-based lines, methods on AI and rule-based lines;
-- resolution results: next to the claim or passage they resolve, contiguous steps,
-  grounding that reads a string; supersession; blind approvals;
+- resolution results: next to the claim, passage or record they resolve, contiguous
+  steps, grounding that reads a string, no value for an unsuccessful one, a confidence
+  that follows from the steps; supersession; blind approvals;
+- intervals (dates, text offsets) that end after they start, and retrieval paths and
+  supersessions without gaps or cycles;
+- decisions: what they were given on, whether their policy covers the claim, batches;
 - assessments: dated ratings, known outcomes, a quote check on every passage;
 - the literal and namespace of a claim's object, and the sign of its score;
 - competing claims (D-069): one disputing line per claim, only for exclusive claim
@@ -19,13 +23,15 @@ references between packet objects or depend on the claim type:
 - the WARNING-severity states of the Mondo decisions (D-011, D-029).
 
 Every issue names the requirement it enforces, so a failure can be traced back to
-the requirements workbook.
+the requirements workbook. :func:`check_packets` adds what holds between packets.
 """
 
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any, Iterator, Literal
+from typing import Any, Iterable, Iterator, Literal
 
 from linkml_runtime.utils.schemaview import SchemaView
 
@@ -34,6 +40,8 @@ from sieve.traceability import SCHEMA
 
 Severity = Literal["ERROR", "WARNING"]
 
+# A person's judgement can rest on their expertise alone (D-049); such a line is flagged.
+HUMAN_METHODS = {"EXPERT_JUDGEMENT", "CONSENSUS_PANEL"}
 AUTOMATED_METHODS = {"LLM_JUDGEMENT", "RULE_BASED_STRENGTH"}
 # Slots that only the packet's own claim may carry, never a prior claim.
 CURATION_SLOTS = ("review_state", "assertion_decisions", "origin", "proposing_channel", "has_evidence_lines", "inclusion_score")
@@ -146,6 +154,37 @@ def _lines(items: dict[str, dict]) -> dict[str, dict]:
     return {i: item for i, item in items.items() if item["type"] == "EvidenceLine"}
 
 
+def _items_not_permitted(sv: SchemaView, claim_type: str, found: list[dict]) -> Iterator[Issue]:
+    """Items the claim-evidence matrix does not allow. A passage counts as what it is taken from."""
+    permitted, sources = permitted_evidence(sv, claim_type), permitted_sources(sv, claim_type)
+    requirement = "MATRIX." + _claim_requirement(sv, claim_type)
+    for item in found:
+        if item["type"] in ("EvidenceLine", "ClaimResolutionResult"):
+            continue  # a higher-order line (EINT.STACKING); a companion of its focus, no evidence of its own
+        if _evidence_form(item["type"]) not in permitted:
+            yield Issue("ERROR", "EVIDENCE_NOT_PERMITTED", f"{item['type']} is not evidence for {claim_type}", requirement)
+        elif item["type"] == "TextPassage":
+            yield from _documents_not_permitted(claim_type, item["reported_in"], sources, requirement)
+
+
+def _documents_not_permitted(claim_type: str, documents: list[dict], sources: set[str], requirement: str) -> Iterator[Issue]:
+    for document in documents:
+        subtype = (document.get("subtype") or {}).get("code")
+        if document["type"] == "Document" and subtype not in sources:
+            message = f"{document['id']}: a {subtype} is not a source for {claim_type}"
+            yield Issue("ERROR", "EVIDENCE_NOT_PERMITTED", message, requirement)
+
+
+def _check_direct_evidence(sv: SchemaView, statement: dict, documents: dict[str, dict]) -> Iterator[Issue]:
+    """has_evidence and evidence_sources follow the same matrix as the lines."""
+    claim_type = statement["type"]
+    yield from _items_not_permitted(sv, claim_type, statement.get("has_evidence") or [])
+    cited = [documents[s] for s in statement.get("evidence_sources") or [] if s in documents]
+    yield from _documents_not_permitted(
+        claim_type, cited, permitted_sources(sv, claim_type), "MATRIX." + _claim_requirement(sv, claim_type)
+    )
+
+
 def _documents(packet: dict, items: dict[str, dict]) -> dict[str, dict]:
     """Every Document in the packet by id, nested or only cited."""
     cited = (packet.get("reference_snapshot") or {}).get("documents") or []
@@ -155,24 +194,19 @@ def _documents(packet: dict, items: dict[str, dict]) -> dict[str, dict]:
 def _check_lines(sv: SchemaView, statement: dict, items: dict[str, dict], documents: dict[str, dict]) -> Iterator[Issue]:
     claim_type = statement["type"]
     lines = _lines(items)
-    permitted, sources = permitted_evidence(sv, claim_type), permitted_sources(sv, claim_type)
+    sources = permitted_sources(sv, claim_type)
     matrix_req = "MATRIX." + _claim_requirement(sv, claim_type)
     for line in lines.values():
-        referenced = []
-        for item in line.get("has_evidence_items") or []:
-            item_type = item["type"]
-            if item_type == "EvidenceLine":
-                continue  # higher-order line (EINT.STACKING)
-            if item_type == "ClaimResolutionResult":
-                continue  # belongs to its focus, not evidence of its own
-            referenced.append(_evidence_form(item_type))
-            if _evidence_form(item_type) not in permitted:
-                yield Issue("ERROR", "EVIDENCE_NOT_PERMITTED", f"{item_type} is not evidence for {claim_type}", matrix_req)
+        found = line.get("has_evidence_items") or []
+        referenced = {_evidence_form(item["type"]) for item in found}
+        yield from _items_not_permitted(sv, claim_type, found)
         cited = [documents[s] for s in line.get("evidence_item_sources") or [] if s in documents]
-        for document in cited:
-            subtype = (document.get("subtype") or {}).get("code")
-            if subtype not in sources:
-                yield Issue("ERROR", "EVIDENCE_NOT_PERMITTED", f"{document['id']}: a {subtype} is not a source for {claim_type}", matrix_req)
+        yield from _documents_not_permitted(claim_type, cited, sources, matrix_req)
+        if not referenced - {"ClaimResolutionResult"} and not line.get("evidence_item_sources"):
+            own_judgement = not found and all(a.get("method_type") in HUMAN_METHODS for a in line["interpretation_activities"])
+            flagged = "NO_SOURCE_CITED" in (line.get("data_quality_flags") or [])
+            severity: Severity = "WARNING" if own_judgement or flagged else "ERROR"
+            yield Issue(severity, "LINE_WITHOUT_EVIDENCE", f"{line['id']}: rests on no evidence item and no source", "EINT.REQUIRED")
 
         if claim_type == "NegativeSubclassStatement" and line["direction_of_evidence_provided"] == "supports":
             if "Statement" in referenced:
@@ -190,6 +224,18 @@ def _check_lines(sv: SchemaView, statement: dict, items: dict[str, dict], docume
                 yield Issue("ERROR", "METHOD_REQUIRED", f"{act['id']}: AI / rule-based interpretation without its method", "PROV.INTERP.METHODS")
         if any(act.get("method_type") == "RULE_BASED_STRENGTH" for act in acts) and not line.get("computed_by_rule"):
             yield Issue("ERROR", "METHOD_REQUIRED", f"{line['id']}: rule-based line without computed_by_rule", "PROV.INTERP.METHODS")
+
+        invalidated = line.get("validity", "VALID") == "INVALIDATED"
+        actions = {change["action"] for change in line.get("status_changes") or []}
+        if invalidated and not actions & {"INVALIDATED", "SUPERSEDED"}:
+            yield Issue("ERROR", "STATUS_CHANGE", f"{line['id']}: invalidated without saying by whom, when and why", "EINT.FLAT_COLLAPSE")
+        unresolved = [
+            concept["id"] for item in found if item["type"] == "ClaimResolutionResult"
+            for concept in item["component_result"] if not _is_resolved(concept)
+        ]
+        if unresolved and not invalidated and not line.get("data_quality_flags"):
+            message = f"{line['id']}: {unresolved} not resolved, so the line needs a data quality flag"
+            yield Issue("ERROR", "UNRESOLVED_EVIDENCE", message, "PROV.SA.EXECUTION")
 
         for old in line.get("supersedes") or []:
             if old in lines and lines[old].get("validity", "VALID") != "INVALIDATED":
@@ -251,6 +297,32 @@ def _concepts(items: dict[str, dict]) -> Iterator[dict]:
             yield from item["component_result"]
 
 
+def _is_resolved(result: dict) -> bool:
+    """Whether a concept or step result succeeded (absent means RESOLVED)."""
+    return result.get("resolution_outcome", "RESOLVED") == "RESOLVED"
+
+
+def _result_issues(result: dict, value_slot: str) -> Iterator[Issue]:
+    """A successful result has a value, any other has none; the quality is one for its kind of step."""
+    if _is_resolved(result) != (result.get(value_slot) is not None):
+        message = f"{result['id']}: {value_slot} is given exactly when the outcome is RESOLVED"
+        yield Issue("ERROR", "RESOLUTION_OUTCOME", message, "PROV.SA.EXECUTION")
+    kind, quality = result.get("resolution_type"), result.get("quality_category")
+    if kind and quality and not quality.startswith(f"{kind.lower()}_"):
+        yield Issue("ERROR", "QUALITY_CATEGORY", f"{result['id']}: {quality} does not describe a {kind} step", "PROV.SA.CONFIDENCE_CATEGORY")
+
+
+def _confidence_issue(concept: dict) -> Iterator[Issue]:
+    """The confidence of a result with steps is their product, so it needs all of them."""
+    steps = concept.get("component_result") or []
+    if not steps or concept.get("confidence") is None:
+        return
+    factors = [step.get("confidence") for step in steps]
+    if None in factors or not math.isclose(math.prod(factors), concept["confidence"], abs_tol=0.005):
+        message = f"{concept['id']}: confidence {concept['confidence']} is not the product of its steps {factors}"
+        yield Issue("ERROR", "RESOLUTION_CONFIDENCE", message, "PROV.SA.CONFIDENCE_SCORE")
+
+
 def _grounding_issue(where: str, resolution_type: str | None, value: Any) -> Iterator[Issue]:
     if resolution_type == "GROUNDING" and is_curie(str(value)):
         message = f"{where}: grounding reads a string, but {value!r} is an id (use NORMALIZATION)"
@@ -260,27 +332,115 @@ def _grounding_issue(where: str, resolution_type: str | None, value: Any) -> Ite
 def _check_resolutions(packet: dict, items: dict[str, dict]) -> Iterator[Issue]:
     """A resolution sits next to what it resolves, and its steps connect source to target."""
     for group in _siblings(packet, items):
-        resolvable = {i["id"] for i in group if i["type"] in _claim_types() or i["type"] == "TextPassage"}
+        resolvable = {i["id"] for i in group if i["type"] in _claim_types() or i["type"] in ("TextPassage", "DataRecord")}
         for item in group:
             if item["type"] == "ClaimResolutionResult" and item["focus"] not in resolvable:
-                message = f"{item['id']}: its focus {item['focus']} is not a claim or passage next to it"
+                message = f"{item['id']}: its focus {item['focus']} is not a claim, passage or record next to it"
                 yield Issue("ERROR", "RESOLUTION_FOCUS", message, "PROV.SA.EXECUTION")
 
     for concept in _concepts(items):
         yield from _grounding_issue(concept["id"], concept.get("resolution_type"), concept["source_value"])
+        yield from _result_issues(concept, "resolved_value")
+        yield from _confidence_issue(concept)
+        if (concept["claim_element"] == "qualifier") != bool(concept.get("qualifier_name")):
+            yield Issue("ERROR", "QUALIFIER_NAME", f"{concept['id']}: qualifier_name says which qualifier was resolved", "PROV.SA.EXECUTION")
         steps = concept.get("component_result") or []
         if [s["step_number"] for s in steps] != list(range(1, len(steps) + 1)):
             yield Issue("ERROR", "STEP_ORDER", f"{concept['id']}: steps are listed in order, numbered from 1", "PROV.SA.EXECUTION")
+        if any(not _is_resolved(s) for s in steps[:-1]) or (steps and _is_resolved(steps[-1]) != _is_resolved(concept)):
+            message = f"{concept['id']}: the steps end at the first one that does not succeed, and the result has its outcome"
+            yield Issue("ERROR", "RESOLUTION_OUTCOME", message, "PROV.SA.EXECUTION")
         value, before = concept["source_value"], "the source"
         for step in steps:
             yield from _grounding_issue(step["id"], step["resolution_type"], step["input_value"])
+            yield from _result_issues(step, "output_value")
             if step["input_value"] != value:
                 message = f"{concept['id']}: {before} gives {value!r} but {step['id']} reads {step['input_value']!r}"
                 yield Issue("ERROR", "CHAIN_CONTIGUITY", message, "PROV.SA.EXECUTION")
-            value, before = step["output_value"], step["id"]
-        if steps and value != concept["resolved_value"]:
-            message = f"{concept['id']}: resolved_value is {concept['resolved_value']!r} but {before} gives {value!r}"
+            value, before = step.get("output_value"), step["id"]
+        if steps and value != concept.get("resolved_value"):
+            message = f"{concept['id']}: resolved_value is {concept.get('resolved_value')!r} but {before} gives {value!r}"
             yield Issue("ERROR", "CHAIN_CONTIGUITY", message, "PROV.SA.EXECUTION")
+
+
+# (start, end, whether both may be equal). Offsets are exclusive at the end.
+INTERVALS = (
+    ("start_offset", "end_offset", False),
+    ("valid_from", "valid_to", True),
+    ("record_status_start", "record_status_end", True),
+    ("date_attached", "last_confirmed", True),
+)
+
+
+def _ends_before(start: Any, end: Any) -> bool:
+    """Whether ``end`` is before ``start``; dates are compared at the precision both have.
+
+    >>> _ends_before("2026-03-01", "2025-12-31"), _ends_before("2026-03-01", "2026"), _ends_before(20, 3)
+    (True, False, True)
+    """
+    if isinstance(start, str):
+        shared = min(len(start), len(end))
+        return end[:shared] < start[:shared]
+    return bool(end < start)
+
+
+def _check_intervals(value: Any, where: str = "packet") -> Iterator[Issue]:
+    if isinstance(value, list):
+        for child in value:
+            yield from _check_intervals(child, where)
+        return
+    if not isinstance(value, dict):
+        return
+    where = value.get("id", where)
+    for first, last, may_be_equal in INTERVALS:
+        start, end = value.get(first), value.get(last)
+        if start is None or end is None:
+            continue
+        if _ends_before(start, end) or (start == end and not may_be_equal):
+            yield Issue("ERROR", "INTERVAL", f"{where}: {last} {end} does not follow {first} {start}", "PROV.EI.EXECUTION")
+    for child in value.values():
+        yield from _check_intervals(child, where)
+
+
+def _on_a_cycle(links: dict[str, list[str]]) -> set[str]:
+    """The nodes that can be reached from themselves.
+
+    >>> sorted(_on_a_cycle({"a": ["b"], "b": ["a"], "c": ["a"]}))
+    ['a', 'b']
+    """
+    found = set()
+    for start in links:
+        seen: set[str] = set()
+        ahead = list(links[start])
+        while ahead:
+            node = ahead.pop()
+            if node not in seen:
+                seen.add(node)
+                ahead += links.get(node, [])
+        if start in seen:
+            found.add(start)
+    return found
+
+
+def _check_histories(items: dict[str, dict]) -> Iterator[Issue]:
+    """Nothing supersedes, or derives from, itself; a retrieval path leads somewhere."""
+    for slot, code, requirement in (
+        ("supersedes", "SUPERSESSION_CYCLE", "EINT.FLAT_COLLAPSE"),
+        ("derived_from", "DERIVATION_CYCLE", "EINT.GROUPING"),
+    ):
+        links = {i: [r for r in item.get(slot) or [] if isinstance(r, str)] for i, item in items.items()}
+        for item_id in sorted(_on_a_cycle(links)):
+            yield Issue("ERROR", code, f"{item_id}: its {slot} links lead back to it", requirement)
+    for item_id, item in items.items():
+        path = (item.get("record_metadata") or {}).get("record_retrieval_sources") or []
+        described = Counter(source["source_resource"] for source in path)
+        upstream = {s["source_resource"]: [s["immediate_upstream_resource"]] for s in path if s.get("immediate_upstream_resource")}
+        for resource, (supplier,) in upstream.items():
+            if described[supplier] != 1:
+                message = f"{item_id}: {resource} read from {supplier}, which has {described[supplier]} retrieval sources instead of one"
+                yield Issue("ERROR", "RETRIEVAL_CHAIN", message, "PROV.EI.RETRIEVAL_SOURCE")
+        if _on_a_cycle(upstream):
+            yield Issue("ERROR", "RETRIEVAL_CHAIN", f"{item_id}: its retrieval path is a cycle", "PROV.EI.RETRIEVAL_SOURCE")
 
 
 def _check_assessments(sv: SchemaView, packet: dict, items: dict[str, dict]) -> Iterator[Issue]:
@@ -402,6 +562,80 @@ def _check_competing_claims(packet: dict) -> Iterator[Issue]:
                 yield Issue("ERROR", "CONTESTED_AUTO_ACCEPT", f"{decision['id']}: no automated acceptance while a competing claim is live", "EINT.CONTRADICTION")
 
 
+def _policy_gaps(statement: dict, decision: dict, policy: dict) -> Iterator[str]:
+    """Why ``policy`` does not allow this acceptance."""
+    score, threshold = decision.get("inclusion_score"), policy.get("acceptance_threshold")
+    if statement["type"] not in policy["scope_claim_types"]:
+        yield f"it does not cover {statement['type']}"
+    if policy.get("scope_channels") and statement.get("proposing_channel") not in policy["scope_channels"]:
+        yield f"it does not cover the channel {statement.get('proposing_channel')}"
+    if threshold is not None and (score is None or score < threshold):
+        yield f"the score {score} does not reach its threshold {threshold}"
+    if decision.get("threshold_passed") is not None and decision["threshold_passed"] != threshold:
+        yield f"threshold_passed {decision['threshold_passed']} is not its threshold {threshold}"
+    if policy.get("uses_rules") and decision.get("aggregation_rule") not in policy["uses_rules"]:
+        yield f"it does not use the rule {decision.get('aggregation_rule')}"
+    if decision["date"] < policy["approval_date"]:
+        yield f"it was approved later, on {policy['approval_date']}"
+
+
+def _check_policy_use(statement: dict, decision: dict, policy: dict) -> Iterator[Issue]:
+    where = f"{decision['id']} under {policy['id']}"
+    for gap in _policy_gaps(statement, decision, policy):
+        yield Issue("ERROR", "POLICY_NOT_APPLICABLE", f"{where}: {gap}", "PROV.ASSERTION.METHODS")
+    revoked = policy.get("revocation_date")
+    if revoked and decision["date"] >= revoked:
+        yield Issue("ERROR", "POLICY_REVOKED", f"{where}: the policy was revoked on {revoked}", "PROV.ASSERTION.METHODS")
+    elif revoked or policy.get("revoked"):
+        yield Issue("WARNING", "POLICY_REVOKED", f"{where}: revoked since, re-evaluate the claim", "PROV.ASSERTION.METHODS")
+
+
+def _check_decisions(packet: dict) -> Iterator[Issue]:
+    """A decision says what it was given on, and its policy or batch covers the claim."""
+    statement, snapshot = packet["statement"], packet.get("reference_snapshot") or {}
+    policies = {p["id"]: p for p in snapshot.get("policies") or []}
+    batches = {b["id"]: b for b in snapshot.get("batches") or []}
+    agents = {a["id"]: a for a in snapshot.get("agents") or []}
+    for decision in statement.get("assertion_decisions") or []:
+        version = decision.get("signed_packet_version")
+        if not version:
+            yield Issue("ERROR", "DECISION_BASIS", f"{decision['id']}: names no signed_packet_version", "PROV.ASSERTION.METHODS")
+        if decision.get("inclusion_score") is not None and not decision.get("aggregation_rule"):
+            yield Issue("ERROR", "DECISION_BASIS", f"{decision['id']}: a score without the rule that computed it", "PROV.ASSERTION.METHODS")
+        if decision.get("policy") in policies:
+            yield from _check_policy_use(statement, decision, policies[decision["policy"]])
+        batch = batches.get(decision.get("batch", ""))
+        if batch and version and f"{packet['id']}@{version}" not in batch["result_set"]:
+            yield Issue("ERROR", "BATCH_MEMBERSHIP", f"{decision['id']}: {batch['id']} does not hold this packet version", "PROV.ASSERTION.METHODS")
+    for policy in policies.values():
+        approver = agents.get(policy["approved_by"], {})
+        if approver.get("subtype") == "software agent" or approver.get("identity_known") is False:
+            yield Issue("ERROR", "POLICY_APPROVER", f"{policy['id']}: a policy is approved by known people", "PROV.ASSERTION.AGENT")
+    for batch in batches.values():
+        errors = batch.get("spot_check_errors")
+        if errors is not None and errors > batch.get("spot_check_sample_size", -1):
+            yield Issue("ERROR", "SPOT_CHECK", f"{batch['id']}: spot_check_errors needs the size of the sample it is out of", "PROV.ASSERTION.METHODS")
+
+
+def _check_rules(packet: dict) -> Iterator[Issue]:
+    """Strength bands meet, and a rule says how stacked lines count when there are any."""
+    stacked = any(
+        item["type"] == "EvidenceLine"
+        for line in packet["statement"].get("has_evidence_lines") or []
+        for item in line.get("has_evidence_items") or []
+    )
+    for rule in (packet.get("reference_snapshot") or {}).get("aggregation_rules") or []:
+        if stacked and rule["claim_type"] == packet["statement"]["type"] and not rule.get("stacked_lines"):
+            yield Issue("ERROR", "STACKING_POLICY", f"{rule['id']}: a line rests on other lines, so stacked_lines is needed", "EINT.STACKING")
+        bands = rule.get("strength_bands") or []
+        tops = [None, *(band.get("minimum_score") for band in bands)]
+        bottoms = [*(band.get("maximum_score") for band in bands), None]
+        ordered = all(b["minimum_score"] < b["maximum_score"] for b in bands if len(b.keys() & {"minimum_score", "maximum_score"}) == 2)
+        if bands and (tops != bottoms or not ordered):
+            message = f"{rule['id']}: strength bands are listed highest first and each starts where the next one ends"
+            yield Issue("ERROR", "STRENGTH_BANDS", message, "EINT.CATEGORICAL_STRENGTH")
+
+
 def _check_agents(packet: dict) -> Iterator[Issue]:
     """Unknown human interpreters are persons; a sign-off by one is flagged (D-049)."""
     agents = {a["id"]: a for a in (packet.get("reference_snapshot") or {}).get("agents") or []}
@@ -438,14 +672,35 @@ def check_packet(packet: dict[str, Any], obsolete_terms: set[str] | frozenset[st
     items = items_by_id(packet)
     documents = _documents(packet, items)
     issues = list(_check_statement(sv, statement, set(obsolete_terms)))
+    if packet.get("previous_version") == packet["version"]:
+        issues.append(Issue("ERROR", "PACKET_VERSION", f"{packet['id']}: its previous_version is its own version", "PROV.ENCODING.VERSION"))
     issues += _check_copies(packet)
     issues += _check_id_links(packet, items)
+    issues += _check_direct_evidence(sv, statement, documents)
     issues += _check_lines(sv, statement, items, documents)
     issues += _check_resolutions(packet, items)
     issues += _check_assessments(sv, packet, items)
     issues += _check_sources(items, documents)
+    issues += _check_intervals(packet)
+    issues += _check_histories(items)
+    issues += _check_rules(packet)
+    issues += _check_decisions(packet)
     issues += _check_self_contained(sv, packet)
     issues += _check_competing_claims(packet)
     issues += _check_agents(packet)
     issues += _check_prior_claims(packet, items)
+    return issues
+
+
+def check_packets(packets: Iterable[dict[str, Any]], obsolete_terms: set[str] | frozenset[str] = frozenset()) -> list[Issue]:
+    """Return the issues of every packet, and of the packets together: each version of one exists once."""
+    issues: list[Issue] = []
+    versions: Counter[tuple[str, str]] = Counter()
+    for packet in packets:
+        versions[packet["id"], packet["version"]] += 1
+        issues += check_packet(packet, obsolete_terms)
+    for (packet_id, version), count in versions.items():
+        if count > 1:
+            message = f"{packet_id}@{version} occurs {count} times"
+            issues.append(Issue("ERROR", "DUPLICATE_PACKET", message, "PROV.ENCODING.VERSION"))
     return issues

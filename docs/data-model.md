@@ -22,9 +22,12 @@ and how central it is:
 | Annotation | Values |
 |---|---|
 | `sepio_derivation_type` on a class | `reused` (unchanged), `refined` (same class, narrowed or extended), `specialized` (a SIEVE subclass) |
-| `sepio_derivation_type` on a slot | `refined`, `extension` (a slot SIEVE adds), `deviation` (does not conform to the core; `deviation_reason` says why) |
+| `sepio_derivation_type` on a slot | `refined`, `extension` (a slot SIEVE adds), `derived` (a named form of a generic core slot, given in `sepio_source_slot`), `deviation` (does not conform to the core; `deviation_reason` says why) |
 | `sepio_omitted_slots` | optional core slots SIEVE leaves out |
 | `tier` | `foundation` (claims, evidence, provenance, resolution) or `peripheral` (scoring rules, policies, sign-off, packaging) |
+
+`status` gives the maturity: `Draft`, or `Exploratory` for candidate claim types. A core class
+that conforms to the core definition says so in `implements`.
 
 Inherited slots keep or narrow their core range. There are two deviations: `Statement.object`
 may be a literal, and an `EvidenceLine` can itself be an evidence item.
@@ -121,7 +124,7 @@ subject, predicate, object and `negated`.
 | `review_state` | ReviewStateEnum | own claim | `NOT_VERIFIED`, `PENDING_REVIEW`, `VERIFIED`. Workflow state, distinct from the decision outcome. |
 | `proposing_channel` | ProposingChannelEnum | No | Who proposed the claim (curator, source ingest, lexical pipeline, AI agent, ...). Selects the claim prior. |
 | `has_evidence_lines` | EvidenceLine[] | No | The evidence lines, inlined. |
-| `has_evidence` | evidence items, nested | No | Direct claim-to-item links with no interpretation. |
+| `has_evidence` | evidence items, nested | No | Direct claim-to-item links with no interpretation. Same matrix as for lines; not scored. |
 | `evidence_sources` | DataSource ids | No | Source-level attribution without a record id (e.g. MONDO:DOID). |
 | `origin` | OriginActivity[] | No | Where the claim was copied, cloned or adapted from. |
 | `assertion_decisions` | AssertionDecisionActivity[] | No | Decision history, oldest first. |
@@ -179,15 +182,15 @@ evidence line, or in `statement.origin`.
 | `TextPassage` | A verbatim passage (`text`) from a document, nested under `reported_in`; `derived_from` names the same document by id. Created in the Mondo ecosystem, so it requires its extraction `contributions` and a `quote_verification` assessment. |
 | `ComputationalScoreDataItem` | A computed score (lexical match, Boomer, AI score): `value`, the method in `specified_by`, `software_version`, `parameters`. |
 | `EvidenceLine` | Another line, for a higher-order line. |
-| `ClaimResolutionResult` | How the claim or passage next to it was mapped to the packet's terms. Not evidence of its own. |
+| `ClaimResolutionResult` | How the claim, passage or record next to it was mapped to the packet's terms. Not evidence of its own. |
 
 ### Resolution results
 
 A source makes its claim in its own terms. A `ClaimResolutionResult` in the same line,
-with the claim or passage as its `focus`, says how those terms map to the packet's:
+with the claim, passage or record as its `focus`, says how those terms map to the packet's:
 
 - one **`ConceptResolutionResult`** per resolved element (`claim_element`: subject,
-  predicate or object), from `source_value` to `resolved_value`;
+  predicate, object, or a qualifier named in `qualifier_name`), from `source_value` to `resolved_value`;
 - where that took several steps, one **`ResolutionStepResult`** each, numbered, where
   each step reads the previous step's output. A one-step resolution states its details
   on the concept result.
@@ -197,6 +200,12 @@ A mention is grounded (`GROUNDING`, string to id); a source id is normalised
 basis, and the versioned mapping set (`source_data_set`) sit on the concept result or
 the step. A reviewer's verdict is a `resolution_review` assessment. A resolution result
 never enters the score.
+
+`resolution_outcome` says whether the resolution succeeded: `RESOLVED` (the default),
+`AMBIGUOUS`, `INCOMPLETE` or `FAILED`. Without success there is no `resolved_value` or
+`output_value`, no further step, and the line needs a `data_quality_flags` entry, which
+takes it out of the score. The confidence of a result with steps is their product, and is
+absent if a step has none.
 
 ### Sources
 
@@ -222,10 +231,10 @@ the core `target_proposition` is left out.
 
 | Field | Range | Req | Description |
 |---|---|---|---|
-| `has_evidence_items` | evidence items, nested | No | Items (or other lines) this line interprets, in full. |
+| `has_evidence_items` | evidence items, nested | No | Items (or other lines) this line interprets, in full. A line needs an item other than a resolution result, or a source; only a person's own judgement or a line flagged `NO_SOURCE_CITED` may have neither (WARNING). |
 | `evidence_item_sources` | DataSource ids | No | Documents, resources or datasets the line rests on. |
 | `direction_of_evidence_provided` | EvidenceLineDirectionEnum | Yes | `supports` or `disputes`. There is no neutral. |
-| `strength_of_evidence_provided` | string | No | Categorical band, from the rule's `strength_bands`. |
+| `strength_of_evidence_provided` | string | No | Categorical band, from the rule's `strength_bands` (label, `minimum_score`, `maximum_score`). |
 | `score_of_evidence_provided` | float, [0, 1] | No | Strength on the shared 0-1 scale. Direction is not carried by the sign. |
 | `interpretation_activities` | EvidenceInterpretationActivity[] | Yes | The interpretation act. A collective act is one activity with `participants`. |
 | `computed_by_rule` | AggregationRuleMethod id | No | Required for rule-based lines (profile check). |
@@ -246,13 +255,13 @@ and why. That is also where a reviewer's verdict on an AI's line goes.
 |---|---|---|
 | `Agent` | (core) | A person (ORCID), organisation or group, or software agent. Dated `agent_role` and `agent_trust` assessments; `software_version` and `model_name` for software; `members` for panels. |
 | `Method` | (core) | A versioned method: guideline, workflow, prompt version, export rule set. |
-| `AggregationRuleMethod` | Method | Per claim type: line strengths, `strength_bands`, `confidence_floor`. Computes S. |
-| `DecisionPolicyMethod` | Method | A human-approved procedure under which an automated system may accept claims: scope, `acceptance_threshold`, pinned rules. It can only accept. |
+| `AggregationRuleMethod` | Method | Per claim type: line strengths, `strength_bands`, `confidence_floor`, and `stacked_lines`, which is required when a line rests on other lines. Computes S. |
+| `DecisionPolicyMethod` | Method | A human-approved procedure under which an automated system may accept claims: scope, `acceptance_threshold`, pinned rules. It can only accept, and nothing from its `revocation_date` on. |
 | `Contribution` | (core) | One agent's role in a claim or item: who, when, and what as (`activity_type`: provider, stakeholder, endorser, extractor, ...). |
 | `EvidenceInterpretationActivity` | Activity | The act behind a line: `performed_by`, `date`, `method_type`, `read_coverage`, `access_status`, and the checks an AI act records (`identifier_verified`, `grounding_checked`, `sought_disputing_evidence`, `reasoning_trace`). |
 | `AssertionDecisionActivity` | Activity | The decision on the claim (see [below](#two-levels-of-judgement)). |
 | `LineStatusChangeActivity` | Activity | Invalidation, supersession or acceptance of a line. |
-| `BatchSignOffActivity` | Activity | A one-off curator approval of a filtered result set: re-runnable `filter_query`, frozen `result_set` of `packet@version`, `review_bands`. |
+| `BatchSignOffActivity` | Activity | A one-off curator approval of a filtered result set: re-runnable `filter_query` (in `filter_language`), frozen `result_set` of `packet@version`, `review_bands`, and spot-check errors with their sample size. |
 | `OriginActivity` | Activity | How the claim entered Mondo: `derivation_type` (`CLONED_FROM`, `COPIED_FROM`, `INSPIRED_BY`), `source_item`, `source_label`, `source_release`, pipeline and date. |
 
 An act with an outcome of its own is an Activity; a simple who, when and role is a
@@ -364,7 +373,9 @@ uv run linkml-validate -s schema/sieve.yaml -C SieveRegistry registry.yaml
 **`sieve.profile_checks.check_packet`** covers what linkml-validate cannot: the
 claim-evidence matrix, copy consistency, dangling id links, read coverage on
 document-based lines, methods on AI and rule-based lines, resolution results next to
-their focus with contiguous steps, dated assessments, supersession and blind approvals. It also reports WARNING states that need a person
+their focus with contiguous steps, dated assessments, supersession, intervals, retrieval
+paths, and whether a policy or batch covers the decision that names it. `check_packets` checks a
+whole collection and reports packet versions that occur twice. It also reports WARNING states that need a person
 (obsolete-to-obsolete mappings, definitions with no source, read coverage not
 recorded). Every issue names the requirement it enforces. See the [Python API](api.md#sieveprofile_checks).
 
@@ -485,6 +496,8 @@ claim, decision or stored score, and S computes to the same value.
 | `RetrievalMetadata`, `SourceRelease` | `RetrievalSource`, `DataSet` |
 | `quality_ratings`, `roles`, `trust_levels` | `assessments` |
 | `derives_content_from` | `upstream_resources` |
+| `strength_bands: ["strong >= 0.8", ...]` | `StrengthBand` objects: `{label: strong, minimum_score: 0.8}`; `review_bands` likewise |
+| `stacked_lines` left out | stated in the rule; `CAP_AND_ADD` was the default |
 | `owl:equivalentClass` on `SubclassStatement` | no counterpart; logical definitions are not covered |
 
 ## Coming from the pre-profile model

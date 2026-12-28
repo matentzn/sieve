@@ -622,6 +622,7 @@ sepio_monarch:
         version: unknown
         claim_type: SynonymStatement
         description: Every enriched literature line gets strength 0.5 (moderate), whatever the paper says.
+        stacked_lines: CAP_AND_ADD
 
 # ---------------------------------------------------------------------------
 gaps:

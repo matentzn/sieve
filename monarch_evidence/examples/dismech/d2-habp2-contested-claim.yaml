@@ -773,7 +773,11 @@ sepio_monarch:
         type: AggregationRuleMethod
         version: '1.3'
         claim_type: GeneticBasisStatement
-        strength_bands: [definitive >= 0.9, strong >= 0.7, moderate >= 0.4, limited < 0.4]
+        strength_bands:
+          - {label: definitive, minimum_score: 0.9}
+          - {label: strong, minimum_score: 0.7, maximum_score: 0.9}
+          - {label: moderate, minimum_score: 0.4, maximum_score: 0.7}
+          - {label: limited, maximum_score: 0.4}
         scaling_factor: 2.0
         default_quality: 0.5
         stacked_lines: CAP_AND_ADD

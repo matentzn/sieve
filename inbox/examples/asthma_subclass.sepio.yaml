@@ -213,6 +213,7 @@ statement:
           action: ACCEPTED_UNCHANGED
     - id: sieve:el/asthma-ai-research
       type: EvidenceLine
+      data_quality_flags: [NO_SOURCE_CITED]
       direction_of_evidence_provided: supports
       strength_of_evidence_provided: moderate
       score_of_evidence_provided: 0.75

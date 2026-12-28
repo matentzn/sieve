@@ -90,7 +90,7 @@ uv run python src/sieve/datamodel/codegen.py schema/sieve.yaml src/sieve/datamod
 ## sieve.profile_checks
 
 ```python
-from sieve.profile_checks import check_packet, Issue, permitted_evidence, permitted_sources
+from sieve.profile_checks import check_packet, check_packets, Issue, permitted_evidence, permitted_sources
 
 def check_packet(packet: dict[str, Any],
                  obsolete_terms: set[str] | frozenset[str] = frozenset()) -> list[Issue]
@@ -109,6 +109,9 @@ def permitted_sources(sv: SchemaView, claim_type: str) -> set[str]    # document
 `check_packet` takes a packet as a plain dict (as loaded from YAML or JSON) and returns
 an empty list when it passes. `obsolete_terms` lists Mondo terms known to be obsolete;
 subject obsolescence is read from term status, not stored on mappings.
+
+`check_packets` does the same for many packets and also reports a packet version that occurs
+twice.
 
 | Code | Severity | Requirement |
 |---|---|---|

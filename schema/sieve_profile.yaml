@@ -40,7 +40,9 @@ schema:
     reference data, held in the snapshot and referenced by id.
 
     `annotations.sepio_derivation_type` says how each element relates to the core: reused,
-    refined, specialized, extension or deviation.
+    refined, specialized, derived, extension or deviation. `status` is the maturity in the
+    SEPIO framework's terms (Exploratory, Draft, ...), and `implements` names the core class
+    a class conforms to.
   license: Apache Software License 2.0
   see_also:
     - https://github.com/matentzn/sieve
@@ -190,7 +192,9 @@ refine:
           decisions: D-045
       has_evidence:
         inlined_as_list: true
-        note: Direct claim-to-item links with no interpretation. Items are nested in full, as in a line.
+        note: >-
+          Direct claim-to-item links with no interpretation. Items are nested in full, as in a
+          line, and held to the same claim-evidence matrix. They never enter the score.
         annotations:
           requirements: EINT.DIRECT_EVIDENCE
           decisions: D-037 D-041
@@ -511,7 +515,9 @@ refine:
         inlined_as_list: true
         note: >-
           Nested in full: prior claims, records, passages, computed scores, other lines, and
-          the ClaimResolutionResult of a claim or passage in the same line. An item that
+          the ClaimResolutionResult of a claim, passage or record in the same line. A line needs
+          an item other than a resolution result, or a source; only a person's own judgement
+          or a line flagged NO_SOURCE_CITED may have neither (profile check). An item that
           several lines use is copied into each under the same id. No maximum: granularity
           is parked (D-046).
         annotations:
@@ -574,7 +580,7 @@ refine:
         range: LineStatusChangeActivity
         multivalued: true
         inlined_as_list: true
-        description: Invalidations and supersessions, with who, when and why.
+        description: Invalidations and supersessions, with who, when and why. Required on an invalidated line (profile check).
         annotations:
           requirements: EINT.FLAT_COLLAPSE
           decisions: D-050 D-052
@@ -1003,11 +1009,13 @@ classes:
         range: uriorcurie
         description: Reason for obsoletion (OMO term, e.g. OMO:0001000 out of scope).
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C001 RCS.QUALIFIERS
       scheduled_obsoletion_date:
         range: date
         description: Announced date of a scheduled obsoletion.
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C001 RCS.QUALIFIERS
 
   DefinitionStatement:
@@ -1123,6 +1131,7 @@ classes:
           The source release in which the object term is obsolete. Kept for legacy-ID
           resolution (formerly MONDO:equivalentObsolete).
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C006 RCS.QUALIFIERS
           decisions: D-010
       preferred:
@@ -1131,6 +1140,7 @@ classes:
           Preferred among this term's exact matches into the same source (formerly
           MONDO:preferredExternal). Only valid on skos:exactMatch (profile check).
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C006 RCS.QUALIFIERS
           decisions: D-012
       valid_direction:
@@ -1141,6 +1151,7 @@ classes:
           non-preferred sibling is EXTERNAL_TO_MONDO only: every external duplicate resolves
           to Mondo, but Mondo translates only to the preferred term.
         annotations:
+          sepio_source_slot: Statement.qualifier
           requirements: C006 RCS.QUALIFIERS
           decisions: D-012
 
@@ -1234,7 +1245,7 @@ classes:
 
   MetaclassStatement:
     is_a: Statement
-    status: candidate
+    status: Exploratory
     description: >-
       C009 (candidate): the kind of class this term is (grouping, disorder, subtype,
       susceptibility), as a claim with its own evidence and asserter.
@@ -1258,7 +1269,7 @@ classes:
 
   ValueSetMembershipStatement:
     is_a: Statement
-    status: candidate
+    status: Exploratory
     description: >-
       C010 (candidate): the term is a member of what an external record covers (e.g. an
       OMIM included title). This is a membership relation, not a SKOS mapping. The interim
@@ -1318,6 +1329,14 @@ classes:
       requirements: PROV.SA.METHOD_TYPES PROV.SA.METHODS PROV.SA.EXECUTION PROV.SA.CONFIDENCE_CATEGORY PROV.SA.CONFIDENCE_SCORE
       decisions: D-061 D-062
     attributes:
+      resolution_outcome:
+        range: ResolutionOutcomeEnum
+        ifabsent: string(RESOLVED)
+        description: >-
+          Whether the value could be resolved. Absent means RESOLVED. Any other outcome has no
+          resolved or output value, and the line that rests on it is flagged (profile check).
+        annotations:
+          requirements: PROV.SA.EXECUTION
       resolution_type:
         range: ResolutionTypeEnum
         annotations:
@@ -1331,6 +1350,8 @@ classes:
         description: >-
           Mapping predicate of a grounding or normalisation (e.g. skos:exactMatch). The
           mapping set, with its version, is the result's source_data_set.
+        annotations:
+          sepio_source_slot: StudyResult.data_items
       mapping_justification:
         range: uriorcurie
         description: SSSOM / semapv mapping justification.
@@ -1358,7 +1379,9 @@ classes:
           requirements: PROV.SA.EXECUTION
       quality_category:
         range: ResolutionQualityEnum
+        description: Its prefix is the kind of step (profile check).
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.CONFIDENCE_CATEGORY
           decisions: D-062
       confidence:
@@ -1366,8 +1389,10 @@ classes:
         minimum_value: 0
         maximum_value: 1
         description: >-
-          Of a concept result with steps, the product of the step confidences.
+          Of a concept result with steps, the product of the step confidences. Absent if one
+          of them is unknown (profile check).
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.CONFIDENCE_SCORE
           decisions: D-062
       confidence_basis:
@@ -1392,7 +1417,7 @@ classes:
           - range: EvidenceItem
         inlined: false
         required: true
-        description: Id of the prior claim or passage this result resolves, an item of the same line.
+        description: Id of the prior claim, passage or record this result resolves, an item of the same line.
         annotations:
           requirements: PROV.SA.EXECUTION
       component_result:
@@ -1452,7 +1477,12 @@ classes:
       claim_element:
         range: ClaimElementEnum
         required: true
-        description: Which element of the claim this result resolves.
+        description: >-
+          Which element of the claim this result resolves. An element with several mentions has
+          one result each.
+      qualifier_name:
+        range: string
+        description: Which qualifier, when claim_element is qualifier (profile check).
       source_value:
         range: string
         required: true
@@ -1461,9 +1491,9 @@ classes:
           requirements: PROV.SA.EXECUTION
       resolved_value:
         range: string
-        required: true
-        description: The id (or literal) it was resolved to.
+        description: The id (or literal) it was resolved to. Absent if it was not resolved.
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.EXECUTION
     rules: *confidence_needs_basis
 
@@ -1503,8 +1533,9 @@ classes:
           requirements: PROV.SA.EXECUTION
       output_value:
         range: string
-        required: true
+        description: What the step produced. Absent if it did not succeed; no step follows then.
         annotations:
+          sepio_source_slot: StudyResult.data_items
           requirements: PROV.SA.EXECUTION
     rules: *confidence_needs_basis
 
@@ -1719,7 +1750,7 @@ classes:
           decisions: D-048 D-054
       signed_packet_version:
         range: string
-        description: The packet version the decision was given on. A later version re-queues the claim.
+        description: The packet version the decision was given on (profile check). A later version re-queues the claim.
         annotations:
           requirements: PROV.ASSERTION.METHODS
           decisions: D-051
@@ -1856,9 +1887,12 @@ classes:
         range: ClaimTypeEnum
         required: true
       strength_bands:
-        range: string
+        range: StrengthBand
         multivalued: true
-        description: Ordered categorical bands with their cut-offs, e.g. "strong >= 0.8".
+        inlined_as_list: true
+        description: >-
+          Categorical bands of the score, highest first. Together they cover the whole range
+          without gaps or overlaps (profile check).
         annotations:
           requirements: EINT.CATEGORICAL_STRENGTH PROV.ASSERTION.CONFIDENCE_CATEGORY
           decisions: D-047 D-063
@@ -1894,8 +1928,9 @@ classes:
           decisions: D-060 D-049 D-063
       stacked_lines:
         range: StackingPolicyEnum
-        ifabsent: string(CAP_AND_ADD)
-        description: How a higher-order line and the lines it rests on count together.
+        description: >-
+          How a higher-order line and the lines it rests on count together. Required when a
+          packet has such a line (profile check); there is no default.
         annotations:
           requirements: EINT.STACKING
           decisions: D-046 D-063
@@ -1955,6 +1990,9 @@ classes:
       revoked:
         range: boolean
         description: A revoked policy triggers re-evaluation of every claim it decided.
+      revocation_date:
+        range: date
+        description: From this date on the policy accepts nothing (profile check).
 
   BatchSignOffActivity:
     is_a: Activity
@@ -1978,22 +2016,65 @@ classes:
         range: string
         required: true
         description: Machine-readable, re-runnable query over packet contents.
+      filter_language:
+        range: string
+        description: The language filter_query is written in, with its version.
       result_set:
         range: string
         multivalued: true
         required: true
+        pattern: "^\\S+@\\S+$"
         description: Frozen result set as "packet-id@version" entries.
       review_bands:
-        range: string
+        range: ReviewBand
         multivalued: true
-        description: Score bands with their review depth, e.g. "0.90-0.95 EYEBALLED".
+        inlined_as_list: true
+        description: Score bands with the review depth each one got.
+      spot_check_sample_size:
+        range: integer
+        minimum_value: 0
+        description: Number of claims in the spot-check sample.
       spot_check_errors:
         range: integer
-        description: Errors found in the spot-check sample (feeds calibration of S).
+        minimum_value: 0
+        description: Errors found in the spot-check sample, out of spot_check_sample_size (feeds calibration of S).
+
+  StrengthBand:
+    is_a: Utility
+    description: >-
+      One categorical band of a score. The minimum belongs to the band, the maximum to the
+      next one up. No minimum or maximum means the band is open on that side.
+    annotations:
+      tier: peripheral
+      requirements: EINT.CATEGORICAL_STRENGTH PROV.ASSERTION.CONFIDENCE_CATEGORY
+      decisions: D-047 D-063
+    attributes:
+      label:
+        range: string
+        required: true
+        description: The category, e.g. strong.
+      minimum_score: &band_limit
+        range: float
+        minimum_value: -1
+        maximum_value: 1
+      maximum_score: *band_limit
+
+  ReviewBand:
+    is_a: Utility
+    description: The review depth given to the claims of a batch whose score is in a band.
+    annotations:
+      tier: peripheral
+      decisions: D-066
+    attributes:
+      minimum_score: *band_limit
+      maximum_score: *band_limit
+      review_depth:
+        range: ReviewDepthEnum
+        required: true
 
   AppliedRule:
     is_a: Utility
-    description: A named preprocessing / alignment rule applied in a step, with its own certainty.
+    description: A preprocessing or alignment rule applied in a step, with its own certainty. Listed in the order applied.
     annotations:
       tier: foundation
       requirements: PROV.SA.METHODS
@@ -2001,6 +2082,11 @@ classes:
       name:
         range: string
         required: true
+      rule_id:
+        range: uriorcurie
+        description: Identifier of the rule.
+      version:
+        range: string
       certainty:
         range: float
         minimum_value: 0
@@ -2435,6 +2521,7 @@ enums:
       MISGROUNDED:
       SUSPECTED_HALLUCINATION:
       STALE_MAPPING:
+      NO_SOURCE_CITED: {description: "The line names none of the sources it rests on, e.g. an AI review without references."}
 
   DerivationTypeEnum:
     annotations: {decisions: D-030 D-031}
@@ -2476,6 +2563,15 @@ enums:
       subject:
       predicate:
       object:
+      qualifier: {description: A qualifier of the claim; qualifier_name says which.}
+
+  ResolutionOutcomeEnum:
+    annotations: {requirements: PROV.SA.EXECUTION}
+    permissible_values:
+      RESOLVED:
+      AMBIGUOUS: {description: Several candidates and no basis to choose one.}
+      INCOMPLETE: {description: Only part of the value could be resolved.}
+      FAILED: {description: No result.}
 
   ResolutionTypeEnum:
     description: MeDIC ResolutionTypeEnum (provisional).

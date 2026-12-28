@@ -144,6 +144,7 @@ statement:
           context: ["https://github.com/monarch-initiative/mondo/issues/9012"]
     - id: sieve:el/migraine-ai-research
       type: EvidenceLine
+      data_quality_flags: [NO_SOURCE_CITED]
       direction_of_evidence_provided: disputes
       score_of_evidence_provided: 0.7
       confidence: 0.88

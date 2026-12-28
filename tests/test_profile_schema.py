@@ -96,7 +96,7 @@ def test_reused_classes_are_identical_to_the_core():
     theirs = yaml.safe_load(CORE_SCHEMA.read_text())["classes"]
 
     def content(cls: dict, omitted: list[str]) -> dict:
-        kept = {k: v for k, v in cls.items() if k not in ("annotations", "class_uri", "definition_uri", "attributes")}
+        kept = {k: v for k, v in cls.items() if k not in ("annotations", "class_uri", "definition_uri", "implements", "attributes")}
         slots = {
             name: {k: v for k, v in (slot or {}).items() if k != "slot_uri"}
             for name, slot in (cls.get("attributes") or {}).items()
@@ -137,7 +137,7 @@ def test_specialised_class_names_end_in_a_core_parent(sv, core):
     The resolution results have the names proposed in the SEPIO review; containers and
     small helper structures are named by what they are.
     """
-    named_by_role = {"EvidencePacket", "EvidencePacketCollection", "SieveRegistry", "AppliedRule", "ClaimPrior"}
+    named_by_role = {"EvidencePacket", "EvidencePacketCollection", "SieveRegistry", "AppliedRule", "ClaimPrior", "StrengthBand", "ReviewBand"}
     results = {"ClaimResolutionResult", "ConceptResolutionResult", "ResolutionStepResult"}
     for name, cls in sv.all_classes().items():
         if name in core.all_classes() or cls.mixin or name in named_by_role | results:
@@ -213,6 +213,61 @@ def test_slots_added_to_core_classes_are_marked(sv, core):
         for slot_name, slot in _slots(sv.get_class(name)).items():
             if slot_name not in core_slots:
                 assert _derivation(slot) == "extension", f"{name}.{slot_name}"
+
+
+def test_local_slots_state_their_derivation(sv, core):
+    """A slot on a SIEVE class refines a core slot, derives from one or is an extension."""
+    for name in set(sv.all_classes()) - set(core.all_classes()):
+        cls = sv.get_class(name)
+        for slot_name, slot in (cls.slot_usage or {}).items():
+            assert _derivation(slot) == "refined", f"{name}.{slot_name}"
+        for slot_name, slot in (cls.attributes or {}).items():
+            assert _derivation(slot) == ("derived" if _annotation(slot, "sepio_source_slot") else "extension"), f"{name}.{slot_name}"
+
+
+def test_derived_slots_name_their_core_slot(sv, core):
+    """Results named by what they hold specialise data_items; named qualifiers specialise qualifier."""
+    found = {}
+    for name in sv.all_classes():
+        for slot_name, slot in _slots(sv.get_class(name)).items():
+            source = _annotation(slot, "sepio_source_slot")
+            if source:
+                core_class, core_slot = source.split(".")
+                assert core_slot in core.class_slots(core_class), source
+                found.setdefault(source, set()).add(slot_name)
+    assert found == {
+        "StudyResult.data_items": {"resolved_value", "output_value", "mapping_predicate", "quality_category", "confidence"},
+        "Statement.qualifier": {
+            "obsolescence_reason", "scheduled_obsoletion_date", "object_obsolete_in_source_version", "preferred", "valid_direction",
+        },
+    }
+
+
+def test_maturity_is_stated(sv, core):
+    """New and changed elements are Draft, candidates Exploratory; no other wording."""
+    exploratory = {n for n, c in sv.all_classes().items() if c.status == "Exploratory"}
+    assert exploratory == {"MetaclassStatement", "ValueSetMembershipStatement"}
+    for name in set(sv.all_classes()) - set(core.all_classes()) - exploratory:
+        assert sv.get_class(name).status == "Draft", name
+    for name in set(sv.all_enums()) - set(core.all_enums()):
+        assert sv.get_enum(name).status == "Draft", name
+    for name in sv.all_classes():
+        for slot_name, slot in _slots(sv.get_class(name)).items():
+            if _derivation(slot) in ("extension", "derived", "deviation"):
+                assert slot.status == "Draft", f"{name}.{slot_name}"
+
+
+def test_conforming_classes_implement_the_core(sv, core):
+    """`implements` is claimed only where the class does not deviate."""
+    deviating = {name for name, _ in _deviations(sv)} | {n for n, c in sv.all_classes().items() if _annotation(c, "deviation_reason")}
+    assert deviating & set(core.all_classes()) == {"Statement", "EvidenceLine"}
+    for name in set(sv.all_classes()) & set(core.all_classes()):
+        expected = [] if name in deviating or name == "Any" else [f"sepio-model:{name}"]
+        assert list(sv.get_class(name).implements) == expected, name
+
+
+def test_enum_names_end_in_enum(sv):
+    assert all(name.endswith("Enum") for name in sv.all_enums())
 
 
 def test_jsonschema_generates(sv):

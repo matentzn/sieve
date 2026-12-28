@@ -3,7 +3,8 @@
 *Date: 2026-12-26. Supersedes the schema architecture, alignment, decision and
 provenance sections of `2026-10-29-sieve-sepio-profile-design.md`. The data shape
 (nested evidence, self-contained packets, inclusion score) is unchanged unless stated
-here.*
+here. `2026-12-28-sepio-review-coverage.md` lists every item of the review with its
+outcome and the changes made after this spec.*
 
 ## Input
 
@@ -49,7 +50,7 @@ has to be composed. The build does three things:
 3. **Local classes and enums** are copied as written.
 
 Every element has `sepio_derivation_type` (`reused`, `refined`, `specialized`,
-`extension`, `deviation`), every deviation its `deviation_reason`. Core classes keep
+`derived`, `extension`, `deviation`), every deviation its `deviation_reason`. Core classes keep
 `class_uri: sepio-model:X` and get a SIEVE `definition_uri`. The schema records the core
 commit and SHA-256.
 
@@ -126,4 +127,5 @@ harvesting question. The migration leaves those claims as they are.
 
 - Logical definitions (C004) as class expressions.
 - C009 and C010 remain candidates.
-- mondo-ai and mondo-evidence-browser still use the previous model.
+- mondo-evidence-browser still uses the previous model. mondo-ai has a migration branch
+  (`sieve-sepio-core`).
