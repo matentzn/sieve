@@ -170,7 +170,7 @@ minimal:
 # ---------------------------------------------------------------------------
 # TRACK 2 — SIEVE (SEPIO-core profile driven by the Mondo requirements)
 # ---------------------------------------------------------------------------
-# The GENE-BASIS part of this record is a Mondo claim type: C007 DiseaseAttributeStatement,
+# The GENE-BASIS part of this record is a Mondo claim type: C007 GeneticBasisStatement,
 # "familial nonmedullary thyroid carcinoma has material basis in germline mutation in
 # HABP2". It is rendered as one packet whose claim is REJECTED, kept on record with all
 # eight lines. The MECHANISM part (loss of tumour-suppressor function, the causal edge to
@@ -185,54 +185,57 @@ sepio_monarch:
   version: "2026-07-18"
   statement:
     id: sieve:st/MONDO_0017896-gene-HGNC_4798
-    type: DiseaseAttributeStatement
-    subject: MONDO:0017896
+    type: GeneticBasisStatement
+    subject: {code: MONDO:0017896}
     predicate: {code: RO:0004003, label: has material basis in germline mutation in}
-    object: HGNC:4798
+    object: {code: HGNC:4798}
     statement_text: >-
       Familial nonmedullary thyroid carcinoma has its material basis in germline mutation
       in HABP2 (proposed allele p.G534E).
     proposing_channel: AI_AGENT
     review_state: VERIFIED
-    score: -0.6
+    inclusion_score: -0.6
     strength: moderate
     direction: disputes
     has_evidence_lines:
-
       # --- supporting: the 2015 originating report (two arguments, one study) -----------
       - id: sieve:el/habp2-26222560-functional
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26222560-functional
             type: TextPassage
-            statement_text: "Since we did not find alterations in the other HABP2 allele in the tumor tissue and our functional studies suggested that HABP2 has a tumor-suppressive effect, we cotransfected equal amounts of the wild-type and G534E mutant constructs into NIH-3T3 cells."
+            text: "Since we did not find alterations in the other HABP2 allele in the tumor tissue and our functional
+              studies suggested that HABP2 has a tumor-suppressive effect, we cotransfected equal amounts of the
+              wild-type and G534E mutant constructs into NIH-3T3 cells."
             reported_in:
               - id: PMID:26222560
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26222560"
                 title: Germline HABP2 Mutation Causing Familial Nonmedullary Thyroid Cancer.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "dismech:IN_VITRO", label: in vitro (DisMech evidence_source)}
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: weak
         independence_cluster: sieve:cluster/pmid-26222560
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-1
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -243,38 +246,42 @@ sepio_monarch:
               The original functional claim: a dominant-negative effect on a tumor-suppressive
               HABP2 function, demonstrated in fibroblasts rather than in thyroid cells.
       - id: sieve:el/habp2-26222560-frequency
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26222560-frequency
             type: TextPassage
-            statement_text: "analysis of TCGA data in 423 patients with papillary thyroid cancer showed that 4.7% carried the HABP2 G534E variant, as compared with 0.7% of persons with unknown disease status in multiethnic population databases (P<0.001)."
+            text: "analysis of TCGA data in 423 patients with papillary thyroid cancer showed that 4.7% carried
+              the HABP2 G534E variant, as compared with 0.7% of persons with unknown disease status in multiethnic
+              population databases (P<0.001)."
             reported_in:
               - id: PMID:26222560
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26222560"
                 title: Germline HABP2 Mutation Causing Familial Nonmedullary Thyroid Cancer.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "dismech:IN_VITRO", label: in vitro (DisMech evidence_source)}
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: moderate
         independence_cluster: sieve:cluster/pmid-26222560
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-2
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -283,38 +290,40 @@ sepio_monarch:
             run_id: sieve:run/dismech-fnmtc-session
             rationale: The case-control frequency argument offered in the original report.
       - id: sieve:el/habp2-26832773
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26832773
             type: TextPassage
-            _trimmed: as_is shortens this snippet with an ellipsis
-            statement_text: "These results are consistent with HABP2 G534E being a susceptibility gene in a subgroup of FNMTC…"
+            text: "These results are consistent with HABP2 G534E being a susceptibility gene in a subgroup of FNMTC…"
             reported_in:
               - id: PMID:26832773
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26832773"
                 title: HABP2 G534E Mutation in Familial Nonmedullary Thyroid Cancer.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
+            _trimmed: as_is shortens this snippet with an ellipsis
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: moderate
         independence_cluster: sieve:cluster/pmid-26832773
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-3
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -322,40 +331,41 @@ sepio_monarch:
             access_status: NOT_RECORDED
             run_id: sieve:run/dismech-fnmtc-session
             rationale: The principal independent report favouring a susceptibility role.
-
       # --- disputing: three arguments from PMID:26745718, kept as three lines --------------
       - id: sieve:el/habp2-26745718-segregation
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26745718-segregation
             type: TextPassage
-            statement_text: "The variant did not segregate with PTC in one large and 6 smaller families in which it occurred."
+            text: "The variant did not segregate with PTC in one large and 6 smaller families in which it occurred."
             reported_in:
               - id: PMID:26745718
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26745718"
                 title: HABP2 G534E Variant in Papillary Thyroid Carcinoma.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: disputes
         strength_of_evidence_provided: strong
         independence_cluster: sieve:cluster/pmid-26745718
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-4
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -364,37 +374,40 @@ sepio_monarch:
             run_id: sieve:run/dismech-fnmtc-session
             rationale: Segregation failure across seven families, the core genetic argument against causality.
       - id: sieve:el/habp2-26745718-frequency
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26745718-frequency
             type: TextPassage
-            statement_text: "The variant was found to be present in 6.1% familial cases, 8.0% sporadic cases (2 individuals were homozygous for the variant) and 8.7% controls."
+            text: "The variant was found to be present in 6.1% familial cases, 8.0% sporadic cases (2 individuals
+              were homozygous for the variant) and 8.7% controls."
             reported_in:
               - id: PMID:26745718
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26745718"
                 title: HABP2 G534E Variant in Papillary Thyroid Carcinoma.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: disputes
         strength_of_evidence_provided: strong
         independence_cluster: sieve:cluster/pmid-26745718
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-5
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -405,37 +418,40 @@ sepio_monarch:
               Case and control frequencies are indistinguishable, contradicting the enrichment
               reported in the original study.
       - id: sieve:el/habp2-26745718-expression
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26745718-expression
             type: TextPassage
-            statement_text: "the expression of HABP2 was highest in the liver, much lower in 3 other tested tissues (breast, kidney, brain) but not found in thyroid."
+            text: "the expression of HABP2 was highest in the liver, much lower in 3 other tested tissues (breast,
+              kidney, brain) but not found in thyroid."
             reported_in:
               - id: PMID:26745718
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26745718"
                 title: HABP2 G534E Variant in Papillary Thyroid Carcinoma.
-                resource: infores:pubmed
                 generation_context:
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: disputes
         strength_of_evidence_provided: strong
         independence_cluster: sieve:cluster/pmid-26745718
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-6
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -446,37 +462,41 @@ sepio_monarch:
               HABP2 is not expressed in thyroid, a strong biological argument against any
               thyroid-autonomous tumour-suppressor role.
       - id: sieve:el/habp2-26906432
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-26906432
             type: TextPassage
-            statement_text: "None of the familial NMTC carried HABP2 mutations. Of 509 sporadic NMTC, only one case (0.2%) harbored the G534E variant."
+            text: "None of the familial NMTC carried HABP2 mutations. Of 509 sporadic NMTC, only one case (0.2%)
+              harbored the G534E variant."
             reported_in:
               - id: PMID:26906432
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "26906432"
-                title: HABP2 Gene Mutations Do Not Cause Familial or Sporadic Non-Medullary Thyroid Cancer in a Highly Inbred Middle Eastern Population.
-                resource: infores:pubmed
+                title: HABP2 Gene Mutations Do Not Cause Familial or Sporadic Non-Medullary Thyroid Cancer in 
+                  a Highly Inbred Middle Eastern Population.
                 generation_context:
                   - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
         direction_of_evidence_provided: disputes
         strength_of_evidence_provided: strong
         independence_cluster: sieve:cluster/pmid-26906432
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-7
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -484,105 +504,114 @@ sepio_monarch:
             access_status: NOT_RECORDED
             run_id: sieve:run/dismech-fnmtc-session
             rationale: Complete failure to replicate in familial cases and in 509 sporadic cancers.
-
       # --- the 2020 review: a HIGHER-ORDER line over the refutations (EINT.STACKING) -------
       # It interprets its own passage AND the four replication lines it synthesises, so it
       # is recorded as a summary of those lines, not an eighth independent vote.
       - id: sieve:el/habp2-33025555-synthesis
-        type: SieveEvidenceLine
+        type: EvidenceLine
         has_evidence_items:
           - id: sieve:tp/pmid-33025555
             type: TextPassage
-            statement_text: "All these studies failed in detecting the p.G534E mutation in FNMTC suggesting that Gara et al. identified a private variation"
+            text: "All these studies failed in detecting the p.G534E mutation in FNMTC suggesting that Gara et al.
+              identified a private variation"
             reported_in:
               - id: PMID:33025555
-                type: Publication
+                type: Document
+                subtype: {code: sieve:publication}
                 pmid: "33025555"
                 title: "Familial non-medullary thyroid cancer: a critical review."
-                resource: infores:pubmed
                 generation_context:
                   - {code: "PT:review", label: Review}
+                record_metadata: {record_resource: infores:pubmed}
             text_location: {section: Abstract}
-            quote_verification: NOT_CHECKED
+            assessments:
+              - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
             contributions:
               - id: sieve:act/habp2-extraction
-                type: SieveContribution
+                type: Contribution
                 contributor: sieve:agent/dismech-curation-agent
-                role: EXTRACTOR
                 date: 2026-07-18
                 specified_by: [sieve:method/dismech-references-skill]
                 run_id: sieve:run/dismech-fnmtc-session
+                activity_type:
+                  - {code: sieve:extractor}
           - id: sieve:el/habp2-26745718-segregation
-            type: SieveEvidenceLine
+            type: EvidenceLine
             has_evidence_items:
               - id: sieve:tp/pmid-26745718-segregation
                 type: TextPassage
-                statement_text: "The variant did not segregate with PTC in one large and 6 smaller families in which it occurred."
+                text: "The variant did not segregate with PTC in one large and 6 smaller families in which it occurred."
                 reported_in:
                   - id: PMID:26745718
-                    type: Publication
+                    type: Document
+                    subtype: {code: sieve:publication}
                     pmid: "26745718"
                     title: HABP2 G534E Variant in Papillary Thyroid Carcinoma.
-                    resource: infores:pubmed
                     generation_context:
                       - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                    record_metadata: {record_resource: infores:pubmed}
                 text_location: {section: Abstract}
-                quote_verification: NOT_CHECKED
+                assessments:
+                  - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
                 contributions:
                   - id: sieve:act/habp2-extraction
-                    type: SieveContribution
+                    type: Contribution
                     contributor: sieve:agent/dismech-curation-agent
-                    role: EXTRACTOR
                     date: 2026-07-18
                     specified_by: [sieve:method/dismech-references-skill]
                     run_id: sieve:run/dismech-fnmtc-session
+                    activity_type:
+                      - {code: sieve:extractor}
             direction_of_evidence_provided: disputes
             strength_of_evidence_provided: strong
             independence_cluster: sieve:cluster/pmid-26745718
-            contributions:
+            interpretation_activities:
               - id: sieve:act/habp2-interp-4
-                type: InterpretationActivity
-                contributor: sieve:agent/dismech-curation-agent
-                role: INTERPRETER
+                type: EvidenceInterpretationActivity
+                performed_by: [sieve:agent/dismech-curation-agent]
                 date: 2026-07-18
                 method_type: LLM_JUDGEMENT
                 specified_by: [sieve:method/dismech-references-skill]
                 read_coverage: ABSTRACT_ONLY
                 access_status: NOT_RECORDED
                 run_id: sieve:run/dismech-fnmtc-session
-                rationale: Segregation failure across seven families, the core genetic argument against causality.
+                rationale: Segregation failure across seven families, the core genetic argument against 
+                  causality.
           - id: sieve:el/habp2-26745718-frequency
-            type: SieveEvidenceLine
+            type: EvidenceLine
             has_evidence_items:
               - id: sieve:tp/pmid-26745718-frequency
                 type: TextPassage
-                statement_text: "The variant was found to be present in 6.1% familial cases, 8.0% sporadic cases (2 individuals were homozygous for the variant) and 8.7% controls."
+                text: "The variant was found to be present in 6.1% familial cases, 8.0% sporadic cases (2 individuals
+                  were homozygous for the variant) and 8.7% controls."
                 reported_in:
                   - id: PMID:26745718
-                    type: Publication
+                    type: Document
+                    subtype: {code: sieve:publication}
                     pmid: "26745718"
                     title: HABP2 G534E Variant in Papillary Thyroid Carcinoma.
-                    resource: infores:pubmed
                     generation_context:
                       - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                    record_metadata: {record_resource: infores:pubmed}
                 text_location: {section: Abstract}
-                quote_verification: NOT_CHECKED
+                assessments:
+                  - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
                 contributions:
                   - id: sieve:act/habp2-extraction
-                    type: SieveContribution
+                    type: Contribution
                     contributor: sieve:agent/dismech-curation-agent
-                    role: EXTRACTOR
                     date: 2026-07-18
                     specified_by: [sieve:method/dismech-references-skill]
                     run_id: sieve:run/dismech-fnmtc-session
+                    activity_type:
+                      - {code: sieve:extractor}
             direction_of_evidence_provided: disputes
             strength_of_evidence_provided: strong
             independence_cluster: sieve:cluster/pmid-26745718
-            contributions:
+            interpretation_activities:
               - id: sieve:act/habp2-interp-5
-                type: InterpretationActivity
-                contributor: sieve:agent/dismech-curation-agent
-                role: INTERPRETER
+                type: EvidenceInterpretationActivity
+                performed_by: [sieve:agent/dismech-curation-agent]
                 date: 2026-07-18
                 method_type: LLM_JUDGEMENT
                 specified_by: [sieve:method/dismech-references-skill]
@@ -593,37 +622,40 @@ sepio_monarch:
                   Case and control frequencies are indistinguishable, contradicting the enrichment
                   reported in the original study.
           - id: sieve:el/habp2-26745718-expression
-            type: SieveEvidenceLine
+            type: EvidenceLine
             has_evidence_items:
               - id: sieve:tp/pmid-26745718-expression
                 type: TextPassage
-                statement_text: "the expression of HABP2 was highest in the liver, much lower in 3 other tested tissues (breast, kidney, brain) but not found in thyroid."
+                text: "the expression of HABP2 was highest in the liver, much lower in 3 other tested tissues (breast,
+                  kidney, brain) but not found in thyroid."
                 reported_in:
                   - id: PMID:26745718
-                    type: Publication
+                    type: Document
+                    subtype: {code: sieve:publication}
                     pmid: "26745718"
                     title: HABP2 G534E Variant in Papillary Thyroid Carcinoma.
-                    resource: infores:pubmed
                     generation_context:
                       - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                    record_metadata: {record_resource: infores:pubmed}
                 text_location: {section: Abstract}
-                quote_verification: NOT_CHECKED
+                assessments:
+                  - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
                 contributions:
                   - id: sieve:act/habp2-extraction
-                    type: SieveContribution
+                    type: Contribution
                     contributor: sieve:agent/dismech-curation-agent
-                    role: EXTRACTOR
                     date: 2026-07-18
                     specified_by: [sieve:method/dismech-references-skill]
                     run_id: sieve:run/dismech-fnmtc-session
+                    activity_type:
+                      - {code: sieve:extractor}
             direction_of_evidence_provided: disputes
             strength_of_evidence_provided: strong
             independence_cluster: sieve:cluster/pmid-26745718
-            contributions:
+            interpretation_activities:
               - id: sieve:act/habp2-interp-6
-                type: InterpretationActivity
-                contributor: sieve:agent/dismech-curation-agent
-                role: INTERPRETER
+                type: EvidenceInterpretationActivity
+                performed_by: [sieve:agent/dismech-curation-agent]
                 date: 2026-07-18
                 method_type: LLM_JUDGEMENT
                 specified_by: [sieve:method/dismech-references-skill]
@@ -634,37 +666,41 @@ sepio_monarch:
                   HABP2 is not expressed in thyroid, a strong biological argument against any
                   thyroid-autonomous tumour-suppressor role.
           - id: sieve:el/habp2-26906432
-            type: SieveEvidenceLine
+            type: EvidenceLine
             has_evidence_items:
               - id: sieve:tp/pmid-26906432
                 type: TextPassage
-                statement_text: "None of the familial NMTC carried HABP2 mutations. Of 509 sporadic NMTC, only one case (0.2%) harbored the G534E variant."
+                text: "None of the familial NMTC carried HABP2 mutations. Of 509 sporadic NMTC, only one case (0.2%)
+                  harbored the G534E variant."
                 reported_in:
                   - id: PMID:26906432
-                    type: Publication
+                    type: Document
+                    subtype: {code: sieve:publication}
                     pmid: "26906432"
-                    title: HABP2 Gene Mutations Do Not Cause Familial or Sporadic Non-Medullary Thyroid Cancer in a Highly Inbred Middle Eastern Population.
-                    resource: infores:pubmed
+                    title: HABP2 Gene Mutations Do Not Cause Familial or Sporadic Non-Medullary Thyroid Cancer
+                      in a Highly Inbred Middle Eastern Population.
                     generation_context:
                       - {code: "dismech:HUMAN_CLINICAL", label: human clinical (DisMech evidence_source)}
+                    record_metadata: {record_resource: infores:pubmed}
                 text_location: {section: Abstract}
-                quote_verification: NOT_CHECKED
+                assessments:
+                  - {assessment_type: quote_verification, assessment_outcome: NOT_CHECKED}
                 contributions:
                   - id: sieve:act/habp2-extraction
-                    type: SieveContribution
+                    type: Contribution
                     contributor: sieve:agent/dismech-curation-agent
-                    role: EXTRACTOR
                     date: 2026-07-18
                     specified_by: [sieve:method/dismech-references-skill]
                     run_id: sieve:run/dismech-fnmtc-session
+                    activity_type:
+                      - {code: sieve:extractor}
             direction_of_evidence_provided: disputes
             strength_of_evidence_provided: strong
             independence_cluster: sieve:cluster/pmid-26906432
-            contributions:
+            interpretation_activities:
               - id: sieve:act/habp2-interp-7
-                type: InterpretationActivity
-                contributor: sieve:agent/dismech-curation-agent
-                role: INTERPRETER
+                type: EvidenceInterpretationActivity
+                performed_by: [sieve:agent/dismech-curation-agent]
                 date: 2026-07-18
                 method_type: LLM_JUDGEMENT
                 specified_by: [sieve:method/dismech-references-skill]
@@ -675,11 +711,10 @@ sepio_monarch:
         direction_of_evidence_provided: disputes
         strength_of_evidence_provided: moderate
         independence_cluster: sieve:cluster/habp2-review-synthesis
-        contributions:
+        interpretation_activities:
           - id: sieve:act/habp2-interp-8
-            type: InterpretationActivity
-            contributor: sieve:agent/dismech-curation-agent
-            role: INTERPRETER
+            type: EvidenceInterpretationActivity
+            performed_by: [sieve:agent/dismech-curation-agent]
             date: 2026-07-18
             method_type: LLM_JUDGEMENT
             specified_by: [sieve:method/dismech-references-skill]
@@ -687,11 +722,10 @@ sepio_monarch:
             access_status: NOT_RECORDED
             run_id: sieve:run/dismech-fnmtc-session
             rationale: Review-level synthesis reaching the private-variant conclusion.
-
     assertion_decisions:
       - id: sieve:dec/habp2-reject
-        type: AssertionDecision
-        contributor: sieve:agent/dismech-curator
+        type: AssertionDecisionActivity
+        performed_by: [sieve:agent/dismech-curator]
         date: 2026-07-18
         outcome: REJECTED
         route: INDIVIDUAL_SIGN_OFF
@@ -702,55 +736,54 @@ sepio_monarch:
         rationale: >-
           Retained as a modelled but refuted branch so the controversy stays auditable
           (DisMech hypothesis status DEPRECATED, mechanism_confidence HYPOTHETICAL).
-
   # --- evidence items -----------------------------------------------------------------
   # quote_verification is NOT_CHECKED: DisMech's validate-references compares PMID snippets
   # against the cached abstract, but no per-item outcome is recorded. All eight passages
-  # were extracted in one act (one shared SieveContribution).
+  # were extracted in one act (one shared Contribution).
   # Frozen copy of every registry entry this packet references (self-contained packet, D-051).
   reference_snapshot:
     id: sieve:pkt/MONDO_0017896-gene-HGNC_4798#references
     type: SieveRegistry
     version: '2026-07-18'
     resources:
-    - id: infores:pubmed
-      type: InformationResource
-      label: PubMed
-      curie_prefixes:
-      - PMID
-      default_role: PRIMARY
+      - id: infores:pubmed
+        type: InformationResource
+        resource_id: infores:pubmed
+        label: PubMed
+        curie_prefixes: [PMID]
+        default_role: primary source
     agents:
-    - id: sieve:agent/dismech-curation-agent
-      type: SieveAgent
-      subtype: software
-      name: DisMech curation agent
-      description: Reconstructed for the packet snapshot; not in a maintained registry.
-    - id: sieve:agent/dismech-curator
-      type: SieveAgent
-      subtype: person
-      name: DisMech curator
-      description: Reconstructed for the packet snapshot; not in a maintained registry.
+      - id: sieve:agent/dismech-curation-agent
+        type: Agent
+        subtype: software agent
+        name: DisMech curation agent
+        description: Reconstructed for the packet snapshot; not in a maintained registry.
+      - id: sieve:agent/dismech-curator
+        type: Agent
+        subtype: person
+        name: DisMech curator
+        description: Reconstructed for the packet snapshot; not in a maintained registry.
     methods:
-    - id: sieve:method/dismech-references-skill
-      type: SieveMethod
-      version: not recorded
-      description: Reconstructed for the packet snapshot; not in a maintained registry.
+      - id: sieve:method/dismech-references-skill
+        type: Method
+        version: not recorded
+        description: Reconstructed for the packet snapshot; not in a maintained registry.
     aggregation_rules:
-    - id: sieve:rule/gene-disease-v1.3
-      type: AggregationRule
-      version: '1.3'
-      claim_type: DiseaseAttributeStatement
-      strength_bands:
-      - definitive >= 0.9
-      - strong >= 0.7
-      - moderate >= 0.4
-      - limited < 0.4
-      scaling_factor: 2.0
-      default_quality: 0.5
-      stacked_lines: CAP_AND_ADD
-      claim_priors:
-      - channel: CURATOR
-        log_odds: 0.5
+      - id: sieve:rule/gene-disease-v1.3
+        type: AggregationRuleMethod
+        version: '1.3'
+        claim_type: GeneticBasisStatement
+        strength_bands:
+          - {label: definitive, minimum_score: 0.9}
+          - {label: strong, minimum_score: 0.7, maximum_score: 0.9}
+          - {label: moderate, minimum_score: 0.4, maximum_score: 0.7}
+          - {label: limited, maximum_score: 0.4}
+        scaling_factor: 2.0
+        default_quality: 0.5
+        stacked_lines: CAP_AND_ADD
+        claim_priors:
+          - {channel: CURATOR, log_odds: 0.5}
+
 # ---------------------------------------------------------------------------
 gaps:
   profile_misfit: >-
@@ -765,8 +798,8 @@ gaps:
     FNMTC grouping. The subject is kept as DisMech's disease to avoid inventing a term.
   no_aggregation: >-
     Addressed. The verdict is now data: the statement carries the inclusion score
-    (score -0.6, direction disputes, strength band), computed by an AggregationRule, and an
-    AssertionDecision records outcome REJECTED with inclusion_score, score_band, aggregation_rule
+    (inclusion_score -0.6, direction disputes, strength band), computed by an AggregationRuleMethod, and an
+    AssertionDecisionActivity records outcome REJECTED with inclusion_score, score_band, aggregation_rule
     and signed_packet_version. A REJECTED claim stays on record with its eight lines, which
     blocks re-proposal loops. The numbers here are illustrative: DisMech records no
     strengths, and the bands come from the Track 1 rendering.
@@ -781,22 +814,22 @@ gaps:
     Partly addressed. "This line summarises those lines" is now expressible: the 2020
     review is a higher-order line (EINT.STACKING) whose has_evidence_items name the four
     replication lines. Whether the rule then discounts it, rather than adding it as an
-    eighth vote, depends on the AggregationRule and is not in the data. Supersession, in
-    SIEVE (SieveEvidenceLine.supersedes + validity INVALIDATED + LineStatusChange), means
+    eighth vote, depends on the AggregationRuleMethod and is not in the data. Supersession, in
+    SIEVE (EvidenceLine.supersedes + validity INVALIDATED + LineStatusChangeActivity), means
     correcting a MISREAD line. It is not "later evidence defeats earlier evidence", so it is
     deliberately not used: the 2015 lines stay VALID and are outweighed. Ordering is
-    available via Publication.date_authored, but the as_is gives no dates, so it is unset.
+    available via Document.date_authored, but the as_is gives no dates, so it is unset.
     "Refuted by later replication" has no dedicated slot.
   hypothesis_status_vs_statement_strength: >-
-    Answered for the claim. The AssertionDecision outcome (REJECTED) is authoritative.
-    Statement score, strength and direction are derived from the lines by the rule, and
+    Answered for the claim. The AssertionDecisionActivity outcome (REJECTED) is authoritative.
+    Statement inclusion_score, strength and direction are derived from the lines by the rule, and
     review_state is workflow state. DisMech's mechanism_confidence (HYPOTHETICAL) and the
     hypothesis status (DEPRECATED) belong to the mechanism layer, which has no home. They
     survive only in the decision rationale.
   interpretation_provenance: >-
-    Newly expressible. Every line has an InterpretationActivity (agent, date, LLM_JUDGEMENT,
+    Newly expressible. Every line has an EvidenceInterpretationActivity (agent, date, LLM_JUDGEMENT,
     method, run id, rationale = DisMech `explanation`). read_coverage ABSTRACT_ONLY reflects
     DisMech's abstract cache. access_status is NOT_RECORDED (flagged as a WARNING by the
     profile checks), because DisMech does not record it. DisMech's per-item `evidence_source`
     (IN_VITRO vs HUMAN_CLINICAL for the two PMID:26222560 items) can only be copied up to
-    Publication.generation_context, so which argument used which kind of study is lost.
+    Document.generation_context, so which argument used which kind of study is lost.

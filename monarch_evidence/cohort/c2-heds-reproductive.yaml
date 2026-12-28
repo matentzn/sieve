@@ -287,8 +287,8 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: moderate
         has_evidence_items:
-          - {id: c2:result/hugon-pregnancy, type: StudyResult}
-          - {id: c2:result/hugon-menstruation, type: StudyResult}
+          - c2:result/hugon-pregnancy
+          - c2:result/hugon-menstruation
         description: >-
           The women were asked this question, and all had hEDS diagnosed by an expert. Moderate
           because it is one centre, the answers rely on memory, and two of the three
@@ -310,8 +310,8 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: weak
         has_evidence_items:
-          - {id: c2:result/hugon-pregnancy, type: StudyResult}
-          - {id: c2:result/hugon-menstruation, type: StudyResult}
+          - c2:result/hugon-pregnancy
+          - c2:result/hugon-menstruation
         description: >-
           Timing fits a hormonal cause, and each woman is compared with herself, which removes
           differences between women. But there is no group without hEDS, so the same pattern could
@@ -333,8 +333,8 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: weak
         has_evidence_items:
-          - {id: c2:result/spiegel-preterm, type: StudyResult}
-          - {id: c2:result/wright-preterm, type: StudyResult}
+          - c2:result/spiegel-preterm
+          - c2:result/wright-preterm
         description: >-
           Both intervals exclude 1, in different years. Weak for this claim because the group is
           any EDS, which includes vascular and classical types, and the abstracts give no split. For
@@ -343,7 +343,7 @@ argument:
         type: EvidenceLine
         direction_of_evidence_provided: neutral
         has_evidence_items:
-          - {id: c2:result/sundelin-preterm, type: StudyResult}
+          - c2:result/sundelin-preterm
         description: >-
           The interval from 0.3 to 1.2 includes no effect and a much lower risk, and stops short
           of the 1.35 and 1.47 found in the US. It does not show an effect, and with 314 births
@@ -353,7 +353,7 @@ argument:
         direction_of_evidence_provided: disputes
         strength_of_evidence_provided: weak
         has_evidence_items:
-          - {id: c2:result/hugon-preterm, type: StudyResult}
+          - c2:result/hugon-preterm
         description: >-
           The only result for hEDS alone, and the rate is described as similar to the general
           population. Weak because the text read gives no comparison figure or test, and the

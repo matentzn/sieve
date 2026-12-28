@@ -5,7 +5,7 @@ What two hand-written cases show about using cohort statistics as evidence. Writ
 - [C1](../cohort/c1-fa-transplant.yaml): transplant and marrow failure in Fanconi anemia, 7 results from 4 cohorts
 - [C2](../cohort/c2-heds-reproductive.yaml): reproductive events in hypermobile EDS, 6 results from 4 studies
 
-Both validate against `schema/sepio_core.yaml`. Everything SEPIO has no slot for is in `extensions`, and `tests/test_cohort_evidence_cases.py` fails if an extension is not explained in the record.
+Every object in both validates against `schema/sepio_core.yaml`. The records nest objects for reading; the core links them by id. Everything SEPIO has no slot for is in `extensions`, and `tests/test_cohort_evidence_cases.py` fails if an extension is not explained in the record.
 
 ## What already works
 
@@ -27,11 +27,7 @@ Ordered by how badly the number is misread without it.
 | Quote | All 13 results | A quote slot next to `reported_in` |
 | Shared patients | Two rates from one cohort | An independence key, as SIEVE has |
 
-Three smaller problems in the schema itself:
-
-- `Extension.value` is described as "any primitive or structured object" but has no range, so only strings validate.
-- `confidence_interval` is a `DataItem` with a string value, so "0.3 to 1.2" cannot be compared with 1.
-- Evidence items are contained in a line. There is no way to say that a stub refers to a result held elsewhere. Already drafted as an issue: `~/ws/notes/evidence/issues/issue_sepio_id_references.md`.
+One smaller problem in the schema itself: `confidence_interval` is a `DataItem` with a string value, so "0.3 to 1.2" cannot be compared with 1.
 
 FHIR's `Evidence` resource has roles for population, exposure and reference exposure. Worth comparing before asking SEPIO for new slots.
 

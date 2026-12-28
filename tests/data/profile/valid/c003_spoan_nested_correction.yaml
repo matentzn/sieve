@@ -14,235 +14,245 @@ version: "2026-11-11"
 statement:
   id: sieve:st/MONDO_0012297-syn-SPOAN-abbrev
   type: SynonymStatement
-  subject: MONDO:0012297
+  subject: {code: MONDO:0012297}
   predicate: {code: oboInOwl:hasExactSynonym}
   object: SPOAN
   review_state: PENDING_REVIEW
   proposing_channel: SOURCE_INGEST
   origin:
     - id: sieve:origin/spoan-omim
-      type: OriginEvent
+      type: OriginActivity
       derivation_type: COPIED_FROM
-      source_item:                                   # copy 1 of OMIM:609541 (D-030: here it is the origin)
+      source_item:  # copy 1 of OMIM:609541 (D-030: here it is the origin)
         id: OMIM:609541
-        type: ExternalRecord
-        resource: infores:omim                       # -> snapshot
+        type: DataRecord
+        maintained_in: infores:omim  # -> snapshot
         record_metadata:
-          retrieved_from: infores:omim               # -> snapshot
-          source_release: sieve:release/omim-2026-10-01   # -> snapshot
-          retrieval_date: "2026-10-02"
+          record_retrieval_sources:
+            - id: OMIM:609541@infores:omim
+              source_resource: infores:omim  # -> snapshot
+              source_dataset: sieve:release/omim-2026-10-01  # -> snapshot
+              retrieval_date: "2026-10-02"
       source_release: sieve:release/omim-2019-04-30  # -> snapshot
       date: "2019-05-02"
-
   has_evidence_lines:
-
     # Line 1: computed concordance with OMIM's own synonym assertion
     - id: sieve:el/omim-concordance
-      type: SieveEvidenceLine
-      direction_of_evidence_provided: supports
-      score_of_evidence_provided: 0.9
-      computed_by_rule: sieve:rule/synonym-v1.1      # -> snapshot
-      contributions:
-        - id: sieve:act/omim-concordance
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline   # -> snapshot
-          date: "2026-10-20"
-          method_type: COMPUTED_CONCORDANCE
-          specified_by: [sieve:method/concordance-workflow]   # -> snapshot
-          read_coverage: STRUCTURED_RECORD
+      type: EvidenceLine
       has_evidence_items:
-        - id: sieve:ca/omim-609541-spoan             # copy 1 of the OMIM prior claim
+        - id: sieve:ca/omim-609541-spoan  # copy 1 of the OMIM prior claim
           type: SynonymStatement
-          subject: OMIM:609541
+          subject: {code: OMIM:609541}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: SPOAN
-          resource: infores:omim                     # -> snapshot
           reported_in:
-            - id: OMIM:609541                        # copy 2 of OMIM:609541 (here it is evidence)
-              type: ExternalRecord
-              resource: infores:omim
+            - id: OMIM:609541  # copy 2 of OMIM:609541 (here it is evidence)
+              type: DataRecord
+              maintained_in: infores:omim  # -> snapshot
               record_metadata:
-                retrieved_from: infores:omim
-                source_release: sieve:release/omim-2026-10-01
-                retrieval_date: "2026-10-02"
-          resolution_chains:
+                record_retrieval_sources:
+                  - id: OMIM:609541@infores:omim
+                    source_resource: infores:omim  # -> snapshot
+                    source_dataset: sieve:release/omim-2026-10-01  # -> snapshot
+                    retrieval_date: "2026-10-02"
+        - id: sieve:ca/omim-609541-spoan#resolution
+          type: ClaimResolutionResult
+          focus: sieve:ca/omim-609541-spoan
+          component_result:
             - id: sieve:chain/omim-609541
-              type: ResolutionChain
-              entity_slot: subject
-              steps:
-                - id: sieve:step/omim-609541-1
-                  type: AlignmentStep
-                  category: NORMALIZATION
-                  method: SOURCE_ASSERTED
-                  input_value: OMIM:609541
-                  output_value: MONDO:0012297
-                  mapping_set_version: "2026-10-01"
-
+              type: ConceptResolutionResult
+              claim_element: subject
+              source_value: OMIM:609541
+              resolved_value: MONDO:0012297
+              resolution_type: NORMALIZATION
+              resolution_method: SOURCE_ASSERTED
+              source_data_set: [sieve:mapping-set/unnamed@2026-10-01]
+      direction_of_evidence_provided: supports
+      score_of_evidence_provided: 0.9
+      computed_by_rule: sieve:rule/synonym-v1.1  # -> snapshot
+      interpretation_activities:
+        - id: sieve:act/omim-concordance
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]  # -> snapshot
+          date: "2026-10-20"
+          method_type: COMPUTED_CONCORDANCE
+          specified_by: [sieve:method/concordance-workflow]  # -> snapshot
+          read_coverage: STRUCTURED_RECORD
     # Line 2: AI misread the passage as disputing the name; kept, invalidated (D-052)
     - id: sieve:el/ai-reading-v1
-      type: SieveEvidenceLine
+      type: EvidenceLine
+      has_evidence_items:
+        - id: sieve:tp/cohort-p2  # copy 1 of the passage
+          type: TextPassage
+          text: "Illustrative passage: patients with SPOAN syndrome presented with ..."
+          reported_in:
+            - id: sieve:pub/spoan-cohort-example  # copy 1 of the publication
+              type: Document
+              subtype: {code: sieve:publication}
+              title: Illustrative cohort study of SPOAN syndrome
+              generation_context:
+                - {code: "PT:cohort", label: Cohort study}
+              record_metadata: {record_resource: infores:pubmed}
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: VERIFIED}
+          derived_from: [sieve:pub/spoan-cohort-example]  # stays an id: the document is nested under reported_in
+          contributions:
+            - id: sieve:act/tp-extraction
+              type: Contribution
+              contributor: sieve:agent/mondo-ai-extractor  # -> snapshot
+              date: "2026-10-21"
+              specified_by: [sieve:method/evidence-extraction-prompt]  # -> snapshot
+              activity_type:
+                - {code: sieve:extractor}
       direction_of_evidence_provided: disputes
       score_of_evidence_provided: 0.6
       validity: INVALIDATED
-      contributions:
+      interpretation_activities:
         - id: sieve:act/ai-reading-v1
-          type: InterpretationActivity
-          contributor: sieve:agent/mondo-ai-extractor     # -> snapshot
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/mondo-ai-extractor]  # -> snapshot
           date: "2026-10-21"
           method_type: LLM_JUDGEMENT
-          specified_by: [sieve:method/evidence-extraction-prompt]   # -> snapshot
+          specified_by: [sieve:method/evidence-extraction-prompt]
           read_coverage: ABSTRACT_ONLY
           access_status: NOT_RECORDED
       status_changes:
         - id: sieve:lsc/ai-reading-v1
-          type: LineStatusChange
-          contributor: orcid:0000-0001-5208-3432     # -> snapshot
+          type: LineStatusChangeActivity
+          performed_by: [orcid:0000-0001-5208-3432]  # -> snapshot
           date: "2026-10-22"
           action: SUPERSEDED
-          replacement_line: sieve:el/curator-reading # stays an id: a line cannot contain its replacement
+          replacement_line: sieve:el/curator-reading  # stays an id: a line cannot contain its replacement
           reason: The passage uses the name; it does not reject it.
-      has_evidence_items:
-        - id: sieve:tp/cohort-p2                     # copy 1 of the passage
-          type: TextPassage
-          statement_text: "Illustrative passage: patients with SPOAN syndrome presented with ..."
-          quote_verification: VERIFIED
-          derived_from: [sieve:pub/spoan-cohort-example]   # stays an id: the document is nested under reported_in
-          reported_in:
-            - id: sieve:pub/spoan-cohort-example     # copy 1 of the publication
-              type: Publication
-              title: Illustrative cohort study of SPOAN syndrome
-              resource: infores:pubmed               # -> snapshot
-              generation_context: [{code: "PT:cohort", label: Cohort study}]
-          contributions:
-            - id: sieve:act/tp-extraction
-              type: SieveContribution
-              contributor: sieve:agent/mondo-ai-extractor
-              role: EXTRACTOR
-              date: "2026-10-21"
-              specified_by: [sieve:method/evidence-extraction-prompt]
-
     # Line 3: curator correction, citing the SAME passage (same id; COPY_DIVERGENCE keeps it identical)
     - id: sieve:el/curator-reading
-      type: SieveEvidenceLine
-      supersedes: [sieve:el/ai-reading-v1]           # stays an id
+      type: EvidenceLine
+      has_evidence_items:
+        - id: sieve:tp/cohort-p2  # copy 2 of the passage
+          type: TextPassage
+          text: "Illustrative passage: patients with SPOAN syndrome presented with ..."
+          reported_in:
+            - id: sieve:pub/spoan-cohort-example  # copy 2 of the publication
+              type: Document
+              subtype: {code: sieve:publication}
+              title: Illustrative cohort study of SPOAN syndrome
+              generation_context:
+                - {code: "PT:cohort", label: Cohort study}
+              record_metadata: {record_resource: infores:pubmed}
+          assessments:
+            - {assessment_type: quote_verification, assessment_outcome: VERIFIED}
+          derived_from: [sieve:pub/spoan-cohort-example]
+          contributions:
+            - id: sieve:act/tp-extraction
+              type: Contribution
+              contributor: sieve:agent/mondo-ai-extractor
+              date: "2026-10-21"
+              specified_by: [sieve:method/evidence-extraction-prompt]
+              activity_type:
+                - {code: sieve:extractor}
+      supersedes: [sieve:el/ai-reading-v1]  # stays an id
       direction_of_evidence_provided: supports
       score_of_evidence_provided: 0.6
-      contributions:
+      interpretation_activities:
         - id: sieve:act/curator-reading
-          type: InterpretationActivity
-          contributor: orcid:0000-0001-5208-3432     # -> snapshot
+          type: EvidenceInterpretationActivity
+          performed_by: [orcid:0000-0001-5208-3432]  # -> snapshot
           date: "2026-10-22"
           method_type: EXPERT_JUDGEMENT
           read_coverage: FULL_TEXT
           access_status: OPEN_ACCESS
-      has_evidence_items:
-        - id: sieve:tp/cohort-p2                     # copy 2 of the passage
-          type: TextPassage
-          statement_text: "Illustrative passage: patients with SPOAN syndrome presented with ..."
-          quote_verification: VERIFIED
-          derived_from: [sieve:pub/spoan-cohort-example]
-          reported_in:
-            - id: sieve:pub/spoan-cohort-example     # copy 2 of the publication
-              type: Publication
-              title: Illustrative cohort study of SPOAN syndrome
-              resource: infores:pubmed
-              generation_context: [{code: "PT:cohort", label: Cohort study}]
-          contributions:
-            - id: sieve:act/tp-extraction
-              type: SieveContribution
-              contributor: sieve:agent/mondo-ai-extractor
-              role: EXTRACTOR
-              date: "2026-10-21"
-              specified_by: [sieve:method/evidence-extraction-prompt]
-
     # Line 4: AI synthesis over lines 1 and 3 (EINT.STACKING): both lines are nested in full
     - id: sieve:el/synthesis
-      type: SieveEvidenceLine
-      direction_of_evidence_provided: supports
-      score_of_evidence_provided: 0.85
-      confidence: 0.9
-      confidence_basis: PRIOR
-      contributions:
-        - id: sieve:act/synthesis
-          type: InterpretationActivity
-          contributor: sieve:agent/mondo-ai-extractor
-          date: "2026-10-23"
-          method_type: LLM_JUDGEMENT
-          specified_by: [sieve:method/evidence-extraction-prompt]
+      type: EvidenceLine
       has_evidence_items:
-        - id: sieve:el/omim-concordance              # copy 2 of line 1 ...
-          type: SieveEvidenceLine
+        - id: sieve:el/omim-concordance  # copy 2 of line 1 ...
+          type: EvidenceLine
+          has_evidence_items:
+            - id: sieve:ca/omim-609541-spoan  # ... with copy 2 of the prior claim
+              type: SynonymStatement
+              subject: {code: OMIM:609541}
+              predicate: {code: oboInOwl:hasExactSynonym}
+              object: SPOAN
+              reported_in:
+                - id: OMIM:609541  # copy 3 of OMIM:609541
+                  type: DataRecord
+                  maintained_in: infores:omim  # -> snapshot
+                  record_metadata:
+                    record_retrieval_sources:
+                      - id: OMIM:609541@infores:omim
+                        source_resource: infores:omim  # -> snapshot
+                        source_dataset: sieve:release/omim-2026-10-01  # -> snapshot
+                        retrieval_date: "2026-10-02"
+            - id: sieve:ca/omim-609541-spoan#resolution
+              type: ClaimResolutionResult
+              focus: sieve:ca/omim-609541-spoan
+              component_result:
+                - id: sieve:chain/omim-609541
+                  type: ConceptResolutionResult
+                  claim_element: subject
+                  source_value: OMIM:609541
+                  resolved_value: MONDO:0012297
+                  resolution_type: NORMALIZATION
+                  resolution_method: SOURCE_ASSERTED
+                  source_data_set: [sieve:mapping-set/unnamed@2026-10-01]
           direction_of_evidence_provided: supports
           score_of_evidence_provided: 0.9
           computed_by_rule: sieve:rule/synonym-v1.1
-          contributions:
+          interpretation_activities:
             - id: sieve:act/omim-concordance
-              type: InterpretationActivity
-              contributor: sieve:agent/concordance-pipeline
+              type: EvidenceInterpretationActivity
+              performed_by: [sieve:agent/concordance-pipeline]  # -> snapshot
               date: "2026-10-20"
               method_type: COMPUTED_CONCORDANCE
               specified_by: [sieve:method/concordance-workflow]
               read_coverage: STRUCTURED_RECORD
+        - id: sieve:el/curator-reading  # copy 2 of line 3 ...
+          type: EvidenceLine
           has_evidence_items:
-            - id: sieve:ca/omim-609541-spoan         # ... with copy 2 of the prior claim
-              type: SynonymStatement
-              subject: OMIM:609541
-              predicate: {code: oboInOwl:hasExactSynonym}
-              object: SPOAN
-              resource: infores:omim
+            - id: sieve:tp/cohort-p2  # ... with copy 3 of the passage
+              type: TextPassage
+              text: "Illustrative passage: patients with SPOAN syndrome presented with ..."
               reported_in:
-                - id: OMIM:609541                    # copy 3 of OMIM:609541
-                  type: ExternalRecord
-                  resource: infores:omim
-                  record_metadata:
-                    retrieved_from: infores:omim
-                    source_release: sieve:release/omim-2026-10-01
-                    retrieval_date: "2026-10-02"
-              resolution_chains:
-                - id: sieve:chain/omim-609541
-                  type: ResolutionChain
-                  entity_slot: subject
-                  steps:
-                    - id: sieve:step/omim-609541-1
-                      type: AlignmentStep
-                      category: NORMALIZATION
-                      method: SOURCE_ASSERTED
-                      input_value: OMIM:609541
-                      output_value: MONDO:0012297
-                      mapping_set_version: "2026-10-01"
-        - id: sieve:el/curator-reading               # copy 2 of line 3 ...
-          type: SieveEvidenceLine
+                - id: sieve:pub/spoan-cohort-example  # copy 3 of the publication
+                  type: Document
+                  subtype: {code: sieve:publication}
+                  title: Illustrative cohort study of SPOAN syndrome
+                  generation_context:
+                    - {code: "PT:cohort", label: Cohort study}
+                  record_metadata: {record_resource: infores:pubmed}
+              assessments:
+                - {assessment_type: quote_verification, assessment_outcome: VERIFIED}
+              derived_from: [sieve:pub/spoan-cohort-example]
+              contributions:
+                - id: sieve:act/tp-extraction
+                  type: Contribution
+                  contributor: sieve:agent/mondo-ai-extractor
+                  date: "2026-10-21"
+                  specified_by: [sieve:method/evidence-extraction-prompt]
+                  activity_type:
+                    - {code: sieve:extractor}
           supersedes: [sieve:el/ai-reading-v1]
           direction_of_evidence_provided: supports
           score_of_evidence_provided: 0.6
-          contributions:
+          interpretation_activities:
             - id: sieve:act/curator-reading
-              type: InterpretationActivity
-              contributor: orcid:0000-0001-5208-3432
+              type: EvidenceInterpretationActivity
+              performed_by: [orcid:0000-0001-5208-3432]  # -> snapshot
               date: "2026-10-22"
               method_type: EXPERT_JUDGEMENT
               read_coverage: FULL_TEXT
               access_status: OPEN_ACCESS
-          has_evidence_items:
-            - id: sieve:tp/cohort-p2                 # ... with copy 3 of the passage
-              type: TextPassage
-              statement_text: "Illustrative passage: patients with SPOAN syndrome presented with ..."
-              quote_verification: VERIFIED
-              derived_from: [sieve:pub/spoan-cohort-example]
-              reported_in:
-                - id: sieve:pub/spoan-cohort-example # copy 3 of the publication
-                  type: Publication
-                  title: Illustrative cohort study of SPOAN syndrome
-                  resource: infores:pubmed
-                  generation_context: [{code: "PT:cohort", label: Cohort study}]
-              contributions:
-                - id: sieve:act/tp-extraction
-                  type: SieveContribution
-                  contributor: sieve:agent/mondo-ai-extractor
-                  role: EXTRACTOR
-                  date: "2026-10-21"
-                  specified_by: [sieve:method/evidence-extraction-prompt]
-
+      direction_of_evidence_provided: supports
+      score_of_evidence_provided: 0.85
+      confidence: 0.9
+      confidence_basis: PRIOR
+      interpretation_activities:
+        - id: sieve:act/synthesis
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/mondo-ai-extractor]  # -> snapshot
+          date: "2026-10-23"
+          method_type: LLM_JUDGEMENT
+          specified_by: [sieve:method/evidence-extraction-prompt]
 # No typed item lists (external_records, prior_claims, text_passages, publications, ...): every
 # evidence object lives where it is used. Only the registry stays referenced (point 3).
 reference_snapshot:
@@ -252,45 +262,76 @@ reference_snapshot:
   resources:
     - id: infores:omim
       type: InformationResource
+      resource_id: infores:omim
       label: OMIM
       curie_prefixes: [OMIM]
-      default_role: PRIMARY
-      quality_ratings:
-        - {level: 0.9, category: high, valid_from: "2026-01-01"}
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: "2026-01-01"
     - id: infores:pubmed
       type: InformationResource
+      resource_id: infores:pubmed
       label: PubMed
       curie_prefixes: [PMID]
-      default_role: PRIMARY
-  releases:
-    - {id: sieve:release/omim-2019-04-30, type: SourceRelease, of_resource: infores:omim, version: "2019-04-30"}
-    - {id: sieve:release/omim-2026-10-01, type: SourceRelease, of_resource: infores:omim, version: "2026-10-01",
-       release_date: "2026-10-01"}
+      default_role: primary source
+  datasets:
+    - id: sieve:release/omim-2019-04-30
+      type: DataSet
+      of_resource: infores:omim
+      version: "2019-04-30"
+    - id: sieve:release/omim-2026-10-01
+      type: DataSet
+      of_resource: infores:omim
+      version: "2026-10-01"
+      release_date: "2026-10-01"
+    - id: sieve:mapping-set/unnamed@2026-10-01
+      type: DataSet
+      version: '2026-10-01'
+      description: A mapping set whose name was not recorded.
   agents:
     - id: orcid:0000-0001-5208-3432
-      type: SieveAgent
+      type: Agent
       subtype: person
-      roles: [{value: core curator, valid_from: "2018-01-01"}]
-      trust_levels: [{value: curator, level: 0.8, valid_from: "2018-01-01"}]
+      assessments:
+        - {assessment_type: agent_role, assessment_outcome: core curator, valid_from: "2018-01-01"}
+        - assessment_type: agent_trust
+          assessment_outcome: curator
+          assessment_score: 0.8
+          valid_from: "2018-01-01"
     - id: sieve:agent/concordance-pipeline
-      type: SieveAgent
-      subtype: software
+      type: Agent
+      subtype: software agent
       name: SPO concordance pipeline
       software_version: 1.4.0
     - id: sieve:agent/mondo-ai-extractor
-      type: SieveAgent
-      subtype: software
+      type: Agent
+      subtype: software agent
       name: mondo-ai evidence agent
       software_version: 0.9.2
       model_name: example-llm-2026-06
-      trust_levels: [{value: ai-agent, level: 0.7, valid_from: "2026-06-01"}]
+      assessments:
+        - assessment_type: agent_trust
+          assessment_outcome: ai-agent
+          assessment_score: 0.7
+          valid_from: "2026-06-01"
   methods:
-    - {id: sieve:method/concordance-workflow, type: SieveMethod, version: "1.4"}
-    - {id: sieve:method/evidence-extraction-prompt, type: SieveMethod, version: "2026-09"}
+    - id: sieve:method/concordance-workflow
+      type: Method
+      version: "1.4"
+    - id: sieve:method/evidence-extraction-prompt
+      type: Method
+      version: "2026-09"
   aggregation_rules:
     - id: sieve:rule/synonym-v1.1
-      type: AggregationRule
+      type: AggregationRuleMethod
       version: "1.1"
       claim_type: SynonymStatement
-      strength_bands: [strong >= 0.8, moderate >= 0.4, weak < 0.4]
+      strength_bands:
+        - {label: strong, minimum_score: 0.8}
+        - {label: moderate, minimum_score: 0.4, maximum_score: 0.8}
+        - {label: weak, maximum_score: 0.4}
       confidence_floor: 0.3
+      stacked_lines: CAP_AND_ADD

@@ -3,7 +3,7 @@
 Evidence is nested. A line carries its items in full (``has_evidence_items``), as
 does a statement's direct evidence (``has_evidence``); a claim or passage carries the
 record or document it is reported in (``reported_in``); and an origin event carries
-the upstream item it copied (``source_item``). An item
+the record or document it copied (``source_item``). An item
 used in several places is copied into each, under the same id, and the copies must
 be identical. Evidence lines are items too: a higher-order line nests full copies of
 the lines it reads.
@@ -39,9 +39,9 @@ def iter_items(packet: dict[str, Any]) -> Iterator[dict]:
     the items an origin event copied, and the records or documents the statement
     itself is reported in.
 
-    >>> record = {"id": "OMIM:1", "type": "ExternalRecord"}
+    >>> record = {"id": "OMIM:1", "type": "DataRecord"}
     >>> claim = {"id": "c1", "type": "SynonymStatement", "reported_in": [record]}
-    >>> line = {"id": "l1", "type": "SieveEvidenceLine", "has_evidence_items": [claim]}
+    >>> line = {"id": "l1", "type": "EvidenceLine", "has_evidence_items": [claim]}
     >>> packet = {"statement": {"has_evidence_lines": [line], "origin": [{"source_item": dict(record)}]}}
     >>> [i["id"] for i in iter_items(packet)]
     ['l1', 'c1', 'OMIM:1', 'OMIM:1']
@@ -64,8 +64,8 @@ def iter_items(packet: dict[str, Any]) -> Iterator[dict]:
 def item_copies(packet: dict[str, Any]) -> dict[str, list[dict]]:
     """Group every nested item by id: id -> all its copies, in walk order.
 
-    >>> line = {"id": "l1", "type": "SieveEvidenceLine", "has_evidence_items": []}
-    >>> synthesis = {"id": "l2", "type": "SieveEvidenceLine", "has_evidence_items": [dict(line)]}
+    >>> line = {"id": "l1", "type": "EvidenceLine", "has_evidence_items": []}
+    >>> synthesis = {"id": "l2", "type": "EvidenceLine", "has_evidence_items": [dict(line)]}
     >>> {k: len(v) for k, v in item_copies({"statement": {"has_evidence_lines": [line, synthesis]}}).items()}
     {'l1': 2, 'l2': 1}
     """

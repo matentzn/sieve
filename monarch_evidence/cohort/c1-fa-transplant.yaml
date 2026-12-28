@@ -288,8 +288,8 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: strong
         has_evidence_items:
-          - {id: c1:result/kesici-marrow-failure, type: StudyResult}
-          - {id: c1:result/steinberg-marrow-failure, type: StudyResult}
+          - c1:result/kesici-marrow-failure
+          - c1:result/steinberg-marrow-failure
         description: >-
           Two separate national cohorts observed marrow failure directly, in 95.4% and 82% of
           patients. Both are above the 80% threshold.
@@ -298,7 +298,7 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: moderate
         has_evidence_items:
-          - {id: c1:result/altintas-severe-marrow-failure, type: StudyResult}
+          - c1:result/altintas-severe-marrow-failure
         description: >-
           70.4% is below the threshold, but it counts only failure severe enough to lead to
           transplant or death, and only as the first event. It is a lower bound for marrow
@@ -308,8 +308,8 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: weak
         has_evidence_items:
-          - {id: c1:result/steinberg-transplant, type: StudyResult}
-          - {id: c1:result/kesici-transplant, type: StudyResult}
+          - c1:result/steinberg-transplant
+          - c1:result/kesici-transplant
         description: >-
           A transplant for marrow failure implies marrow failure, but its absence implies nothing.
           In the Turkish cohort 95.4% had marrow failure and 20% were transplanted. In the Israeli
@@ -335,7 +335,7 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: moderate
         has_evidence_items:
-          - {id: c1:result/rosenberg-transplant-by-48, type: StudyResult}
+          - c1:result/rosenberg-transplant-by-48
         description: >-
           The study estimates exactly this quantity with a suitable method. Moderate because it is
           one cohort of 145 patients, the abstract gives no confidence interval, and the data
@@ -344,8 +344,8 @@ argument:
         type: EvidenceLine
         direction_of_evidence_provided: neutral
         has_evidence_items:
-          - {id: c1:result/steinberg-transplant, type: StudyResult}
-          - {id: c1:result/kesici-transplant, type: StudyResult}
+          - c1:result/steinberg-transplant
+          - c1:result/kesici-transplant
         description: >-
           53% and 20% are shares of everyone in the cohort, whatever their age at last follow-up,
           and the Israeli figure includes transplants for leukemia. They neither confirm nor
@@ -369,7 +369,7 @@ argument:
         direction_of_evidence_provided: supports
         strength_of_evidence_provided: weak
         has_evidence_items:
-          - {id: c1:result/kesici-deaths, type: StudyResult}
+          - c1:result/kesici-deaths
         description: >-
           Fewer transplanted patients died (31.4% against 63.4%). A patient has to live long enough
           to be transplanted, the abstract reports no adjustment, and nine patients are missing
@@ -414,10 +414,6 @@ gaps:
     nowhere to put one.
   quote_from_full_text: >-
     No slot. The name says which part was read, because some results are only in the full text.
-  evidence_items_by_reference: >-
-    A line has to contain its evidence as objects. Two claims here use the same result, so the
-    records put a stub with id and type in the line. That validates, but nothing in SEPIO says a
-    stub is a reference, or checks that its target exists.
   extension_values: >-
     The description of Extension.value allows any primitive or structured object, but the slot
     has no range, so it falls back to string. Structured values such as a comparison group with

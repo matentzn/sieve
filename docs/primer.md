@@ -17,36 +17,35 @@ version: "2026-10-20"
 statement:
   id: sieve:st/MONDO_0008608-excl-MONDO_0003847
   type: NegativeSubclassStatement
-  subject: MONDO:0008608              # Down syndrome
+  subject: {code: MONDO:0008608}      # Down syndrome
   predicate: {code: rdfs:subClassOf}
-  object: MONDO:0003847               # hereditary disease
+  object: {code: MONDO:0003847}       # hereditary disease
   negated: true                       # the claim is that it is NOT a subclass
   review_state: VERIFIED
   has_evidence_lines:
     - id: sieve:el/ds-doid-dispute
-      type: SieveEvidenceLine
+      type: EvidenceLine
       direction_of_evidence_provided: disputes
       score_of_evidence_provided: 0.5
-      contributions:
+      interpretation_activities:
         - id: sieve:act/ds-doid-concordance
-          type: InterpretationActivity
-          contributor: sieve:agent/concordance-pipeline
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
           date: "2026-10-20"
           method_type: COMPUTED_CONCORDANCE
           specified_by: [sieve:method/concordance-workflow]
       has_evidence_items:
         - id: sieve:ca/doid-14250-isa-630
           type: SubclassStatement     # a prior claim: DOID's own subclass assertion
-          subject: DOID:14250         # Disease Ontology: Down syndrome
+          subject: {code: DOID:14250}  # Disease Ontology: Down syndrome
           predicate: {code: rdfs:subClassOf}
-          object: DOID:630            # genetic disease
-          resource: infores:disease-ontology
+          object: {code: DOID:630}     # genetic disease
           reported_in:                # the DOID record it was read from
-            - {id: DOID:14250, type: ExternalRecord, resource: infores:disease-ontology, record_metadata: {...}}
+            - {id: DOID:14250, type: DataRecord, maintained_in: infores:disease-ontology, record_metadata: {...}}
   assertion_decisions:
     - id: sieve:dec/ds-excl-2026
-      type: AssertionDecision
-      contributor: orcid:0000-0001-5208-3432
+      type: AssertionDecisionActivity
+      performed_by: [orcid:0000-0001-5208-3432]
       date: "2026-10-20"
       outcome: CONTROVERSIAL
       route: INDIVIDUAL_SIGN_OFF
@@ -80,6 +79,10 @@ graph TD
   assertion, a passage from a paper, a computed score). Each item is written out in
   full inside the line that uses it. If two lines use the same item, each carries a
   copy with the same id, and the copies must be identical.
+- **Source**: where the information comes from, such as a paper, a web page or a database.
+  A paper is cited, not counted as an item. What it says is the item.
+- **Resolution result**: how the terms in another source's claim, or in a passage, were
+  matched to the terms of this claim. It sits next to that claim or passage.
 - **Evidence line**: one judgement that some items bear on the claim, in one
   direction, with some strength. A line carries its items, so it can be read on its own.
 - **Assertion decision**: whether the claim goes into Mondo, who decided, and on which
@@ -87,7 +90,7 @@ graph TD
 - **Origin**: where the claim was copied or cloned from. That is not the same as
   evidence for it.
 
-Rules, policies, agents and information resources are shared, so they are maintained
+Rules, policies, agents, cited documents and information resources are shared, so they are maintained
 once in a **registry**. Each packet still stands on its own: it carries a frozen
 `reference_snapshot` of every registry entry it refers to, as of its version.
 
@@ -110,6 +113,9 @@ and its own allowed kinds of evidence:
 | C008 | `SubsetMembershipStatement` | the term is in the GARD rare subset |
 | C009 | `MetaclassStatement` | the term is a grouping class (candidate) |
 | C010 | `ValueSetMembershipStatement` | the term is an included title of an OMIM record (candidate) |
+
+A disease attribute has one class per relation, such as `GeneticBasisStatement` for a
+causal gene or `DiseaseLocationStatement` for an anatomical site.
 
 A synonym claim cannot use `skos:exactMatch` as its predicate, and a definition cannot
 cite a computed score as evidence. These rules are checked.
@@ -137,9 +143,9 @@ Automated routes can only accept. Anything else goes to a person.
 
 | Axis | Question | Where it lives |
 |---|---|---|
-| **Provenance** | Where did this come from, and who did what? | `origin`, contributions, resolution chains, retrieval metadata |
+| **Provenance** | Where did this come from, and who did what? | `origin`, contributions, resolution results, retrieval sources |
 | **Evidence** | Does it support or dispute the claim, and how strongly? | line direction and strength |
-| **Data quality** | Was the evidence read and linked correctly? | line and step `confidence`, with its basis |
+| **Data quality** | Was the evidence read and linked correctly? | `confidence` on lines and resolution results, with its basis |
 
 "This synonym was copied from OMIM in 2019" is provenance. "OMIM still lists it in the
 2026 release" is evidence. "The OMIM id was matched to the Mondo term with certainty
@@ -185,9 +191,9 @@ are being moved to this model and do not work with it yet.
 ## Where this comes from
 
 SIEVE is a profile of the [SEPIO](https://github.com/sepio-framework/sepio-linkml) core
-information model (Scientific Evidence and Provenance Information Ontology). The core is
-imported unchanged, and every SIEVE class specialises a core class, so a SIEVE packet is
-SEPIO data. The profile was built from Mondo's requirements collection; the
+information model (Scientific Evidence and Provenance Information Ontology). SIEVE
+uses the core classes under their own names, narrowed to what Mondo needs, and adds
+subclasses of them. The profile was built from Mondo's requirements collection; the
 [Requirements Traceability](requirements-traceability.md) page shows which part of the
 model answers which requirement.
 

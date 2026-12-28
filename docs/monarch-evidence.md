@@ -143,8 +143,8 @@ This output validates against `schema/minimal.yaml`.
 ## Relation to the SIEVE profile
 
 The minimal model is currently **not connected** to SIEVE. The SIEVE profile
-(`schema/sieve.yaml`) imports the canonical SEPIO core unchanged and uses its camelCase
-names. `schema/minimal.yaml` is unchanged: snake_case, standalone, and aligned with SEPIO
+(`schema/sieve.yaml`) is composed from the canonical SEPIO core and uses its class
+names. `schema/minimal.yaml` is unchanged: standalone, and aligned with SEPIO
 only through `class_uri` / `slot_uri`. A minimal instance is therefore not a valid SIEVE
 packet, and nothing in `sieve.yaml` refers to `minimal.yaml`.
 
@@ -158,10 +158,10 @@ For orientation, the nearest counterparts in the profile (not a decided mapping)
 | Minimal | SIEVE profile |
 | --- | --- |
 | `EvidencedClaim` | a claim-type statement (`SubclassStatement`, `DiseaseAttributeStatement`, ...) with SPO on the statement, inside a versioned `EvidencePacket` |
-| `EvidenceLine` | `SieveEvidenceLine`, which also requires the `InterpretationActivity` that produced it |
+| `EvidenceLine` | `EvidenceLine`, which also requires the `EvidenceInterpretationActivity` that produced it |
 | `TextSpan`, inlined in the line | `TextPassage`, nested in the line, with its id and its extraction provenance |
-| `Document`, inlined via `reported_in` | `Publication`, nested under `TextPassage.reported_in` |
-| `Direction` (`SUPPORTS` / `REFUTES` / `NEUTRAL`) | `Direction` (`supports` / `disputes`; no neutral) |
+| `Document`, inlined via `reported_in` | `Document` with a subtype, nested under `TextPassage.reported_in` |
+| `Direction` (`SUPPORTS` / `REFUTES` / `NEUTRAL`) | `EvidenceLineDirectionEnum` (`supports` / `disputes`; no neutral) |
 | `Strength` | `strength_of_evidence_provided` (band) and `score_of_evidence_provided` (0-1) |
 | `evidence_source` (ECO branch) | no direct slot; the nearest is the item's `generation_context` |
 

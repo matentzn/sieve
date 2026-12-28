@@ -107,10 +107,31 @@ def test_competing_claim_line(mds):
 
 
 def test_unknown_human_gets_the_default_prior(lecd):
-    act = lecd["statement"]["has_evidence_lines"][2]["contributions"][0]
-    act.update(contributor="sieve:agent/unknown-human", method_type="EXPERT_JUDGEMENT")
+    act = lecd["statement"]["has_evidence_lines"][2]["interpretation_activities"][0]
+    act.update(performed_by=["sieve:agent/unknown-human"], method_type="EXPERT_JUDGEMENT")
     lecd["reference_snapshot"]["agents"].append(
-        {"id": "sieve:agent/unknown-human", "type": "SieveAgent", "subtype": "person", "identity_known": False}
+        {"id": "sieve:agent/unknown-human", "type": "Agent", "subtype": "person", "identity_known": False}
     )
     synthesis = _line(score_packet(lecd), "sieve:el/lecd-synthesis")
     assert synthesis.q == pytest.approx(0.5)  # rule.default_quality
+
+
+def test_cited_document_is_rated_by_its_resource(lecd):
+    """A line that only cites a document takes the quality of the resource that holds it."""
+    line = lecd["statement"]["has_evidence_lines"][0]
+    del line["has_evidence_items"]
+    line["evidence_item_sources"] = ["PMID:1"]
+    lecd["reference_snapshot"]["documents"] = [
+        {"id": "PMID:1", "type": "Document", "record_metadata": {"record_resource": "infores:orphanet"}}
+    ]
+    orphanet = next(r for r in lecd["reference_snapshot"]["resources"] if r["id"] == "infores:orphanet")
+    rating = {"assessment_type": "source_quality", "assessment_score": 0.33, "valid_from": "2020-01-01"}
+    orphanet["assessments"] = [rating]
+    assert _line(score_packet(lecd), "sieve:el/lecd-concordance").q == pytest.approx(0.33)
+
+
+def test_rating_for_other_claim_types_does_not_apply(lecd):
+    for resource in lecd["reference_snapshot"]["resources"]:
+        for assessment in resource.get("assessments", []):
+            assessment["assessment_scope"] = ["MappingStatement"]
+    assert _line(score_packet(lecd), "sieve:el/lecd-concordance").q == pytest.approx(0.5)

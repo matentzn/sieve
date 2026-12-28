@@ -16,14 +16,15 @@ Everything hangs off one container per claim, the versioned **`EvidencePacket`**
 - **A statement**: the claim, as one of ten claim types (`SubclassStatement`,
   `MappingStatement`, `SynonymStatement`, ...). Subject, predicate and object sit on
   the statement; `negated: true` makes a negative claim.
-- **Evidence items**: the information used as evidence (`ExternalRecord`,
-  prior claims (claim-type statements), `TextPassage`, `Publication`, `WebPage`,
-  `GuidelineDocument`, `ComputationalScore`), written out in full inside the lines
-  that use them. A shared item is copied under the same id.
-- **Evidence lines**: each `SieveEvidenceLine` is one judgement that some items
-  support or dispute the claim, with a strength in [0, 1] and the
-  `InterpretationActivity` that produced it.
-- **Assertion decisions**: each `AssertionDecision` records whether the claim was
+- **Evidence items**: the information used as evidence (`DataRecord`, prior claims
+  (claim-type statements), `TextPassage`, `ComputationalScoreDataItem`), written out in
+  full inside the lines that use them. A shared item is copied under the same id.
+- **Sources**: the documents, datasets and resources the information comes from, cited by
+  id.
+- **Evidence lines**: each `EvidenceLine` is one judgement that some items support or
+  dispute the claim, with a strength in [0, 1] and the
+  `EvidenceInterpretationActivity` that produced it.
+- **Assertion decisions**: each `AssertionDecisionActivity` records whether the claim was
   accepted, rejected, kept as controversial or deferred, by whom, by which route, and
   on which packet version and inclusion score.
 
@@ -47,7 +48,7 @@ uv sync --group dev
 # Validate a packet against the profile
 uv run linkml-validate -s schema/sieve.yaml -C EvidencePacket my_packet.yaml
 
-# Regenerate the Pydantic model and the traceability page after schema edits
+# Regenerate the schema, the Pydantic model and the traceability page after schema edits
 just gen-pydantic
 just gen-traceability
 
@@ -57,8 +58,6 @@ uv run pytest tests/test_profile_schema.py tests/test_profile_examples.py \
 ```
 
 linkml-validate needs dates quoted in YAML (see [Data Model](data-model.md#validation)).
-The fixtures in `tests/data/profile/valid/` leave dates unquoted, so the CLI rejects
-them as they are; the tests load them with dates kept as strings.
 
 !!! note "No application layer yet"
     The pre-profile review app, DuckDB store, ingest, RDF export, scoring and `sieve`

@@ -11,8 +11,6 @@ DATA = Path(__file__).parent / "data"
 
 
 def _schema():
-    # merge_imports resolves the sepio_classes import relative to the schema
-    # dir; passing the schema path directly resolves imports against CWD.
     sv = SchemaView(str(SIEVE))
     sv.merge_imports()
     return sv.schema

@@ -10,58 +10,77 @@ version: "2026-11-03"
 statement:
   id: sieve:st/MONDO_0018881-syn-MDS
   type: SynonymStatement
-  subject: MONDO:0018881
+  subject: {code: MONDO:0018881}
   predicate: {code: oboInOwl:hasExactSynonym}
   object: MDS
   review_state: PENDING_REVIEW
   proposing_channel: SOURCE_INGEST
   has_evidence_lines:
     - id: sieve:el/mds-ncit
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/ncit-c3247-mds
           type: SynonymStatement
-          subject: NCIT:C3247
+          subject: {code: NCIT:C3247}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: MDS
           reported_in:
             - id: NCIT:C3247
-              type: ExternalRecord
-              resource: infores:ncit
-              record_metadata: {retrieved_from: infores:ncit, retrieval_date: "2026-11-01"}
-          resource: infores:ncit
+              type: DataRecord
+              maintained_in: infores:ncit
+              record_metadata:
+                record_retrieval_sources:
+                  - id: NCIT:C3247@infores:ncit
+                    source_resource: infores:ncit
+                    retrieval_date: "2026-11-01"
       direction_of_evidence_provided: supports
       score_of_evidence_provided: 0.8
       computed_by_rule: sieve:rule/synonym-v1.1
       independence_cluster: infores:ncit
-      contributions:
-        - {id: sieve:act/mds-ncit, type: InterpretationActivity, contributor: sieve:agent/concordance-pipeline, date: "2026-11-03", method_type: RULE_BASED_STRENGTH, specified_by: [sieve:method/concordance-workflow], read_coverage: STRUCTURED_RECORD}
+      interpretation_activities:
+        - id: sieve:act/mds-ncit
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
+          date: "2026-11-03"
+          method_type: RULE_BASED_STRENGTH
+          specified_by: [sieve:method/concordance-workflow]
+          read_coverage: STRUCTURED_RECORD
     - id: sieve:el/mds-omim
-      type: SieveEvidenceLine
+      type: EvidenceLine
       has_evidence_items:
         - id: sieve:ca/omim-614286-mds
           type: SynonymStatement
-          subject: OMIM:614286
+          subject: {code: OMIM:614286}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: MDS
           reported_in:
             - id: OMIM:614286
-              type: ExternalRecord
-              resource: infores:omim
-              record_metadata: {retrieved_from: infores:omim, source_release: sieve:release/omim-2026-10-01, retrieval_date: "2026-11-01"}
-          resource: infores:omim
+              type: DataRecord
+              maintained_in: infores:omim
+              record_metadata:
+                record_retrieval_sources:
+                  - id: OMIM:614286@infores:omim
+                    source_resource: infores:omim
+                    source_dataset: sieve:release/omim-2026-10-01
+                    retrieval_date: "2026-11-01"
       direction_of_evidence_provided: supports
       score_of_evidence_provided: 0.8
       computed_by_rule: sieve:rule/synonym-v1.1
       independence_cluster: infores:omim
-      contributions:
-        - {id: sieve:act/mds-omim, type: InterpretationActivity, contributor: sieve:agent/concordance-pipeline, date: "2026-11-03", method_type: RULE_BASED_STRENGTH, specified_by: [sieve:method/concordance-workflow], read_coverage: STRUCTURED_RECORD}
-    - id: sieve:el/mds-competing                # D-069: one line for all live competitors
-      type: SieveEvidenceLine
+      interpretation_activities:
+        - id: sieve:act/mds-omim
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
+          date: "2026-11-03"
+          method_type: RULE_BASED_STRENGTH
+          specified_by: [sieve:method/concordance-workflow]
+          read_coverage: STRUCTURED_RECORD
+    - id: sieve:el/mds-competing  # D-069: one line for all live competitors
+      type: EvidenceLine
       has_evidence_items:
-        - id: sieve:cc/mds-mtdna-depletion     # the same name on another disease; its role is set by the line
+        - id: sieve:cc/mds-mtdna-depletion  # the same name on another disease; its role is set by the line
           type: SynonymStatement
-          subject: MONDO:0018158
+          subject: {code: MONDO:0018158}
           predicate: {code: oboInOwl:hasExactSynonym}
           object: MDS
           own_log_odds: 1.4
@@ -69,70 +88,74 @@ statement:
           log_odds_source_packet: "sieve:pkt/MONDO_0018158-syn-MDS@2026-11-03"
       direction_of_evidence_provided: disputes
       description: The same name is claimed as exact synonym of another disease.
-      contributions:
-        - {id: sieve:act/mds-competing, type: InterpretationActivity, contributor: sieve:agent/concordance-pipeline, date: "2026-11-03", method_type: COMPETING_CLAIM, specified_by: [sieve:method/concordance-workflow]}
+      interpretation_activities:
+        - id: sieve:act/mds-competing
+          type: EvidenceInterpretationActivity
+          performed_by: [sieve:agent/concordance-pipeline]
+          date: "2026-11-03"
+          method_type: COMPETING_CLAIM
+          specified_by: [sieve:method/concordance-workflow]
 # Frozen copy of every registry entry this packet references (self-contained packet, D-051).
 reference_snapshot:
   id: sieve:pkt/MONDO_0018881-syn-MDS#references
   type: SieveRegistry
   version: '2026-11-03'
   resources:
-  - id: infores:ncit
-    type: InformationResource
-    label: NCI Thesaurus
-    curie_prefixes:
-    - NCIT
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.8
-      category: high
-      valid_from: '2026-01-01'
-  - id: infores:omim
-    type: InformationResource
-    label: OMIM
-    curie_prefixes:
-    - OMIM
-    default_role: PRIMARY
-    quality_ratings:
-    - level: 0.9
-      category: high
-      valid_from: '2026-01-01'
-  releases:
-  - id: sieve:release/omim-2026-10-01
-    type: SourceRelease
-    of_resource: infores:omim
-    version: '2026-10-01'
-    release_date: '2026-10-01'
+    - id: infores:ncit
+      type: InformationResource
+      resource_id: infores:ncit
+      label: NCI Thesaurus
+      curie_prefixes: [NCIT]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.8
+          valid_from: '2026-01-01'
+    - id: infores:omim
+      type: InformationResource
+      resource_id: infores:omim
+      label: OMIM
+      curie_prefixes: [OMIM]
+      default_role: primary source
+      assessments:
+        - assessment_type: source_quality
+          assessment_outcome: high
+          assessment_score: 0.9
+          valid_from: '2026-01-01'
+  datasets:
+    - id: sieve:release/omim-2026-10-01
+      type: DataSet
+      of_resource: infores:omim
+      version: '2026-10-01'
+      release_date: '2026-10-01'
   agents:
-  - id: sieve:agent/concordance-pipeline
-    type: SieveAgent
-    subtype: software
-    name: SPO concordance pipeline
-    software_version: 1.4.0
+    - id: sieve:agent/concordance-pipeline
+      type: Agent
+      subtype: software agent
+      name: SPO concordance pipeline
+      software_version: 1.4.0
   methods:
-  - id: sieve:method/concordance-workflow
-    type: SieveMethod
-    version: '1.4'
+    - id: sieve:method/concordance-workflow
+      type: Method
+      version: '1.4'
   aggregation_rules:
-  - id: sieve:rule/synonym-v1.1
-    type: AggregationRule
-    version: '1.1'
-    claim_type: SynonymStatement
-    strength_bands:
-    - strong >= 0.8
-    - moderate >= 0.4
-    - weak < 0.4
-    confidence_floor: 0.3
-    scaling_factor: 2.0
-    default_quality: 0.5
-    stacked_lines: CAP_AND_ADD
-    claim_priors:
-    - channel: SOURCE_INGEST
-      log_odds: 0.5
-    - channel: CURATOR
-      log_odds: 1.0
-    - channel: AI_AGENT
-      log_odds: -0.5
-    exclusive: true
-    exclusivity_rule: An exact synonym belongs to one live term per branch (human / non-human); ABBREVIATION-typed
-      synonyms are exempt.
+    - id: sieve:rule/synonym-v1.1
+      type: AggregationRuleMethod
+      version: '1.1'
+      claim_type: SynonymStatement
+      strength_bands:
+        - {label: strong, minimum_score: 0.8}
+        - {label: moderate, minimum_score: 0.4, maximum_score: 0.8}
+        - {label: weak, maximum_score: 0.4}
+      confidence_floor: 0.3
+      scaling_factor: 2.0
+      default_quality: 0.5
+      stacked_lines: CAP_AND_ADD
+      claim_priors:
+        - {channel: SOURCE_INGEST, log_odds: 0.5}
+        - {channel: CURATOR, log_odds: 1.0}
+        - {channel: AI_AGENT, log_odds: -0.5}
+      exclusive: true
+      exclusivity_rule: An exact synonym belongs to one live term per branch (human / non-human); 
+        ABBREVIATION-typed synonyms are exempt.
