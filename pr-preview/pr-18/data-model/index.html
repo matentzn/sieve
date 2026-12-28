@@ -1,0 +1,1525 @@
+
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="Scientific Evidence Evaluation &amp; Verification Environment" name="description"/>
+<link href="https://matentzn.github.io/sieve/data-model/" rel="canonical"/>
+<link href="../monarch-evidence/" rel="prev"/>
+<link href="../architecture/" rel="next"/>
+<link href="../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.7.0" name="generator"/>
+<title>Data Model - SIEVE</title>
+<link href="../assets/stylesheets/main.618322db.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<link href="../css/ansi-colours.css" rel="stylesheet"/>
+<link href="../css/jupyter-cells.css" rel="stylesheet"/>
+<link href="../css/pandas-dataframe.css" rel="stylesheet"/>
+<script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+</head>
+<body dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#data-model">
+          Skip to content
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header md-header--shadow" data-md-component="header">
+<nav aria-label="Header" class="md-header__inner md-grid">
+<a aria-label="SIEVE" class="md-header__button md-logo" data-md-component="logo" href=".." title="SIEVE">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            SIEVE
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+            
+              Data Model
+            
+          </span>
+</div>
+</div>
+</div>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="Search" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="Search" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="Search" class="md-search__options">
+<button aria-label="Clear" class="md-search__icon md-icon" tabindex="-1" title="Clear" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            Initializing search
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a class="md-source" data-md-component="source" href="https://github.com/matentzn/sieve" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+</div>
+<div class="md-source__repository">
+    matentzn/sieve
+  </div>
+</a>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Navigation" class="md-nav md-nav--primary md-nav--integrated" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="SIEVE" class="md-nav__button md-logo" data-md-component="logo" href=".." title="SIEVE">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    SIEVE
+  </label>
+<div class="md-nav__source">
+<a class="md-source" data-md-component="source" href="https://github.com/matentzn/sieve" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+</div>
+<div class="md-source__repository">
+    matentzn/sieve
+  </div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="..">
+<span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../primer/">
+<span class="md-ellipsis">
+    
+  
+    Primer
+  
+
+    
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../monarch-evidence/">
+<span class="md-ellipsis">
+    
+  
+    Minimal Evidence Model
+  
+
+    
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+<span class="md-ellipsis">
+    
+  
+    Model Reference
+  
+
+    
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_4_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Reference
+  
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+    
+  
+    Data Model
+  
+
+    
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a class="md-nav__link md-nav__link--active" href="./">
+<span class="md-ellipsis">
+    
+  
+    Data Model
+  
+
+    
+  </span>
+</a>
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#the-shape-of-the-data">
+<span class="md-ellipsis">
+      
+        The shape of the data
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#sepio-design-modules">
+<span class="md-ellipsis">
+      
+        SEPIO design modules
+      
+    </span>
+</a>
+<nav aria-label="SEPIO design modules" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#statement">
+<span class="md-ellipsis">
+      
+        Statement
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#evidence-items">
+<span class="md-ellipsis">
+      
+        Evidence items
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#resolution-results">
+<span class="md-ellipsis">
+      
+        Resolution results
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#sources">
+<span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#evidence-lines">
+<span class="md-ellipsis">
+      
+        Evidence lines
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#provenance">
+<span class="md-ellipsis">
+      
+        Provenance
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#record-metadata">
+<span class="md-ellipsis">
+      
+        Record metadata
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#assessments">
+<span class="md-ellipsis">
+      
+        Assessments
+      
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#two-levels-of-judgement">
+<span class="md-ellipsis">
+      
+        Two levels of judgement
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#three-axes-provenance-evidence-data-quality">
+<span class="md-ellipsis">
+      
+        Three axes: provenance, evidence, data quality
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#the-inclusion-score">
+<span class="md-ellipsis">
+      
+        The inclusion score
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#validation">
+<span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#a-complete-example">
+<span class="md-ellipsis">
+      
+        A complete example
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#coming-from-the-model-before-2026-12-26">
+<span class="md-ellipsis">
+      
+        Coming from the model before 2026-12-26
+      
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#coming-from-the-pre-profile-model">
+<span class="md-ellipsis">
+      
+        Coming from the pre-profile model
+      
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../architecture/">
+<span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../elements/index.md">
+<span class="md-ellipsis">
+    
+  
+    Schema Reference
+  
+
+    
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../requirements-traceability/">
+<span class="md-ellipsis">
+    
+  
+    Requirements Traceability
+  
+
+    
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_5" type="checkbox"/>
+<label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+<span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_5_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_5">
+<span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../workflows/">
+<span class="md-ellipsis">
+    
+  
+    Workflows
+  
+
+    
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_6" type="checkbox"/>
+<label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+<span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_6_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_6">
+<span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../api/">
+<span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../ai-integration/">
+<span class="md-ellipsis">
+    
+  
+    AI Integration
+  
+
+    
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset">
+<h1 id="data-model">Data Model<a class="headerlink" href="#data-model" title="Permanent link">¶</a></h1>
+<p>This is the reference for the SIEVE evidence model. For the concepts in plain
+terms, read the <a href="../primer/">Primer</a> first.</p>
+<p>SIEVE is a <strong>profile of the SEPIO core information model</strong>. Three LinkML files:</p>
+<ul>
+<li><code>schema/sepio_core.yaml</code>: the canonical SEPIO core, a byte-identical copy of
+  <code>sepio_classes.yaml</code> from
+  <a href="https://github.com/sepio-framework/sepio-linkml">sepio-linkml</a> (commit <code>3206964</code>).
+  <code>tests/test_profile_schema.py</code> pins its checksum.</li>
+<li><code>schema/sieve_profile.yaml</code>: what SIEVE omits, refines and adds. This is the file to edit.</li>
+<li><code>schema/sieve.yaml</code>: the schema itself (<code>id: https://w3id.org/sieve</code>), composed from
+  the two with <code>just gen-schema</code>. It is self-contained: it includes the core classes
+  SIEVE uses, with their core definitions.</li>
+</ul>
+<p>SIEVE uses the core class names. A core class that SIEVE constrains keeps its name
+(<code>Statement</code>, <code>EvidenceLine</code>, <code>DataRecord</code>); a class SIEVE adds specialises a core class
+and has its own name. Every class has annotations that say how it relates to the core
+and how central it is:</p>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sepio_derivation_type</code> on a class</td>
+<td><code>reused</code> (unchanged), <code>refined</code> (same class, narrowed or extended), <code>specialized</code> (a SIEVE subclass)</td>
+</tr>
+<tr>
+<td><code>sepio_derivation_type</code> on a slot</td>
+<td><code>refined</code>, <code>extension</code> (a slot SIEVE adds), <code>deviation</code> (does not conform to the core; <code>deviation_reason</code> says why)</td>
+</tr>
+<tr>
+<td><code>sepio_omitted_slots</code></td>
+<td>optional core slots SIEVE leaves out</td>
+</tr>
+<tr>
+<td><code>tier</code></td>
+<td><code>foundation</code> (claims, evidence, provenance, resolution) or <code>peripheral</code> (scoring rules, policies, sign-off, packaging)</td>
+</tr>
+</tbody>
+</table>
+<p>Inherited slots keep or narrow their core range. There are two deviations: <code>Statement.object</code>
+may be a literal, and an <code>EvidenceLine</code> can itself be an evidence item.</p>
+<p>Slots are snake_case and classes CamelCase, as in the core. The profile was built from the Mondo requirements
+collection: each class, slot and enum value that realises a requirement carries the
+requirement ID in <code>annotations.requirements</code>, and the decision-log IDs behind it in
+<code>annotations.decisions</code>. The requirement-by-requirement mapping is on the
+<a href="../requirements-traceability/">Requirements Traceability</a> page, generated from those
+annotations.</p>
+<div class="admonition note">
+<p class="admonition-title">Generated reference</p>
+<p>Every class, slot and enum has a generated page under the
+<a href="elements/index.md">Schema Reference</a>. This page is the guided tour.</p>
+</div>
+<h2 id="the-shape-of-the-data">The shape of the data<a class="headerlink" href="#the-shape-of-the-data" title="Permanent link">¶</a></h2>
+<ul>
+<li><strong>One <code>EvidencePacket</code> per claim.</strong> A packet (is_a <code>DataSet</code>) holds one claim-type
+  statement, a required <code>version</code> and a frozen <code>reference_snapshot</code>. A change to its
+  lines, items or score makes a new version (<code>previous_version</code> points back). Packets
+  are never deleted: a rejected claim stays on record with its evidence and decisions.</li>
+<li><strong>Evidence is nested.</strong> Evidence lines sit under <code>statement.has_evidence_lines</code>,
+  and each line carries its items in full in <code>has_evidence_items</code>. A prior claim or a
+  passage carries the record or document it is reported in under <code>reported_in</code>; an
+  origin event carries its <code>source_item</code>; direct evidence (<code>has_evidence</code>) is nested
+  too. A higher-order line carries full copies of the lines it reads.</li>
+<li><strong>Copies keep their id.</strong> An item used in several places is copied into each, under
+  the same id, so a reader or the scorer can tell "the same passage again" from "a
+  different passage". Copies with the same id must be identical (<code>COPY_DIVERGENCE</code>).
+  A few links stay ids, because nesting would be circular or duplicate a copy that is
+  already there: <code>supersedes</code>, <code>LineStatusChangeActivity.replacement_line</code>,
+  <code>TextPassage.derived_from</code>, <code>ClaimResolutionResult.focus</code> and
+  <code>AssertionDecisionActivity.evidence_line</code>. They must resolve
+  to an item or line in the packet (<code>DANGLING_REFERENCE</code>).</li>
+<li><strong>Shared reference data is maintained in a <code>SieveRegistry</code>.</strong> Information resources,
+  datasets (source releases, mapping sets), cited documents, agents, methods, aggregation rules, decision policies and batch
+  sign-offs are maintained once there.</li>
+<li><strong>A packet is self-contained.</strong> Its required <code>reference_snapshot</code> (a <code>SieveRegistry</code>) holds a
+  frozen copy, as of the packet version, of every registry entry the packet references.
+  Every reference must resolve inside the packet (<code>UNRESOLVED_REFERENCE</code> in
+  <code>sieve.profile_checks</code>), so revising the registry never changes how an existing packet
+  version reads (D-049, D-051, D-060).</li>
+<li><strong>Released artefacts</strong> are <code>EvidencePacketCollection</code>s. Encoding provenance (which
+  pipeline serialised the dump, with which export rules) is recorded there, never
+  per claim.</li>
+<li>Every entity carries <code>id</code> and <code>type</code>. <code>type</code> is the type designator, so a loader or
+  validator knows which claim type, item class or activity it is looking at.</li>
+</ul>
+<div class="mermaid">flowchart TD
+    P["EvidencePacket<br/>id, version"] --&gt; S["Statement (one claim type)<br/>subject, predicate, object, negated"]
+    S --&gt; L["EvidenceLine<br/>direction, strength, score"]
+    L --&gt; IA["EvidenceInterpretationActivity<br/>who, when, how"]
+    S --&gt; D["AssertionDecisionActivity<br/>outcome, route, S, packet version"]
+    S --&gt; O["OriginActivity<br/>copied / cloned / inspired by"]
+    L --&gt; I["evidence items, nested<br/>prior claims, records, passages,<br/>scores, lines, resolution results"]
+    I --&gt; RI["record or document<br/>nested under reported_in"]
+    O --&gt; I
+    P --&gt; R[("reference_snapshot<br/>resources, datasets, documents, agents,<br/>methods, rules, policies, batches")]
+    L -. "computed_by_rule (id)" .-&gt; R
+    L -. "evidence_item_sources (ids)" .-&gt; R
+    D -. "policy, batch, aggregation_rule (ids)" .-&gt; R
+</div>
+<h2 id="sepio-design-modules">SEPIO design modules<a class="headerlink" href="#sepio-design-modules" title="Permanent link">¶</a></h2>
+<p>The core names no modules, so the profile groups its classes into six, following the
+core's class groups. Each requirement is assigned to one module in
+<code>requirements/traceability.yaml</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>SEPIO core classes</th>
+<th>SIEVE classes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>statement</code></td>
+<td>Statement</td>
+<td>the claim types</td>
+</tr>
+<tr>
+<td><code>evidence-item</code></td>
+<td>EvidenceItem, TextPassage, DataRecord, DataItem, DataSource, Document, DataSet, InformationResource</td>
+<td><code>ComputationalScoreDataItem</code>, <code>EvidencePacket</code></td>
+</tr>
+<tr>
+<td><code>evidence-line</code></td>
+<td>EvidenceLine</td>
+<td><code>LineStatusChangeActivity</code></td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>Activity, Contribution, Agent, Method, StudyResult</td>
+<td><code>EvidenceInterpretationActivity</code>, <code>AssertionDecisionActivity</code>, <code>OriginActivity</code>, <code>BatchSignOffActivity</code>, <code>AggregationRuleMethod</code>, <code>DecisionPolicyMethod</code>, <code>ClaimResolutionResult</code>, <code>ConceptResolutionResult</code>, <code>ResolutionStepResult</code></td>
+</tr>
+<tr>
+<td><code>record-metadata</code></td>
+<td>RecordMetadata, RetrievalSource</td>
+<td><code>EvidencePacketCollection</code></td>
+</tr>
+<tr>
+<td><code>utility</code></td>
+<td>Coding, Assessment, TextLocation, Extension</td>
+<td>predicate codings, <code>AppliedRule</code>, <code>ClaimPrior</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="statement">Statement<a class="headerlink" href="#statement" title="Permanent link">¶</a></h3>
+<p><code>Statement</code> (abstract) is a claim as an identified, reified statement. Subject,
+predicate and object sit directly on the statement. There are no <code>Proposition</code> objects:
+the core <code>proposition</code> slot is left out, and concordance and dispute are matched on
+subject, predicate, object and <code>negated</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Range</th>
+<th>Req</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subject</code></td>
+<td>Coding</td>
+<td>Yes</td>
+<td>The Mondo term the claim is about.</td>
+</tr>
+<tr>
+<td><code>predicate</code></td>
+<td>Coding</td>
+<td>Yes</td>
+<td>The relation. Each claim type has its own value set.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>Coding, or string</td>
+<td>Yes</td>
+<td>A Coding for a concept. A literal only for definition and synonym text and for <code>owl:deprecated</code> (<code>"true"</code>).</td>
+</tr>
+<tr>
+<td><code>negated</code></td>
+<td>boolean</td>
+<td>No</td>
+<td>The claim is that subject-predicate-object does <strong>not</strong> hold. Default false.</td>
+</tr>
+<tr>
+<td><code>statement_text</code></td>
+<td>string</td>
+<td>No</td>
+<td>Human-readable rendering of the claim.</td>
+</tr>
+<tr>
+<td><code>review_state</code></td>
+<td>ReviewStateEnum</td>
+<td>own claim</td>
+<td><code>NOT_VERIFIED</code>, <code>PENDING_REVIEW</code>, <code>VERIFIED</code>. Workflow state, distinct from the decision outcome.</td>
+</tr>
+<tr>
+<td><code>proposing_channel</code></td>
+<td>ProposingChannelEnum</td>
+<td>No</td>
+<td>Who proposed the claim (curator, source ingest, lexical pipeline, AI agent, ...). Selects the claim prior.</td>
+</tr>
+<tr>
+<td><code>has_evidence_lines</code></td>
+<td>EvidenceLine[]</td>
+<td>No</td>
+<td>The evidence lines, inlined.</td>
+</tr>
+<tr>
+<td><code>has_evidence</code></td>
+<td>evidence items, nested</td>
+<td>No</td>
+<td>Direct claim-to-item links with no interpretation.</td>
+</tr>
+<tr>
+<td><code>evidence_sources</code></td>
+<td>DataSource ids</td>
+<td>No</td>
+<td>Source-level attribution without a record id (e.g. MONDO:DOID).</td>
+</tr>
+<tr>
+<td><code>origin</code></td>
+<td>OriginActivity[]</td>
+<td>No</td>
+<td>Where the claim was copied, cloned or adapted from.</td>
+</tr>
+<tr>
+<td><code>assertion_decisions</code></td>
+<td>AssertionDecisionActivity[]</td>
+<td>No</td>
+<td>Decision history, oldest first.</td>
+</tr>
+<tr>
+<td><code>contributions</code></td>
+<td>Contribution[]</td>
+<td>No</td>
+<td>Non-asserting roles: provider, stakeholder, endorser.</td>
+</tr>
+<tr>
+<td><code>inclusion_score</code></td>
+<td>float, [-1, 1]</td>
+<td>No</td>
+<td>The current inclusion score S. The core <code>score</code> is a magnitude in the stated direction; S is signed, so it has its own slot.</td>
+</tr>
+<tr>
+<td><code>strength</code></td>
+<td>string</td>
+<td>No</td>
+<td>The band of S, as declared by the rule that computed it.</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>DirectionEnum</td>
+<td>No</td>
+<td>The sign of S: <code>supports</code>, <code>disputes</code>, or <code>neutral</code> at 0.</td>
+</tr>
+</tbody>
+</table>
+<p>Each concrete subclass is one claim type. Its <code>predicate</code> is a Coding whose <code>code</code> comes
+from the claim type's value set, so the schema itself rejects any other predicate. Two
+annotations hold the claim-evidence matrix: <code>permitted_evidence</code> (item classes) and
+<code>permitted_sources</code> (kinds of document a line may cite).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Class</th>
+<th>Predicates</th>
+<th>Permitted items</th>
+<th>Permitted documents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C001</td>
+<td><code>TermExistenceStatement</code></td>
+<td><code>rdf:type</code>, <code>owl:deprecated</code>, <code>IAO:0100001</code>, <code>oboInOwl:consider</code></td>
+<td>record, prior claim</td>
+<td>publication, guideline</td>
+</tr>
+<tr>
+<td>C002</td>
+<td><code>DefinitionStatement</code></td>
+<td><code>IAO:0000115</code></td>
+<td>none</td>
+<td>publication, web page</td>
+</tr>
+<tr>
+<td>C003</td>
+<td><code>SynonymStatement</code></td>
+<td><code>oboInOwl:has{Exact,Related,Narrow,Broad}Synonym</code></td>
+<td>record, prior claim, passage, computed score</td>
+<td>publication, web page</td>
+</tr>
+<tr>
+<td>C004</td>
+<td><code>SubclassStatement</code></td>
+<td><code>rdfs:subClassOf</code></td>
+<td>record, prior claim, passage</td>
+<td>publication, web page, guideline</td>
+</tr>
+<tr>
+<td>C005</td>
+<td><code>NegativeSubclassStatement</code></td>
+<td>as C004, with <code>negated: true</code></td>
+<td>record, prior claim</td>
+<td>publication</td>
+</tr>
+<tr>
+<td>C006</td>
+<td><code>MappingStatement</code></td>
+<td><code>skos:exactMatch</code>, <code>broadMatch</code>, <code>narrowMatch</code>, <code>relatedMatch</code></td>
+<td>record, prior claim, computed score</td>
+<td>none</td>
+</tr>
+<tr>
+<td>C007</td>
+<td><code>DiseaseAttributeStatement</code> (abstract, see below)</td>
+<td>one per subclass</td>
+<td>record, prior claim, passage</td>
+<td>publication, web page, guideline</td>
+</tr>
+<tr>
+<td>C008</td>
+<td><code>SubsetMembershipStatement</code></td>
+<td><code>oboInOwl:inSubset</code></td>
+<td>record, prior claim</td>
+<td>none</td>
+</tr>
+<tr>
+<td>C009</td>
+<td><code>MetaclassStatement</code> (candidate)</td>
+<td><code>sieve:isKindOfClass</code>; object from <code>DiseaseKindEnum</code></td>
+<td>record, prior claim</td>
+<td>none</td>
+</tr>
+<tr>
+<td>C010</td>
+<td><code>ValueSetMembershipStatement</code> (candidate)</td>
+<td><code>sieve:memberOfRecordScope</code></td>
+<td>record, prior claim</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>C007 has one class per relation. <code>object_prefixes</code> lists the namespaces Mondo uses for the
+object; another one on the packet's own claim is a WARNING.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Predicate</th>
+<th>Object namespaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GeneticBasisStatement</code></td>
+<td><code>RO:0004003</code></td>
+<td>HGNC, NCBIGene</td>
+</tr>
+<tr>
+<td><code>DiseaseCharacteristicStatement</code></td>
+<td><code>RO:0000053</code></td>
+<td>MONDO, HP, PATO, SO, NCIT</td>
+</tr>
+<tr>
+<td><code>DiseaseFeatureStatement</code></td>
+<td><code>RO:0004029</code></td>
+<td>HP, MONDO, NCIT</td>
+</tr>
+<tr>
+<td><code>DiseaseLocationStatement</code></td>
+<td><code>RO:0004026</code></td>
+<td>UBERON, CL, GO</td>
+</tr>
+<tr>
+<td><code>InfectiousAgentStatement</code></td>
+<td><code>RO:0014001</code></td>
+<td>NCBITaxon</td>
+</tr>
+<tr>
+<td><code>DiseaseTaxonStatement</code></td>
+<td><code>RO:0002162</code></td>
+<td>NCBITaxon</td>
+</tr>
+<tr>
+<td><code>PredispositionStatement</code></td>
+<td><code>mondoRel:predisposes_towards</code></td>
+<td>MONDO, HP</td>
+</tr>
+</tbody>
+</table>
+<p>Some claim types add qualifiers: <code>obsolescence_reason</code> and <code>scheduled_obsoletion_date</code>
+on C001; <code>preferred</code>, <code>valid_direction</code> and <code>object_obsolete_in_source_version</code> on C006.
+Logical definitions are not covered: they need a class expression as object. C009 and
+C010 use <code>sieve:</code> placeholder IRIs for their predicates.</p>
+<h3 id="evidence-items">Evidence items<a class="headerlink" href="#evidence-items" title="Permanent link">¶</a></h3>
+<p>An evidence item is the information interpreted as evidence. Whether an item is
+<strong>evidence</strong> (corroboration) or <strong>origin</strong> depends on where it is nested: in an
+evidence line, or in <code>statement.origin</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DataRecord</code></td>
+<td>A record in an external database or terminology (<code>DOID:14250</code>, <code>OMIM:219700</code>), as read from a release. Requires <code>maintained_in</code> (the resource) and <code>record_metadata</code>; <code>obsolete_in_source</code> flags obsolete records.</td>
+</tr>
+<tr>
+<td>any claim type (e.g. <code>SubclassStatement</code>)</td>
+<td>A prior claim a source makes, in its own identifiers (<code>DOID:14250 is_a DOID:630</code>), typed by what it claims, never by its role. <code>reported_in</code> nests the record; <code>own_log_odds</code> is set when a competing-claim line cites it (D-069).</td>
+</tr>
+<tr>
+<td><code>TextPassage</code></td>
+<td>A verbatim passage (<code>text</code>) from a document, nested under <code>reported_in</code>; <code>derived_from</code> names the same document by id. Created in the Mondo ecosystem, so it requires its extraction <code>contributions</code> and a <code>quote_verification</code> assessment.</td>
+</tr>
+<tr>
+<td><code>ComputationalScoreDataItem</code></td>
+<td>A computed score (lexical match, Boomer, AI score): <code>value</code>, the method in <code>specified_by</code>, <code>software_version</code>, <code>parameters</code>.</td>
+</tr>
+<tr>
+<td><code>EvidenceLine</code></td>
+<td>Another line, for a higher-order line.</td>
+</tr>
+<tr>
+<td><code>ClaimResolutionResult</code></td>
+<td>How the claim or passage next to it was mapped to the packet's terms. Not evidence of its own.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="resolution-results">Resolution results<a class="headerlink" href="#resolution-results" title="Permanent link">¶</a></h3>
+<p>A source makes its claim in its own terms. A <code>ClaimResolutionResult</code> in the same line,
+with the claim or passage as its <code>focus</code>, says how those terms map to the packet's:</p>
+<ul>
+<li>one <strong><code>ConceptResolutionResult</code></strong> per resolved element (<code>claim_element</code>: subject,
+  predicate or object), from <code>source_value</code> to <code>resolved_value</code>;</li>
+<li>where that took several steps, one <strong><code>ResolutionStepResult</code></strong> each, numbered, where
+  each step reads the previous step's output. A one-step resolution states its details
+  on the concept result.</li>
+</ul>
+<p>A mention is grounded (<code>GROUNDING</code>, string to id); a source id is normalised
+(<code>NORMALIZATION</code>, id to id). Method, mapping predicate, quality, <code>confidence</code> with its
+basis, and the versioned mapping set (<code>source_data_set</code>) sit on the concept result or
+the step. A reviewer's verdict is a <code>resolution_review</code> assessment. A resolution result
+never enters the score.</p>
+<h3 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">¶</a></h3>
+<p>A <strong><code>Document</code></strong> is a source, not an evidence item. Its <code>subtype</code> says what it is:
+<code>sieve:publication</code>, <code>sieve:web_page</code> (needs <code>urls</code>) or <code>sieve:guideline</code>. A line cites it by id in
+<code>evidence_item_sources</code>; what the document says, if recorded, is a passage or prior
+claim among the line's items. A line may also cite a document alone. Publications sharing a <code>reports_study</code> key
+are not independent. GitHub issues are not documents: they go in an act's <code>context</code>.</p>
+<p>An <strong><code>InformationResource</code></strong> describes a source as a whole. It has a <code>default_role</code>
+(such as <code>primary source</code> or <code>aggregator source</code>), <code>upstream_resources</code> (dependence between sources)
+and dated <code>source_quality</code> assessments. A <strong><code>DataSet</code></strong> is one release of a resource, or
+one version of a mapping set.</p>
+<p><code>generation_context</code> on claims, records and documents gives the study type or curation
+basis (<code>sieve:basis_unknown</code> when the source does not say).</p>
+<h3 id="evidence-lines">Evidence lines<a class="headerlink" href="#evidence-lines" title="Permanent link">¶</a></h3>
+<p>An <code>EvidenceLine</code> is one evidentiary judgement: these items bear on the enclosing claim,
+in this direction, with this strength. Its target is always the enclosing statement, so
+the core <code>target_proposition</code> is left out.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Range</th>
+<th>Req</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>has_evidence_items</code></td>
+<td>evidence items, nested</td>
+<td>No</td>
+<td>Items (or other lines) this line interprets, in full.</td>
+</tr>
+<tr>
+<td><code>evidence_item_sources</code></td>
+<td>DataSource ids</td>
+<td>No</td>
+<td>Documents, resources or datasets the line rests on.</td>
+</tr>
+<tr>
+<td><code>direction_of_evidence_provided</code></td>
+<td>EvidenceLineDirectionEnum</td>
+<td>Yes</td>
+<td><code>supports</code> or <code>disputes</code>. There is no neutral.</td>
+</tr>
+<tr>
+<td><code>strength_of_evidence_provided</code></td>
+<td>string</td>
+<td>No</td>
+<td>Categorical band, from the rule's <code>strength_bands</code>.</td>
+</tr>
+<tr>
+<td><code>score_of_evidence_provided</code></td>
+<td>float, [0, 1]</td>
+<td>No</td>
+<td>Strength on the shared 0-1 scale. Direction is not carried by the sign.</td>
+</tr>
+<tr>
+<td><code>interpretation_activities</code></td>
+<td>EvidenceInterpretationActivity[]</td>
+<td>Yes</td>
+<td>The interpretation act. A collective act is one activity with <code>participants</code>.</td>
+</tr>
+<tr>
+<td><code>computed_by_rule</code></td>
+<td>AggregationRuleMethod id</td>
+<td>No</td>
+<td>Required for rule-based lines (profile check).</td>
+</tr>
+<tr>
+<td><code>confidence</code>, <code>confidence_basis</code></td>
+<td>float [0, 1], ConfidenceBasisEnum</td>
+<td>No</td>
+<td>Data quality. A confidence requires a basis (class rule).</td>
+</tr>
+<tr>
+<td><code>data_quality_flags</code></td>
+<td>DataQualityFlagEnum[]</td>
+<td>No</td>
+<td>Failure flags that gate the line (<code>QUOTE_NOT_FOUND</code>, <code>SUSPECTED_HALLUCINATION</code>, ...).</td>
+</tr>
+<tr>
+<td><code>independence_cluster</code></td>
+<td>string</td>
+<td>No</td>
+<td>Cluster assigned by the rule. Only the strongest line per cluster counts.</td>
+</tr>
+<tr>
+<td><code>validity</code>, <code>status_changes</code>, <code>supersedes</code></td>
+<td>LineValidityEnum, LineStatusChangeActivity[], ids</td>
+<td>No</td>
+<td>Invalidation and supersession history.</td>
+</tr>
+<tr>
+<td><code>date_attached</code>, <code>last_confirmed</code>, <code>last_confirmed_against</code></td>
+<td>date, date, DataSet id</td>
+<td>No</td>
+<td>When the evidence was attached and last confirmed against a release.</td>
+</tr>
+</tbody>
+</table>
+<p>Lines are <strong>immutable</strong>. A misreading is corrected by a new line that <code>supersedes</code> the
+old one. The old line becomes <code>INVALIDATED</code>, stays on record and is excluded from the
+score. A <code>LineStatusChangeActivity</code> records who invalidated, superseded or accepted a line, when
+and why. That is also where a reviewer's verdict on an AI's line goes.</p>
+<h3 id="provenance">Provenance<a class="headerlink" href="#provenance" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Core parent</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Agent</code></td>
+<td>(core)</td>
+<td>A person (ORCID), organisation or group, or software agent. Dated <code>agent_role</code> and <code>agent_trust</code> assessments; <code>software_version</code> and <code>model_name</code> for software; <code>members</code> for panels.</td>
+</tr>
+<tr>
+<td><code>Method</code></td>
+<td>(core)</td>
+<td>A versioned method: guideline, workflow, prompt version, export rule set.</td>
+</tr>
+<tr>
+<td><code>AggregationRuleMethod</code></td>
+<td>Method</td>
+<td>Per claim type: line strengths, <code>strength_bands</code>, <code>confidence_floor</code>. Computes S.</td>
+</tr>
+<tr>
+<td><code>DecisionPolicyMethod</code></td>
+<td>Method</td>
+<td>A human-approved procedure under which an automated system may accept claims: scope, <code>acceptance_threshold</code>, pinned rules. It can only accept.</td>
+</tr>
+<tr>
+<td><code>Contribution</code></td>
+<td>(core)</td>
+<td>One agent's role in a claim or item: who, when, and what as (<code>activity_type</code>: provider, stakeholder, endorser, extractor, ...).</td>
+</tr>
+<tr>
+<td><code>EvidenceInterpretationActivity</code></td>
+<td>Activity</td>
+<td>The act behind a line: <code>performed_by</code>, <code>date</code>, <code>method_type</code>, <code>read_coverage</code>, <code>access_status</code>, and the checks an AI act records (<code>identifier_verified</code>, <code>grounding_checked</code>, <code>sought_disputing_evidence</code>, <code>reasoning_trace</code>).</td>
+</tr>
+<tr>
+<td><code>AssertionDecisionActivity</code></td>
+<td>Activity</td>
+<td>The decision on the claim (see <a href="#two-levels-of-judgement">below</a>).</td>
+</tr>
+<tr>
+<td><code>LineStatusChangeActivity</code></td>
+<td>Activity</td>
+<td>Invalidation, supersession or acceptance of a line.</td>
+</tr>
+<tr>
+<td><code>BatchSignOffActivity</code></td>
+<td>Activity</td>
+<td>A one-off curator approval of a filtered result set: re-runnable <code>filter_query</code>, frozen <code>result_set</code> of <code>packet@version</code>, <code>review_bands</code>.</td>
+</tr>
+<tr>
+<td><code>OriginActivity</code></td>
+<td>Activity</td>
+<td>How the claim entered Mondo: <code>derivation_type</code> (<code>CLONED_FROM</code>, <code>COPIED_FROM</code>, <code>INSPIRED_BY</code>), <code>source_item</code>, <code>source_label</code>, <code>source_release</code>, pipeline and date.</td>
+</tr>
+</tbody>
+</table>
+<p>An act with an outcome of its own is an Activity; a simple who, when and role is a
+Contribution. Both share the <code>CurationContext</code> slots: <code>participants</code>,
+<code>agent_role_at_time</code> / <code>agent_trust_at_time</code> as of the act, <code>context</code> (issue, PR, call),
+<code>run_id</code> and <code>perspective</code>. A decision or interpretation has one performer; a panel is one agent.</p>
+<h3 id="record-metadata">Record metadata<a class="headerlink" href="#record-metadata" title="Permanent link">¶</a></h3>
+<p><code>RecordMetadata.record_retrieval_sources</code> says where and when a concrete record was read.
+Each <code>RetrievalSource</code> has the <code>source_resource</code>, the release (<code>source_dataset</code>), the
+<code>retrieval_date</code>, and in <code>source_records</code> the source's own id and label at the time. A
+<code>DataRecord</code> needs at least one. For a document, <code>record_metadata.record_resource</code> names
+the resource that holds it. <code>EvidencePacketCollection.record_metadata</code> carries
+artefact-level encoding provenance.</p>
+<h3 id="assessments">Assessments<a class="headerlink" href="#assessments" title="Permanent link">¶</a></h3>
+<p>The core <code>Assessment</code> holds every dated or typed judgement about an entity, told apart by
+<code>assessment_type</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>On</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_quality</code></td>
+<td>InformationResource</td>
+<td><code>assessment_score</code> (q in the inclusion score), <code>valid_from</code>, and in <code>assessment_scope</code> the claim types it is for</td>
+</tr>
+<tr>
+<td><code>agent_role</code>, <code>agent_trust</code></td>
+<td>Agent</td>
+<td>role as outcome, trust as score, <code>valid_from</code></td>
+</tr>
+<tr>
+<td><code>quote_verification</code></td>
+<td>TextPassage</td>
+<td><code>VERIFIED</code>, <code>FAILED</code> or <code>NOT_CHECKED</code> as outcome</td>
+</tr>
+<tr>
+<td><code>resolution_review</code></td>
+<td>resolution results and steps</td>
+<td>the reviewer's verdict, assessor and date</td>
+</tr>
+</tbody>
+</table>
+<h2 id="two-levels-of-judgement">Two levels of judgement<a class="headerlink" href="#two-levels-of-judgement" title="Permanent link">¶</a></h2>
+<p>SIEVE keeps two judgements apart:</p>
+<ol>
+<li><strong>Evidence line</strong>: does this item bear on the claim, which way, how strongly? Made
+   by an interpreter (curator, panel, pipeline, AI agent), recorded with its
+   <code>EvidenceInterpretationActivity</code>, immutable once made.</li>
+<li><strong><code>AssertionDecisionActivity</code></strong>: does the claim go into Mondo? Made over all lines, and
+   recorded with what it was given on.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>outcome</code></td>
+<td><code>ACCEPTED</code>, <code>REJECTED</code>, <code>CONTROVERSIAL</code>, <code>DEFERRED</code>.</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td><code>INDIVIDUAL_SIGN_OFF</code>, <code>CONSENSUS_SIGN_OFF</code>, <code>DELEGATED_POLICY</code>, <code>PROVIDER_AUTHORITY</code>, <code>BATCH_SIGN_OFF</code>.</td>
+</tr>
+<tr>
+<td><code>inclusion_score</code>, <code>score_band</code>, <code>aggregation_rule</code></td>
+<td>S at decision time, its band, and the rule version that computed it.</td>
+</tr>
+<tr>
+<td><code>signed_packet_version</code></td>
+<td>The packet version decided on. A later version re-queues the claim.</td>
+</tr>
+<tr>
+<td><code>policy</code>, <code>threshold_passed</code></td>
+<td>For policy routes.</td>
+</tr>
+<tr>
+<td><code>batch</code>, <code>review_depth</code></td>
+<td>For batch sign-offs. A <code>NONE</code>-depth approval adds no evidence.</td>
+</tr>
+<tr>
+<td><code>evidence_line</code></td>
+<td>The expert line this decision contributed, if any.</td>
+</tr>
+<tr>
+<td><code>performed_by</code>, <code>date</code>, <code>rationale</code>, <code>context</code></td>
+<td>Who decided, when, why, where.</td>
+</tr>
+</tbody>
+</table>
+<p>Every claim rests on a human decision, made per claim (sign-off, consensus, batch) or
+per policy. Class rules enforce that automated routes (<code>DELEGATED_POLICY</code>,
+<code>PROVIDER_AUTHORITY</code>) can only accept and must name their policy, and that a batch
+decision names its batch and review depth. Decisions accumulate: claims are
+re-evaluated when rules, policies or evidence change.</p>
+<h2 id="three-axes-provenance-evidence-data-quality">Three axes: provenance, evidence, data quality<a class="headerlink" href="#three-axes-provenance-evidence-data-quality" title="Permanent link">¶</a></h2>
+<p>Three questions are recorded separately, so one cannot stand in for another:</p>
+<ul>
+<li><strong>Provenance</strong>: where did this come from, and who did what? <code>OriginActivity</code>,
+  resolution results, contributions and retrieval sources. "Cloned from OMIM" is
+  origin, not evidence that the term is right.</li>
+<li><strong>Evidence</strong>: does it support or dispute the claim, and how strongly? Line
+  <code>direction_of_evidence_provided</code> and <code>score_of_evidence_provided</code> in [0, 1].</li>
+<li><strong>Data quality</strong>: was the evidence read and linked correctly? <code>confidence</code> on
+  lines and resolution results, with a required <code>confidence_basis</code> (<code>MEASURED</code>,
+  <code>DETERMINISTIC</code>, <code>PRIOR</code>). Confidence gates or discounts a line. It never rewrites
+  the line's strength.</li>
+</ul>
+<h2 id="the-inclusion-score">The inclusion score<a class="headerlink" href="#the-inclusion-score" title="Permanent link">¶</a></h2>
+<p><code>statement.inclusion_score</code> is the <strong>inclusion score S</strong> in [-1, 1]: one number saying whether
+the claim should be in Mondo. The claim type's <code>AggregationRuleMethod</code> computes it (decision
+D-063):</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a>w_i = d_i * s_i * q_i * c_i     direction (+1/-1), strength, source prior, confidence
+<a href="#__codelineno-0-2" id="__codelineno-0-2" name="__codelineno-0-2"></a>one line per independence cluster (the strongest)
+<a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a>L   = L0 + k * sum(w_i)          L0 = claim prior (claim type + proposing channel)
+<a href="#__codelineno-0-4" id="__codelineno-0-4" name="__codelineno-0-4"></a>S   = tanh(L / 2)                = 2 * P(true) - 1
+</code></pre></div>
+<p>Lines whose confidence is below the rule's <code>confidence_floor</code> are excluded. Above it,
+confidence discounts the line, so a misread contributes nothing rather than negative
+evidence. <code>statement.strength</code> is the band of S and <code>statement.direction</code> its sign.
+S is computed, not asserted: a signer's view goes in as an expert line, not as an edit
+to S. The S that a decision was given on is copied to <code>AssertionDecisionActivity.inclusion_score</code>.</p>
+<p><code>sieve.inclusion_score.score_packet</code> is the reference implementation; it reads every
+parameter from the packet's frozen rule. Some S values stored in older example packets
+were typed in by hand and may not match it.</p>
+<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">¶</a></h2>
+<p>Two layers check a packet.</p>
+<p><strong>linkml-validate</strong> checks ranges, enums, predicate value sets, cardinality and the class rules:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>linkml-validate<span class="w"> </span>-s<span class="w"> </span>schema/sieve.yaml<span class="w"> </span>-C<span class="w"> </span>EvidencePacket<span class="w"> </span>packet.yaml
+<a href="#__codelineno-1-2" id="__codelineno-1-2" name="__codelineno-1-2"></a>uv<span class="w"> </span>run<span class="w"> </span>linkml-validate<span class="w"> </span>-s<span class="w"> </span>schema/sieve.yaml<span class="w"> </span>-C<span class="w"> </span>SieveRegistry<span class="w"> </span>registry.yaml
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Quote dates in YAML</p>
+<p>linkml-validate parses unquoted YAML dates (<code>date: 2026-10-20</code>) into date objects,
+which the generated JSON Schema rejects. Quote them (<code>date: "2026-10-20"</code>) or
+validate a JSON copy. The test suite loads YAML with dates kept as strings.</p>
+</div>
+<p><strong><code>sieve.profile_checks.check_packet</code></strong> covers what linkml-validate cannot: the
+claim-evidence matrix, copy consistency, dangling id links, read coverage on
+document-based lines, methods on AI and rule-based lines, resolution results next to
+their focus with contiguous steps, dated assessments, supersession and blind approvals. It also reports WARNING states that need a person
+(obsolete-to-obsolete mappings, definitions with no source, read coverage not
+recorded). Every issue names the requirement it enforces. See the <a href="../api/#sieveprofile_checks">Python API</a>.</p>
+<h2 id="a-complete-example">A complete example<a class="headerlink" href="#a-complete-example" title="Permanent link">¶</a></h2>
+<p>A mapping claim accepted in a batch sign-off, adapted from
+<code>tests/data/profile/valid/c006_down_syndrome_icd10cm_batch.yaml</code>. The ids <code>sieve:rule/...</code>,
+<code>sieve:batch/...</code>, <code>sieve:release/...</code> and <code>infores:...</code> resolve in the packet's own
+<code>reference_snapshot</code>, a frozen copy of the entries in the registry
+(<code>tests/data/profile/registry.yaml</code>). The snapshot is left out of the excerpt below.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:pkt/MONDO_0008608-exact-ICD10CM_Q90</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EvidencePacket</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-10-25"</span>
+<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="nt">statement</span><span class="p">:</span>
+<a href="#__codelineno-2-5" id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:st/MONDO_0008608-exact-ICD10CM_Q90</span>
+<a href="#__codelineno-2-6" id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MappingStatement</span>
+<a href="#__codelineno-2-7" id="__codelineno-2-7" name="__codelineno-2-7"></a><span class="w">  </span><span class="nt">subject</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">code</span><span class="p">:</span><span class="w"> </span><span class="nv">MONDO</span><span class="p p-Indicator">:</span><span class="nv">0008608</span><span class="p p-Indicator">}</span>
+<a href="#__codelineno-2-8" id="__codelineno-2-8" name="__codelineno-2-8"></a><span class="w">  </span><span class="nt">predicate</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">code</span><span class="p">:</span><span class="w"> </span><span class="nv">skos</span><span class="p p-Indicator">:</span><span class="nv">exactMatch</span><span class="p p-Indicator">}</span>
+<a href="#__codelineno-2-9" id="__codelineno-2-9" name="__codelineno-2-9"></a><span class="w">  </span><span class="nt">object</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">code</span><span class="p">:</span><span class="w"> </span><span class="nv">ICD10CM</span><span class="p p-Indicator">:</span><span class="nv">Q90</span><span class="p p-Indicator">}</span>
+<a href="#__codelineno-2-10" id="__codelineno-2-10" name="__codelineno-2-10"></a><span class="w">  </span><span class="nt">preferred</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a href="#__codelineno-2-11" id="__codelineno-2-11" name="__codelineno-2-11"></a><span class="w">  </span><span class="nt">valid_direction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">BOTH</span>
+<a href="#__codelineno-2-12" id="__codelineno-2-12" name="__codelineno-2-12"></a><span class="w">  </span><span class="nt">review_state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VERIFIED</span>
+<a href="#__codelineno-2-13" id="__codelineno-2-13" name="__codelineno-2-13"></a><span class="w">  </span><span class="nt">proposing_channel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LEXICAL_PIPELINE</span>
+<a href="#__codelineno-2-14" id="__codelineno-2-14" name="__codelineno-2-14"></a><span class="w">  </span><span class="nt">inclusion_score</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.93</span>
+<a href="#__codelineno-2-15" id="__codelineno-2-15" name="__codelineno-2-15"></a><span class="w">  </span><span class="nt">strength</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">strong</span>
+<a href="#__codelineno-2-16" id="__codelineno-2-16" name="__codelineno-2-16"></a><span class="w">  </span><span class="nt">direction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">supports</span>
+<a href="#__codelineno-2-17" id="__codelineno-2-17" name="__codelineno-2-17"></a><span class="w">  </span><span class="nt">evidence_sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">infores</span><span class="p p-Indicator">:</span><span class="nv">icd10cm</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-18" id="__codelineno-2-18" name="__codelineno-2-18"></a><span class="w">  </span><span class="nt">has_evidence_lines</span><span class="p">:</span>
+<a href="#__codelineno-2-19" id="__codelineno-2-19" name="__codelineno-2-19"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:el/q90-lexical</span>
+<a href="#__codelineno-2-20" id="__codelineno-2-20" name="__codelineno-2-20"></a><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EvidenceLine</span>
+<a href="#__codelineno-2-21" id="__codelineno-2-21" name="__codelineno-2-21"></a><span class="w">      </span><span class="nt">has_evidence_items</span><span class="p">:</span>
+<a href="#__codelineno-2-22" id="__codelineno-2-22" name="__codelineno-2-22"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:score/q90-lexical</span>
+<a href="#__codelineno-2-23" id="__codelineno-2-23" name="__codelineno-2-23"></a><span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ComputationalScoreDataItem</span>
+<a href="#__codelineno-2-24" id="__codelineno-2-24" name="__codelineno-2-24"></a><span class="w">          </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.97</span>
+<a href="#__codelineno-2-25" id="__codelineno-2-25" name="__codelineno-2-25"></a><span class="w">          </span><span class="nt">specified_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">sieve</span><span class="p p-Indicator">:</span><span class="nv">method/lexmatch</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-26" id="__codelineno-2-26" name="__codelineno-2-26"></a><span class="w">          </span><span class="nt">software_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oak-0.6</span>
+<a href="#__codelineno-2-27" id="__codelineno-2-27" name="__codelineno-2-27"></a><span class="w">          </span><span class="nt">parameters</span><span class="p">:</span><span class="w"> </span><span class="s">"normalize=true"</span>
+<a href="#__codelineno-2-28" id="__codelineno-2-28" name="__codelineno-2-28"></a><span class="w">      </span><span class="nt">direction_of_evidence_provided</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">supports</span>
+<a href="#__codelineno-2-29" id="__codelineno-2-29" name="__codelineno-2-29"></a><span class="w">      </span><span class="nt">strength_of_evidence_provided</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">weak</span>
+<a href="#__codelineno-2-30" id="__codelineno-2-30" name="__codelineno-2-30"></a><span class="w">      </span><span class="nt">score_of_evidence_provided</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.3</span>
+<a href="#__codelineno-2-31" id="__codelineno-2-31" name="__codelineno-2-31"></a><span class="w">      </span><span class="nt">computed_by_rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:rule/mapping-v1.0</span>
+<a href="#__codelineno-2-32" id="__codelineno-2-32" name="__codelineno-2-32"></a><span class="w">      </span><span class="nt">interpretation_activities</span><span class="p">:</span>
+<a href="#__codelineno-2-33" id="__codelineno-2-33" name="__codelineno-2-33"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:act/q90-lexical</span>
+<a href="#__codelineno-2-34" id="__codelineno-2-34" name="__codelineno-2-34"></a><span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EvidenceInterpretationActivity</span>
+<a href="#__codelineno-2-35" id="__codelineno-2-35" name="__codelineno-2-35"></a><span class="w">          </span><span class="nt">performed_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">sieve</span><span class="p p-Indicator">:</span><span class="nv">agent/concordance-pipeline</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-36" id="__codelineno-2-36" name="__codelineno-2-36"></a><span class="w">          </span><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-10-24"</span>
+<a href="#__codelineno-2-37" id="__codelineno-2-37" name="__codelineno-2-37"></a><span class="w">          </span><span class="nt">method_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RULE_BASED_STRENGTH</span>
+<a href="#__codelineno-2-38" id="__codelineno-2-38" name="__codelineno-2-38"></a><span class="w">          </span><span class="nt">specified_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">sieve</span><span class="p p-Indicator">:</span><span class="nv">method/mondo-mapping-guide</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-39" id="__codelineno-2-39" name="__codelineno-2-39"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:el/q90-record</span>
+<a href="#__codelineno-2-40" id="__codelineno-2-40" name="__codelineno-2-40"></a><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EvidenceLine</span>
+<a href="#__codelineno-2-41" id="__codelineno-2-41" name="__codelineno-2-41"></a><span class="w">      </span><span class="nt">has_evidence_items</span><span class="p">:</span>
+<a href="#__codelineno-2-42" id="__codelineno-2-42" name="__codelineno-2-42"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ICD10CM:Q90</span>
+<a href="#__codelineno-2-43" id="__codelineno-2-43" name="__codelineno-2-43"></a><span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DataRecord</span>
+<a href="#__codelineno-2-44" id="__codelineno-2-44" name="__codelineno-2-44"></a><span class="w">          </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Down syndrome</span>
+<a href="#__codelineno-2-45" id="__codelineno-2-45" name="__codelineno-2-45"></a><span class="w">          </span><span class="nt">obsolete_in_source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<a href="#__codelineno-2-46" id="__codelineno-2-46" name="__codelineno-2-46"></a><span class="w">          </span><span class="nt">maintained_in</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infores:icd10cm</span>
+<a href="#__codelineno-2-47" id="__codelineno-2-47" name="__codelineno-2-47"></a><span class="w">          </span><span class="nt">record_metadata</span><span class="p">:</span>
+<a href="#__codelineno-2-48" id="__codelineno-2-48" name="__codelineno-2-48"></a><span class="w">            </span><span class="nt">record_retrieval_sources</span><span class="p">:</span>
+<a href="#__codelineno-2-49" id="__codelineno-2-49" name="__codelineno-2-49"></a><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ICD10CM:Q90@infores:icd10cm</span>
+<a href="#__codelineno-2-50" id="__codelineno-2-50" name="__codelineno-2-50"></a><span class="w">                </span><span class="nt">source_resource</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infores:icd10cm</span>
+<a href="#__codelineno-2-51" id="__codelineno-2-51" name="__codelineno-2-51"></a><span class="w">                </span><span class="nt">source_dataset</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:release/icd10cm-2026</span>
+<a href="#__codelineno-2-52" id="__codelineno-2-52" name="__codelineno-2-52"></a><span class="w">                </span><span class="nt">source_records</span><span class="p">:</span>
+<a href="#__codelineno-2-53" id="__codelineno-2-53" name="__codelineno-2-53"></a><span class="w">                  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">record_name</span><span class="p">:</span><span class="w"> </span><span class="nv">Down syndrome</span><span class="p p-Indicator">}</span>
+<a href="#__codelineno-2-54" id="__codelineno-2-54" name="__codelineno-2-54"></a><span class="w">                </span><span class="nt">retrieval_date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-10-01"</span>
+<a href="#__codelineno-2-55" id="__codelineno-2-55" name="__codelineno-2-55"></a><span class="w">      </span><span class="nt">direction_of_evidence_provided</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">supports</span>
+<a href="#__codelineno-2-56" id="__codelineno-2-56" name="__codelineno-2-56"></a><span class="w">      </span><span class="nt">strength_of_evidence_provided</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">strong</span>
+<a href="#__codelineno-2-57" id="__codelineno-2-57" name="__codelineno-2-57"></a><span class="w">      </span><span class="nt">score_of_evidence_provided</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.8</span>
+<a href="#__codelineno-2-58" id="__codelineno-2-58" name="__codelineno-2-58"></a><span class="w">      </span><span class="nt">computed_by_rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:rule/mapping-v1.0</span>
+<a href="#__codelineno-2-59" id="__codelineno-2-59" name="__codelineno-2-59"></a><span class="w">      </span><span class="nt">interpretation_activities</span><span class="p">:</span>
+<a href="#__codelineno-2-60" id="__codelineno-2-60" name="__codelineno-2-60"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:act/q90-record</span>
+<a href="#__codelineno-2-61" id="__codelineno-2-61" name="__codelineno-2-61"></a><span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EvidenceInterpretationActivity</span>
+<a href="#__codelineno-2-62" id="__codelineno-2-62" name="__codelineno-2-62"></a><span class="w">          </span><span class="nt">performed_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">orcid</span><span class="p p-Indicator">:</span><span class="nv">0000-0001-5208-3432</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-63" id="__codelineno-2-63" name="__codelineno-2-63"></a><span class="w">          </span><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-10-25"</span>
+<a href="#__codelineno-2-64" id="__codelineno-2-64" name="__codelineno-2-64"></a><span class="w">          </span><span class="nt">method_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EXPERT_JUDGEMENT</span>
+<a href="#__codelineno-2-65" id="__codelineno-2-65" name="__codelineno-2-65"></a><span class="w">          </span><span class="nt">specified_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">sieve</span><span class="p p-Indicator">:</span><span class="nv">method/mondo-mapping-guide</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-66" id="__codelineno-2-66" name="__codelineno-2-66"></a><span class="w">          </span><span class="nt">read_coverage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">STRUCTURED_RECORD</span>
+<a href="#__codelineno-2-67" id="__codelineno-2-67" name="__codelineno-2-67"></a><span class="w">  </span><span class="nt">assertion_decisions</span><span class="p">:</span>
+<a href="#__codelineno-2-68" id="__codelineno-2-68" name="__codelineno-2-68"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:dec/q90-batch</span>
+<a href="#__codelineno-2-69" id="__codelineno-2-69" name="__codelineno-2-69"></a><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AssertionDecisionActivity</span>
+<a href="#__codelineno-2-70" id="__codelineno-2-70" name="__codelineno-2-70"></a><span class="w">      </span><span class="nt">performed_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">orcid</span><span class="p p-Indicator">:</span><span class="nv">0000-0001-5208-3432</span><span class="p p-Indicator">]</span>
+<a href="#__codelineno-2-71" id="__codelineno-2-71" name="__codelineno-2-71"></a><span class="w">      </span><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-10-25"</span>
+<a href="#__codelineno-2-72" id="__codelineno-2-72" name="__codelineno-2-72"></a><span class="w">      </span><span class="nt">outcome</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ACCEPTED</span>
+<a href="#__codelineno-2-73" id="__codelineno-2-73" name="__codelineno-2-73"></a><span class="w">      </span><span class="nt">route</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">BATCH_SIGN_OFF</span>
+<a href="#__codelineno-2-74" id="__codelineno-2-74" name="__codelineno-2-74"></a><span class="w">      </span><span class="nt">batch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:batch/mappings-2026-10-25</span>
+<a href="#__codelineno-2-75" id="__codelineno-2-75" name="__codelineno-2-75"></a><span class="w">      </span><span class="nt">review_depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EYEBALLED</span>
+<a href="#__codelineno-2-76" id="__codelineno-2-76" name="__codelineno-2-76"></a><span class="w">      </span><span class="nt">inclusion_score</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.93</span>
+<a href="#__codelineno-2-77" id="__codelineno-2-77" name="__codelineno-2-77"></a><span class="w">      </span><span class="nt">score_band</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">strong</span>
+<a href="#__codelineno-2-78" id="__codelineno-2-78" name="__codelineno-2-78"></a><span class="w">      </span><span class="nt">aggregation_rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sieve:rule/mapping-v1.0</span>
+<a href="#__codelineno-2-79" id="__codelineno-2-79" name="__codelineno-2-79"></a><span class="w">      </span><span class="nt">signed_packet_version</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-10-25"</span>
+</code></pre></div>
+<p>The other examples in <code>tests/data/profile/valid/</code> cover a synonym accepted under a
+policy (C003), a negative subclass claim with disputing evidence (C005) and a
+gene-disease claim with an AI-extracted passage and a panel sign-off (C007). More
+packets are in <code>inbox/examples/</code>.</p>
+<h2 id="coming-from-the-model-before-2026-12-26">Coming from the model before 2026-12-26<a class="headerlink" href="#coming-from-the-model-before-2026-12-26" title="Permanent link">¶</a></h2>
+<p><code>sieve.migrate.migrate_packet</code> converts a packet of the earlier profile. It changes no
+claim, decision or stored score, and S computes to the same value.</p>
+<table>
+<thead>
+<tr>
+<th>Before</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SieveStatement</code>, <code>SieveEvidenceLine</code>, <code>SieveAgent</code>, <code>SieveMethod</code>, <code>SieveContribution</code></td>
+<td>the core names, without <code>Sieve</code></td>
+</tr>
+<tr>
+<td><code>subject: MONDO:1</code></td>
+<td><code>subject: {code: MONDO:1}</code>, and the same for an object that is a concept</td>
+</tr>
+<tr>
+<td><code>DiseaseAttributeStatement</code></td>
+<td>one of its seven subclasses</td>
+</tr>
+<tr>
+<td><code>score</code> on the statement</td>
+<td><code>inclusion_score</code></td>
+</tr>
+<tr>
+<td><code>has_evidence_from_sources</code></td>
+<td><code>evidence_sources</code></td>
+</tr>
+<tr>
+<td><code>InterpretationActivity</code> in <code>contributions</code></td>
+<td><code>EvidenceInterpretationActivity</code> in <code>interpretation_activities</code></td>
+</tr>
+<tr>
+<td><code>AssertionDecision</code>, <code>LineStatusChange</code>, <code>OriginEvent</code>, <code>BatchSignOff</code></td>
+<td>the same name ending in <code>Activity</code>, with <code>performed_by</code></td>
+</tr>
+<tr>
+<td><code>AggregationRule</code>, <code>DecisionPolicy</code></td>
+<td><code>AggregationRuleMethod</code>, <code>DecisionPolicyMethod</code></td>
+</tr>
+<tr>
+<td><code>ExternalRecord</code> with <code>resource</code></td>
+<td><code>DataRecord</code> with <code>maintained_in</code></td>
+</tr>
+<tr>
+<td><code>Publication</code>, <code>WebPage</code>, <code>GuidelineDocument</code> as items</td>
+<td><code>Document</code> with a <code>subtype</code>, cited in <code>evidence_item_sources</code></td>
+</tr>
+<tr>
+<td><code>statement_text</code>, <code>document_version</code>, <code>quote_verification</code> on a passage</td>
+<td><code>text</code>, <code>source_version</code>, a <code>quote_verification</code> assessment</td>
+</tr>
+<tr>
+<td><code>resolution_chains</code>, <code>groundings</code></td>
+<td>a <code>ClaimResolutionResult</code> next to the claim or passage</td>
+</tr>
+<tr>
+<td><code>RetrievalMetadata</code>, <code>SourceRelease</code></td>
+<td><code>RetrievalSource</code>, <code>DataSet</code></td>
+</tr>
+<tr>
+<td><code>quality_ratings</code>, <code>roles</code>, <code>trust_levels</code></td>
+<td><code>assessments</code></td>
+</tr>
+<tr>
+<td><code>derives_content_from</code></td>
+<td><code>upstream_resources</code></td>
+</tr>
+<tr>
+<td><code>owl:equivalentClass</code> on <code>SubclassStatement</code></td>
+<td>no counterpart; logical definitions are not covered</td>
+</tr>
+</tbody>
+</table>
+<h2 id="coming-from-the-pre-profile-model">Coming from the pre-profile model<a class="headerlink" href="#coming-from-the-pre-profile-model" title="Permanent link">¶</a></h2>
+<p>The earlier pre-profile model (<code>status</code>, <code>ConcordanceItem</code>, ...) is gone. Roughly:</p>
+<table>
+<thead>
+<tr>
+<th>Before</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code>, <code>CurationDecision</code></td>
+<td><code>statement.review_state</code> + <code>statement.assertion_decisions</code></td>
+</tr>
+<tr>
+<td>items inlined in lines</td>
+<td>items still nested in lines, now with <code>id</code> and <code>type</code>, copies identical</td>
+</tr>
+<tr>
+<td><code>ConcordanceItem</code></td>
+<td>a prior claim, e.g. <code>SynonymStatement</code> (the claim) + <code>DataRecord</code> (the record)</td>
+</tr>
+<tr>
+<td><code>SieveDocument</code> with <code>quote</code></td>
+<td><code>Document</code> with a subtype, plus <code>TextPassage</code> for the quote</td>
+</tr>
+<tr>
+<td><code>ComputationalResult</code></td>
+<td><code>ComputationalScoreDataItem</code></td>
+</tr>
+<tr>
+<td><code>AgentContribution</code></td>
+<td>an expert line with its <code>EvidenceInterpretationActivity</code>, or a <code>Contribution</code></td>
+</tr>
+<tr>
+<td>item <code>rating</code></td>
+<td><code>LineStatusChangeActivity</code> on the line</td>
+</tr>
+<tr>
+<td><code>neutral</code> direction</td>
+<td>removed: lines support or dispute</td>
+</tr>
+<tr>
+<td>Net Evidence Ratio</td>
+<td>inclusion score S</td>
+</tr>
+</tbody>
+</table>
+</article>
+</div>
+<script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+</main>
+<footer class="md-footer">
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+<div class="md-social">
+<a class="md-social__link" href="https://github.com/matentzn/sieve" rel="noopener" target="_blank" title="github.com">
+<svg viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.tabs.link", "navigation.sections", "navigation.expand", "toc.integrate"], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+<script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>
