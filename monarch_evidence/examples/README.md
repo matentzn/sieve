@@ -318,6 +318,26 @@ accumulation argument depends on. Either synthesis becomes multivalued, or an AI
 an `EvidenceLine` in its own right, taking the packet's other lines as its items. The latter is
 more SEPIO-shaped and lets one verdict become evidence for a later one.
 
+Also worth knowing, though not written up as a fourth mondo-ai example: the Mondo × SNOMED CT
+alignment run of 2026-11-06 ([explainer page](https://claude.ai/artifact/3jjzXYrWWNsgksLHgjv3R4),
+private; design in mondo-ai `specs/2026-11-06-mondo-snomed-alignment-design.md`). mondo-ai's
+deterministic `align` pipeline treats Mondo's own SNOMED xrefs and OMOP's Mondo "Maps to" rows
+as claims to check, matches both vocabularies blind, and gives each of 13,695 pairs one
+verdict: a reconciliation status (13 ordered statuses, e.g. `predicate_conflict`,
+`corroborated`, `seed_only`, `discovery_only`), a review tier and a justification.
+`evidence.sssom.tsv` keeps one row per pair per evidence source (lexical match, Mondo seed,
+OMOP seed). That is the C006 shape: a `MappingStatement`, one line per source supporting or
+disputing it (1,392 pairs where Mondo says exact and OMOP mostly says broad), and a decision.
+The 6,582 corroborated pairs are accepted by a rule with nobody signing, which in the profile
+is a `DELEGATED_POLICY` decision under a `DecisionPolicy` (it only accepts; the other 3,248
+pairs go to expert review), except that the profile wants the policy `approved_by` a person.
+Two agreeing seeds count as one claim, which is R20 applied by hand (6,323 of Mondo's pairs
+reappear verbatim in OMOP); in the profile that is `derives_content_from` /
+`independence_cluster` on the resources. The run predates mondo-ai's port to this profile
+(commit `32b5fe4`, 2026-11-20, `specs/2026-11-20-sieve-profile-port-design.md`), and the port
+covers the packet stores only: `align` still writes SSSOM. The same page is filed in
+`~/ws/notes/mondo-strategy` and `~/ws/notes/mapping-strategy`.
+
 ---
 
 ## The corpus against the SIEVE profile (2026-10-30)
